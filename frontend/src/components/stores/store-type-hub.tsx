@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StoreHubShopCard } from '@/components/stores/store-hub-shop-card';
+import { businessTypeName, useBusinessTypes } from '@/hooks/use-business-types';
 import { useStoresList, storeTypeTitle } from '@/hooks/use-stores-list';
 import { useStoreTypeCategories } from '@/hooks/use-store-type-categories';
 import { categoryImageStyle } from '@/lib/category-image-style';
@@ -20,7 +21,8 @@ type Props = {
 };
 
 export function StoreTypeHub({ type }: Props) {
-  const title = storeTypeTitle(type);
+  const typesQuery = useBusinessTypes();
+  const title = businessTypeName(typesQuery.data, type) ?? storeTypeTitle(type);
   const storesQuery = useStoresList(type);
   const stores = storesQuery.data?.data ?? [];
   const { categories, isLoading: catsLoading } = useStoreTypeCategories(type);

@@ -237,7 +237,7 @@ class _CategoryThumb extends StatelessWidget {
                   scale: category.framing.imageScale,
                   x: category.framing.imagePositionX,
                   y: category.framing.imagePositionY,
-                  mode: ProductionFrameMode.contain,
+                  mode: ProductionFrameMode.cover,
                 ),
               ),
       ),

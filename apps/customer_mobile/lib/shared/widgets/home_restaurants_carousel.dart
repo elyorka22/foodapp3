@@ -26,11 +26,13 @@ class HomeRestaurantsCarousel extends StatelessWidget {
     required this.restaurants,
     this.isLoading = false,
     this.total,
+    this.title,
   });
 
   final List<RestaurantModel> restaurants;
   final bool isLoading;
   final int? total;
+  final String? title;
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +46,7 @@ class HomeRestaurantsCarousel extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
           HomeSectionHeader(
-            title: AppStrings.restaurants,
+            title: title ?? AppStrings.restaurants,
             count: count,
             onSeeAll: () => context.push(AppRoutes.allRestaurants),
           ),

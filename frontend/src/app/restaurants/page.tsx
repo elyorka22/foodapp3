@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { RestaurantListCard } from '@/components/restaurants/restaurant-list-card';
+import { restaurantCategoryName, useBusinessTypes } from '@/hooks/use-business-types';
 import { useDishCategories } from '@/hooks/use-dish-categories';
 import { useHomeBanners, useHomeRestaurants } from '@/hooks/use-home-data';
 import { useSelectedCity } from '@/hooks/use-selected-city';
@@ -28,6 +29,8 @@ import { uz } from '@/lib/uz';
 type FilterChip = 'all' | 'fast' | 'pickup' | 'promos';
 
 export default function RestaurantsPage() {
+  const typesQuery = useBusinessTypes();
+  const pageTitle = restaurantCategoryName(typesQuery.data) ?? uz.restaurants;
   const categoriesQuery = useDishCategories();
   const bannersQuery = useHomeBanners();
   const { selectedCity } = useSelectedCity();
@@ -98,7 +101,7 @@ export default function RestaurantsPage() {
               {selectedCity?.name ?? uz.cityName}
             </p>
             <h1 className="truncate text-[20px] font-extrabold tracking-tight text-zinc-900">
-              {uz.restaurants}
+              {pageTitle}
             </h1>
           </div>
           <button
@@ -131,7 +134,8 @@ export default function RestaurantsPage() {
           {categories.map((cat) => {
             const active = activeCategory === cat.slug;
             const img = resolveImageUrl(cat.imageUrl);
-            const framing = categoryImageStyle(cat, { fit: 'contain' });
+            const framing = categoryImageStyle(cat);
+            const { transform, transformOrigin, objectPosition } = framing;
             return (
               <button
                 key={cat.id}
@@ -143,19 +147,26 @@ export default function RestaurantsPage() {
               >
                 <span
                   className={clsx(
-                    'relative flex h-14 w-14 items-center justify-center overflow-hidden rounded-full bg-zinc-100',
+                    'relative flex h-14 w-14 items-center justify-center overflow-hidden rounded-full bg-transparent',
                     active && 'ring-2 ring-brand-600 ring-offset-2',
                   )}
                 >
                   {img ? (
-                    <Image
-                      src={img}
-                      alt=""
-                      fill
-                      className="object-contain p-1.5"
-                      style={framing}
-                      sizes="56px"
-                    />
+                    <span className="absolute inset-0 overflow-hidden rounded-full">
+                      <span
+                        className="absolute inset-0"
+                        style={{ transform, transformOrigin }}
+                      >
+                        <Image
+                          src={img}
+                          alt=""
+                          fill
+                          className="object-cover"
+                          style={{ objectPosition }}
+                          sizes="56px"
+                        />
+                      </span>
+                    </span>
                   ) : (
                     <span className="text-lg font-black text-zinc-500">
                       {cat.name.charAt(0)}

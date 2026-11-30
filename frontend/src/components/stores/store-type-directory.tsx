@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ShopListRow } from '@/components/shops/shop-list-row';
+import { businessTypeName, useBusinessTypes } from '@/hooks/use-business-types';
 import { storeTypeTitle, useStoresList } from '@/hooks/use-stores-list';
 import { useSelectedCity } from '@/hooks/use-selected-city';
 import { restaurantPrepMinutes } from '@/lib/restaurant-card-meta';
@@ -21,7 +22,8 @@ type Props = {
 
 /** Vertical shop directory for one marketplace type (flowers, grocery, …). */
 export function StoreTypeDirectory({ type }: Props) {
-  const title = storeTypeTitle(type);
+  const typesQuery = useBusinessTypes();
+  const title = businessTypeName(typesQuery.data, type) ?? storeTypeTitle(type);
   const { selectedCity } = useSelectedCity();
 
   const [chip, setChip] = useState<FilterChip>('all');

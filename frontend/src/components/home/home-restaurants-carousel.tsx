@@ -36,22 +36,24 @@ type Props = {
   restaurants: HomeRestaurant[];
   isLoading?: boolean;
   total?: number;
+  title?: string;
 };
 
 export function HomeRestaurantsCarousel({
   restaurants,
   isLoading,
   total,
+  title = uz.restaurants,
 }: Props) {
   if (!isLoading && restaurants.length === 0) return null;
 
   const count = total ?? restaurants.length;
 
   return (
-    <section className="mt-6" aria-label={uz.restaurants}>
+    <section className="mt-6" aria-label={title}>
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 className="text-[20px] font-extrabold tracking-tight text-zinc-900">
-          {uz.restaurants}
+          {title}
         </h2>
         <Link
           href="/restaurants"

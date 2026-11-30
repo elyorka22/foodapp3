@@ -11,8 +11,10 @@ import '../../../core/utils/image_framing.dart';
 import '../../../core/utils/restaurant_card_meta.dart';
 import '../../../core/utils/safe_area_padding.dart';
 import '../../../features/cities/providers/selected_city_provider.dart';
+import '../../../shared/models/business_model.dart';
 import '../../../shared/models/dish_category_model.dart';
 import '../../../shared/models/restaurant_model.dart';
+import '../../stores/providers/stores_provider.dart';
 import '../../../shared/widgets/restaurant_list_card.dart';
 import '../providers/dish_categories_provider.dart';
 import '../providers/restaurants_provider.dart';
@@ -177,6 +179,16 @@ class _AllRestaurantsScreenState extends ConsumerState<AllRestaurantsScreen> {
     );
   }
 
+  String _pageTitle() {
+    final types = ref.watch(businessTypesProvider).valueOrNull ?? const <BusinessTypeModel>[];
+    for (final type in types) {
+      if (type.isRestaurantType && type.name.trim().isNotEmpty) {
+        return type.name.trim();
+      }
+    }
+    return AppStrings.restaurants;
+  }
+
   Widget _header(String? cityName) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -206,7 +218,7 @@ class _AllRestaurantsScreenState extends ConsumerState<AllRestaurantsScreen> {
                   ),
                 ),
                 Text(
-                  AppStrings.restaurants,
+                  _pageTitle(),
                   style: AppTypography.title.copyWith(
                     fontWeight: FontWeight.w800,
                     fontSize: 20,
@@ -250,10 +262,10 @@ class _AllRestaurantsScreenState extends ConsumerState<AllRestaurantsScreen> {
                     height: 56,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: const Color(0xFFF4F4F5),
+                      color: Colors.transparent,
                       border: Border.all(
-                        color: active ? AppColors.primary : AppColors.borderStrong,
-                        width: active ? 2 : 1.25,
+                        color: active ? AppColors.primary : Colors.transparent,
+                        width: active ? 2 : 0,
                       ),
                     ),
                     clipBehavior: Clip.antiAlias,
@@ -262,11 +274,14 @@ class _AllRestaurantsScreenState extends ConsumerState<AllRestaurantsScreen> {
                             imageScale: cat.imageScale,
                             imagePositionX: cat.imagePositionX,
                             imagePositionY: cat.imagePositionY,
-                            fit: BoxFit.contain,
-                            letterboxColor: const Color(0xFFF4F4F5),
+                            fit: BoxFit.cover,
                             child: CachedNetworkImage(
                               imageUrl: img,
-                              fit: BoxFit.contain,
+                              fit: BoxFit.cover,
+                              alignment: Alignment(
+                                ((cat.imagePositionX ?? 50) / 50) - 1,
+                                ((cat.imagePositionY ?? 50) / 50) - 1,
+                              ),
                               errorWidget: (_, __, ___) => Center(
                                 child: Text(
                                   cat.name.isNotEmpty ? cat.name[0] : '?',

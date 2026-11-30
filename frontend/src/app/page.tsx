@@ -10,10 +10,13 @@ import { HomePromoBanners } from '@/components/home/home-promo-banners';
 import { HomeRestaurantsCarousel } from '@/components/home/home-restaurants-carousel';
 import { HomeServiceGrid } from '@/components/home/home-service-grid';
 import { HomeShopsCarousel } from '@/components/home/home-shops-carousel';
+import { restaurantCategoryName, useBusinessTypes } from '@/hooks/use-business-types';
 import { useHomeBanners, useHomeFeaturedStores, useHomeRestaurants } from '@/hooks/use-home-data';
 import { uz } from '@/lib/uz';
 
 export default function HomePage() {
+  const typesQuery = useBusinessTypes();
+  const restaurantTitle = restaurantCategoryName(typesQuery.data) ?? uz.restaurants;
   const bannersQuery = useHomeBanners();
   const restaurantsQuery = useHomeRestaurants();
   const storesQuery = useHomeFeaturedStores();
@@ -54,6 +57,7 @@ export default function HomePage() {
           restaurants={restaurants}
           isLoading={restaurantsQuery.isLoading}
           total={restaurantsTotal}
+          title={restaurantTitle}
         />
 
         <HomeShopsCarousel

@@ -13,6 +13,33 @@ export function useBusinessTypes() {
   });
 }
 
+function sameSlug(type: BusinessType, slug: string) {
+  return (type.slug ?? '').toLowerCase() === slug.toLowerCase();
+}
+
+/** Name shown on the home tile for this category. */
+export function businessTypeName(
+  types: BusinessType[] | undefined,
+  slug: string | null | undefined,
+): string | null {
+  const key = slug?.trim();
+  if (!key || !types?.length) return null;
+  const found = types.find((type) => sameSlug(type, key));
+  const name = found?.name?.trim();
+  return name || null;
+}
+
+/** Ready-food category (was the restaurants tile). */
+export function restaurantCategoryName(types: BusinessType[] | undefined): string | null {
+  const found = types?.find(
+    (type) =>
+      type.menuMode === 'GLOBAL_DISH' ||
+      (type.slug ?? '').toLowerCase() === 'restaurant',
+  );
+  const name = found?.name?.trim();
+  return name || null;
+}
+
 /** Marketplace store types (excludes restaurant). */
 export function useStoreBusinessTypes() {
   const query = useBusinessTypes();

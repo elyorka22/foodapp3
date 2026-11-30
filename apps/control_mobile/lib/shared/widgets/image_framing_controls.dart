@@ -47,7 +47,7 @@ enum ImageFramingPreviewKind {
   /// Store menu category tile: 3 columns, aspect 1:1.05, pan crop, radius 20.
   storeCategoryTile,
 
-  /// Home dish-category card: 88×90, contain, radius 20.
+  /// Cuisine circle on the restaurants page: 56×56, cover.
   dishCategory,
 }
 
@@ -326,11 +326,11 @@ class _LivePreview extends StatelessWidget {
         );
       case ImageFramingPreviewKind.dishCategory:
         return const _Frame(
-          width: 88,
-          height: 90,
-          radius: 20,
-          color: Colors.white,
-          mode: ProductionFrameMode.contain,
+          width: 56,
+          height: 56,
+          radius: 28,
+          color: Colors.transparent,
+          mode: ProductionFrameMode.cover,
         );
     }
   }

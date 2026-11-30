@@ -71,10 +71,19 @@ class _StoreTypeHubScreenState extends ConsumerState<StoreTypeHubScreen> {
     super.dispose();
   }
 
-  String get _title =>
-      widget.titleOverride ??
-      _typeTitles[widget.typeSlug] ??
-      widget.typeSlug;
+  String get _title {
+    if (widget.titleOverride != null && widget.titleOverride!.trim().isNotEmpty) {
+      return widget.titleOverride!.trim();
+    }
+    final types = ref.watch(businessTypesProvider).valueOrNull ?? const <BusinessTypeModel>[];
+    for (final type in types) {
+      if (type.slug.toLowerCase() == widget.typeSlug.toLowerCase() &&
+          type.name.trim().isNotEmpty) {
+        return type.name.trim();
+      }
+    }
+    return _typeTitles[widget.typeSlug] ?? widget.typeSlug;
+  }
 
   void _ensureCategories() {
     final key = widget.typeSlug;
