@@ -72,30 +72,7 @@ class _AllRestaurantsScreenState extends ConsumerState<AllRestaurantsScreen> {
       }
     }
     final serviceClosed = ref.watch(cityServiceClosedProvider(restaurantSlug));
-    if (serviceClosed) {
-      return Scaffold(
-        backgroundColor: AppColors.background,
-        body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                IconButton(
-                  onPressed: () => context.pop(),
-                  icon: const Icon(Icons.arrow_back_rounded),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Text(
-                  AppStrings.serviceUnavailableInCity,
-                  style: AppTypography.subtitle,
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
+    if (serviceClosed) return const ServiceClosedPage();
 
     return Scaffold(
       backgroundColor: AppColors.background,

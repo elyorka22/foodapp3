@@ -109,30 +109,7 @@ class _StoreTypeHubScreenState extends ConsumerState<StoreTypeHubScreen> {
     final storesAsync = ref.watch(
       storesListProvider(StoresQuery(typeSlug: widget.typeSlug)),
     );
-    if (serviceClosed) {
-      return Scaffold(
-        backgroundColor: AppColors.background,
-        body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                CircleIconButton(
-                  icon: Icons.arrow_back_rounded,
-                  onTap: () => context.pop(),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                Text(
-                  AppStrings.serviceUnavailableInCity,
-                  style: AppTypography.subtitle,
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
+    if (serviceClosed) return const ServiceClosedPage();
 
     return Scaffold(
       backgroundColor: AppColors.background,

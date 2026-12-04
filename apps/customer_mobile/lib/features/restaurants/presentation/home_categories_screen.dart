@@ -59,8 +59,10 @@ class HomeCategoriesScreen extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(22),
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
-                    onTap: () {
-                      if (ref.read(cityServiceClosedProvider(type.slug))) {
+                    onTap: () async {
+                      final closed = await cityServiceIsClosed(ref, type.slug);
+                      if (!context.mounted) return;
+                      if (closed) {
                         showServiceClosedDialog(context);
                         return;
                       }

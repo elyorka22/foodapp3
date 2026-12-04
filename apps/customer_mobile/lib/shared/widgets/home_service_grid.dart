@@ -202,8 +202,10 @@ class _ServiceTile extends ConsumerWidget {
       borderRadius: radius,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () {
-          if (ref.read(cityServiceClosedProvider(slug))) {
+        onTap: () async {
+          final closed = await cityServiceIsClosed(ref, slug);
+          if (!context.mounted) return;
+          if (closed) {
             showServiceClosedDialog(context);
             return;
           }
