@@ -10,6 +10,7 @@ class NotificationItem {
     required this.isRead,
     required this.createdAt,
     this.metadata,
+    this.route,
   });
 
   factory NotificationItem.fromJson(Map<String, dynamic> json) {
@@ -31,6 +32,20 @@ class NotificationItem {
   final bool isRead;
   final String createdAt;
   final Map<String, dynamic>? metadata;
+  final String? route;
+
+  NotificationItem copyWith({bool? isRead}) {
+    return NotificationItem(
+      id: id,
+      title: title,
+      body: body,
+      type: type,
+      isRead: isRead ?? this.isRead,
+      createdAt: createdAt,
+      metadata: metadata,
+      route: route,
+    );
+  }
 }
 
 class NotificationsRepository {

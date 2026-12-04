@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,8 +7,8 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/image_framing.dart';
-import '../../../core/utils/restaurant_card_meta.dart';
 import '../../../core/utils/safe_area_padding.dart';
+import '../../../features/cities/providers/city_services_provider.dart';
 import '../../../features/cities/providers/selected_city_provider.dart';
 import '../../../shared/models/business_model.dart';
 import '../../../shared/models/dish_category_model.dart';
@@ -18,8 +17,6 @@ import '../../stores/providers/stores_provider.dart';
 import '../../../shared/widgets/restaurant_list_card.dart';
 import '../providers/dish_categories_provider.dart';
 import '../providers/restaurants_provider.dart';
-
-enum _FilterChip { all, fast, pickup, promos }
 
 class AllRestaurantsScreen extends ConsumerStatefulWidget {
   const AllRestaurantsScreen({super.key});
@@ -34,7 +31,6 @@ class _AllRestaurantsScreenState extends ConsumerState<AllRestaurantsScreen> {
   bool _searchOpen = false;
   String _query = '';
   String? _activeCategory;
-  _FilterChip _chip = _FilterChip.all;
 
   @override
   void dispose() {
@@ -56,9 +52,6 @@ class _AllRestaurantsScreenState extends ConsumerState<AllRestaurantsScreen> {
             .toList();
       }
     }
-    if (_chip == _FilterChip.fast) {
-      list.sort((a, b) => restaurantPrepMinutes(a) - restaurantPrepMinutes(b));
-    }
     return list;
   }
 
@@ -70,6 +63,39 @@ class _AllRestaurantsScreenState extends ConsumerState<AllRestaurantsScreen> {
     );
     final categories = ref.watch(dishCategoriesProvider);
     final city = ref.watch(selectedCityProvider);
+    final types = ref.watch(businessTypesProvider).valueOrNull ?? const <BusinessTypeModel>[];
+    String restaurantSlug = '';
+    for (final type in types) {
+      if (type.isRestaurantType) {
+        restaurantSlug = type.slug;
+        break;
+      }
+    }
+    final serviceClosed = ref.watch(cityServiceClosedProvider(restaurantSlug));
+    if (serviceClosed) {
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                IconButton(
+                  onPressed: () => context.pop(),
+                  icon: const Icon(Icons.arrow_back_rounded),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  AppStrings.serviceUnavailableInCity,
+                  style: AppTypography.subtitle,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -116,7 +142,6 @@ class _AllRestaurantsScreenState extends ConsumerState<AllRestaurantsScreen> {
                   error: (_, __) => const SizedBox.shrink(),
                 ),
               ),
-              SliverToBoxAdapter(child: _filterChips()),
               restaurants.when(
                 data: (list) {
                   final filtered = _filter(list);
@@ -239,7 +264,7 @@ class _AllRestaurantsScreenState extends ConsumerState<AllRestaurantsScreen> {
   Widget _cuisineRow(List<DishCategoryModel> categories) {
     if (categories.isEmpty) return const SizedBox.shrink();
     return SizedBox(
-      height: 96,
+      height: 108,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
@@ -270,23 +295,15 @@ class _AllRestaurantsScreenState extends ConsumerState<AllRestaurantsScreen> {
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: img != null
-                        ? applyImageFraming(
+                        ? FramedCoverImage(
+                            imageUrl: img,
                             imageScale: cat.imageScale,
                             imagePositionX: cat.imagePositionX,
                             imagePositionY: cat.imagePositionY,
-                            fit: BoxFit.cover,
-                            child: CachedNetworkImage(
-                              imageUrl: img,
-                              fit: BoxFit.cover,
-                              alignment: Alignment(
-                                ((cat.imagePositionX ?? 50) / 50) - 1,
-                                ((cat.imagePositionY ?? 50) / 50) - 1,
-                              ),
-                              errorWidget: (_, __, ___) => Center(
-                                child: Text(
-                                  cat.name.isNotEmpty ? cat.name[0] : '?',
-                                  style: AppTypography.subtitle,
-                                ),
+                            error: Center(
+                              child: Text(
+                                cat.name.isNotEmpty ? cat.name[0] : '?',
+                                style: AppTypography.subtitle,
                               ),
                             ),
                           )
@@ -304,9 +321,10 @@ class _AllRestaurantsScreenState extends ConsumerState<AllRestaurantsScreen> {
                     textAlign: TextAlign.center,
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.caption.copyWith(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 11,
-                      height: 1.15,
+                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 13,
+                      height: 1.2,
                     ),
                   ),
                 ],
@@ -318,90 +336,4 @@ class _AllRestaurantsScreenState extends ConsumerState<AllRestaurantsScreen> {
     );
   }
 
-  Widget _filterChips() {
-    Widget chip({
-      required String label,
-      required bool active,
-      required VoidCallback onTap,
-      IconData? icon,
-    }) {
-      return Padding(
-        padding: const EdgeInsets.only(right: 8),
-        child: FilterChip(
-          selected: active,
-          showCheckmark: false,
-          avatar: icon == null
-              ? null
-              : Icon(icon, size: 14, color: active ? Colors.white : AppColors.textPrimary),
-          label: Text(
-            label,
-            style: AppTypography.caption.copyWith(
-              fontWeight: FontWeight.w800,
-              color: active ? Colors.white : AppColors.textPrimary,
-            ),
-          ),
-          selectedColor: AppColors.textPrimary,
-          backgroundColor: AppColors.surface,
-          side: BorderSide(
-            color: active ? AppColors.textPrimary : AppColors.borderStrong,
-            width: 1.25,
-          ),
-          onSelected: (_) => onTap(),
-        ),
-      );
-    }
-
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.sm,
-        AppSpacing.lg,
-        AppSpacing.sm,
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            margin: const EdgeInsets.only(right: 8),
-            decoration: const BoxDecoration(
-              color: Color(0xFFF4F4F5),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(Icons.tune, size: 16),
-          ),
-          chip(
-            label: AppStrings.filterFast,
-            icon: Icons.bolt,
-            active: _chip == _FilterChip.fast,
-            onTap: () => setState(() {
-              _chip = _chip == _FilterChip.fast
-                  ? _FilterChip.all
-                  : _FilterChip.fast;
-            }),
-          ),
-          chip(
-            label: AppStrings.pickupLabel,
-            icon: Icons.shopping_bag_outlined,
-            active: _chip == _FilterChip.pickup,
-            onTap: () => setState(() {
-              _chip = _chip == _FilterChip.pickup
-                  ? _FilterChip.all
-                  : _FilterChip.pickup;
-            }),
-          ),
-          chip(
-            label: AppStrings.filterPromos,
-            active: _chip == _FilterChip.promos,
-            onTap: () => setState(() {
-              _chip = _chip == _FilterChip.promos
-                  ? _FilterChip.all
-                  : _FilterChip.promos;
-            }),
-          ),
-        ],
-      ),
-    );
-  }
 }

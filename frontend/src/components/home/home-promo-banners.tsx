@@ -1,9 +1,8 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { resolveImageUrl } from '@/lib/image-url';
-import { categoryImageStyle } from '@/lib/category-image-style';
+import { CoverFramedImage } from '@/components/ui/cover-framed-image';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { HomeBanner } from '@/hooks/use-home-data';
 import { uz } from '@/lib/uz';
@@ -52,35 +51,21 @@ export function HomePromoBanners({ banners, isLoading }: Props) {
           const href = banner.linkUrl?.trim() || '/promotions';
           const title = banner.title?.trim();
 
-          const framing = categoryImageStyle({
-            imageScale: banner.imageScale,
-            imagePositionX: banner.imagePositionX,
-            imagePositionY: banner.imagePositionY,
-          });
-          const { transform, transformOrigin, objectPosition } = framing;
-
           return (
             <Link
               key={banner.id}
               href={href}
               className={`${slideClass} transition active:scale-[0.99]`}
             >
-              <div className="absolute inset-0 overflow-hidden rounded-[24px]">
-                <div
-                  className="absolute inset-0"
-                  style={{ transform, transformOrigin }}
-                >
-                  <Image
-                    src={src}
-                    alt={title || uz.specialOffers}
-                    fill
-                    className="object-cover"
-                    style={{ objectPosition }}
-                    sizes="(max-width: 430px) 100vw, 430px"
-                    priority={index === 0}
-                  />
-                </div>
-              </div>
+              <CoverFramedImage
+                src={src}
+                alt={title || uz.specialOffers}
+                imageScale={banner.imageScale}
+                imagePositionX={banner.imagePositionX}
+                imagePositionY={banner.imagePositionY}
+                sizes="(max-width: 430px) 100vw, 430px"
+                priority={index === 0}
+              />
               {title ? (
                 <>
                   <div className="absolute inset-0 z-[1] bg-gradient-to-t from-black/55 via-transparent to-transparent" />

@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_colors.dart';
@@ -112,17 +111,12 @@ class RestaurantListCard extends StatelessWidget {
   Widget _cover() {
     final resolved = resolveImageUrl(restaurant.coverUrl ?? restaurant.logoUrl);
     if (resolved != null && resolved.isNotEmpty) {
-      return applyImageFraming(
+      return FramedCoverImage(
+        imageUrl: resolved,
         imageScale: restaurant.coverScale,
         imagePositionX: restaurant.coverPositionX,
         imagePositionY: restaurant.coverPositionY,
-        child: CachedNetworkImage(
-          imageUrl: resolved,
-          fit: BoxFit.cover,
-          width: double.infinity,
-          height: double.infinity,
-          errorWidget: (_, __, ___) => _placeholder(),
-        ),
+        error: _placeholder(),
       );
     }
     return _placeholder();

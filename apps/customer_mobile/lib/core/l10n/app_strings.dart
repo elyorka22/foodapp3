@@ -44,6 +44,8 @@ abstract final class AppStrings {
   static const searchNoResults = 'Hech narsa topilmadi';
   static const categories = 'Kategoriyalar';
   static const storeAllCategories = 'Barcha kategoriyalar';
+  static const serviceUnavailableInCity =
+      'Bu xizmat sizning shahringizda hozircha mavjud emas';
   static const dishCategories = 'Taom kategoriyalari';
   static const allRestaurants = 'Barcha restoranlar';
   static const restaurants = 'Restoranlar';
@@ -259,6 +261,8 @@ abstract final class AppStrings {
   static const notificationsTitle = 'Bildirishnomalar';
   static const notificationsLoginRequired =
       'Tarixni ko\'rish uchun avval profilingizga kiring. Push xabarlar esa login qilmasdan ham keladi.';
+  static const notificationsAccountHistory =
+      'Boshqa telefonlardagi tarix uchun kiring';
   static const notificationsEmpty = "Hozircha yangi bildirishnomalar yo'q.";
   static const notificationsMarkAll = "Hammasini o'qilgan";
 

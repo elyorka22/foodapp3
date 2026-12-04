@@ -4,6 +4,13 @@ import { resolveSlugForCreate, resolveSlugForUpdate } from '../../common/utils/s
 import { CreateCityDto } from './dto/create-city.dto';
 import { UpdateCityDto } from './dto/update-city.dto';
 
+export type CityServiceRow = {
+  businessTypeId: string;
+  name: string;
+  slug: string;
+  isEnabled: boolean;
+};
+
 @Injectable()
 export class CitiesService {
   constructor(private prisma: PrismaService) {}
@@ -62,7 +69,7 @@ export class CitiesService {
     if (isDefault) {
       await this.clearOtherDefaults();
     }
-    return this.prisma.city.create({
+    const city = await this.prisma.city.create({
       data: {
         name: dto.name.trim(),
         slug,
@@ -71,6 +78,77 @@ export class CitiesService {
         isDefault,
       },
     });
+    await this.closeEveryService(city.id);
+    return city;
+  }
+
+  /** A new city starts with every service closed. */
+  private async closeEveryService(cityId: string) {
+    const types = await this.prisma.businessType.findMany({
+      where: { deletedAt: null },
+      select: { id: true },
+    });
+    if (types.length === 0) return;
+    await this.prisma.cityServiceAccess.createMany({
+      data: types.map((type) => ({
+        cityId,
+        businessTypeId: type.id,
+        isEnabled: false,
+      })),
+      skipDuplicates: true,
+    });
+  }
+
+  private async ensureCity(id: string) {
+    const existing = await this.prisma.city.findFirst({
+      where: { id, deletedAt: null },
+      select: { id: true },
+    });
+    if (!existing) throw new NotFoundException('City not found');
+  }
+
+  /**
+   * Services for one city. A missing row stays open so cities that already
+   * exist keep their current services until control turns one off.
+   */
+  async listServices(cityId: string): Promise<CityServiceRow[]> {
+    await this.ensureCity(cityId);
+    const [types, rows] = await Promise.all([
+      this.prisma.businessType.findMany({
+        where: { isActive: true, deletedAt: null },
+        orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
+        select: { id: true, name: true, slug: true },
+      }),
+      this.prisma.cityServiceAccess.findMany({
+        where: { cityId },
+        select: { businessTypeId: true, isEnabled: true },
+      }),
+    ]);
+    const flags = new Map(rows.map((row) => [row.businessTypeId, row.isEnabled]));
+    return types.map((type) => ({
+      businessTypeId: type.id,
+      name: type.name,
+      slug: type.slug,
+      isEnabled: flags.has(type.id) ? flags.get(type.id) === true : true,
+    }));
+  }
+
+  async setService(cityId: string, businessTypeId: string, isEnabled: boolean) {
+    await this.ensureCity(cityId);
+    const type = await this.prisma.businessType.findFirst({
+      where: { id: businessTypeId, deletedAt: null },
+      select: { id: true },
+    });
+    if (!type) throw new NotFoundException('Business type not found');
+
+    await this.prisma.cityServiceAccess.upsert({
+      where: {
+        cityId_businessTypeId: { cityId, businessTypeId },
+      },
+      create: { cityId, businessTypeId, isEnabled },
+      update: { isEnabled },
+    });
+    return this.listServices(cityId);
   }
 
   async update(id: string, dto: UpdateCityDto) {

@@ -6,7 +6,7 @@ import { clsx } from 'clsx';
 import { useCartStore } from '@/store/cart';
 import { uz } from '@/lib/uz';
 
-/** Active label and cart badge. Icons themselves are black. */
+/** Cart badge stays green. Icons and labels are black. */
 const BRAND = '#16A34A';
 const ICON = '#18181B';
 /** One box for every tab so home, cart, and profile read the same size. */
@@ -146,7 +146,7 @@ export function BottomNav() {
                     'text-[11px] leading-none tracking-tight',
                     active ? 'font-semibold' : 'font-medium text-zinc-400',
                   )}
-                  style={active ? { color: BRAND } : undefined}
+                  style={active ? { color: ICON } : undefined}
                 >
                   {label}
                 </span>

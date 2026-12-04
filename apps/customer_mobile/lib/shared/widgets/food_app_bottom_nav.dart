@@ -3,7 +3,7 @@ import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import 'lucide_nav_icons.dart';
 
-/// Bottom bar matching web `bottom-nav.tsx`: black icons, green active label.
+/// Bottom bar matching web `bottom-nav.tsx`: black icons and labels.
 class FoodAppBottomNav extends StatelessWidget {
   const FoodAppBottomNav({
     super.key,
@@ -103,7 +103,7 @@ class FoodAppBottomNav extends StatelessWidget {
                             fontWeight:
                                 active ? FontWeight.w600 : FontWeight.w500,
                             color: active
-                                ? AppColors.brand
+                                ? const Color(0xFF18181B)
                                 : AppColors.textMuted,
                           ),
                         ),

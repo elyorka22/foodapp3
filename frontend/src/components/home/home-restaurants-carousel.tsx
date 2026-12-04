@@ -1,11 +1,10 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { ChevronRight, PersonStanding, Star } from 'lucide-react';
 import { clsx } from 'clsx';
 import { resolveImageUrl } from '@/lib/image-url';
-import { categoryImageStyle } from '@/lib/category-image-style';
+import { CoverFramedImage } from '@/components/ui/cover-framed-image';
 import { restaurantDeliveryLabel } from '@/lib/restaurant-card-meta';
 import { restaurantPublicPath } from '@/lib/restaurant-url';
 import { uz } from '@/lib/uz';
@@ -89,12 +88,6 @@ export function HomeRestaurantsCarousel({
                 ? Number(restaurant.averageRating).toFixed(1).replace('.', ',')
                 : null;
             const minOrder = minOrderLabel(restaurant.minOrderAmount);
-            const framing = categoryImageStyle({
-              imageScale: restaurant.coverScale,
-              imagePositionX: restaurant.coverPositionX,
-              imagePositionY: restaurant.coverPositionY,
-            });
-            const { transform, transformOrigin, objectPosition } = framing;
 
             return (
               <Link
@@ -109,22 +102,15 @@ export function HomeRestaurantsCarousel({
                   )}
                 >
                   {imageUrl ? (
-                    <div className="absolute inset-0 overflow-hidden rounded-[18px]">
-                      <div
-                        className="absolute inset-0"
-                        style={{ transform, transformOrigin }}
-                      >
-                        <Image
-                          src={imageUrl}
-                          alt={restaurant.name}
-                          fill
-                          className="object-cover"
-                          style={{ objectPosition }}
-                          sizes="196px"
-                          priority={index < 2}
-                        />
-                      </div>
-                    </div>
+                    <CoverFramedImage
+                      src={imageUrl}
+                      alt={restaurant.name}
+                      imageScale={restaurant.coverScale}
+                      imagePositionX={restaurant.coverPositionX}
+                      imagePositionY={restaurant.coverPositionY}
+                      sizes="196px"
+                      priority={index < 2}
+                    />
                   ) : (
                     <div
                       className={clsx(

@@ -10,13 +10,19 @@ import { HomePromoBanners } from '@/components/home/home-promo-banners';
 import { HomeRestaurantsCarousel } from '@/components/home/home-restaurants-carousel';
 import { HomeServiceGrid } from '@/components/home/home-service-grid';
 import { HomeShopsCarousel } from '@/components/home/home-shops-carousel';
-import { restaurantCategoryName, useBusinessTypes } from '@/hooks/use-business-types';
+import { restaurantCategoryName, restaurantServiceSlug, useBusinessTypes } from '@/hooks/use-business-types';
+import { isServiceClosed, useCityServices } from '@/hooks/use-city-services';
 import { useHomeBanners, useHomeFeaturedStores, useHomeRestaurants } from '@/hooks/use-home-data';
 import { uz } from '@/lib/uz';
 
 export default function HomePage() {
   const typesQuery = useBusinessTypes();
+  const servicesQuery = useCityServices();
   const restaurantTitle = restaurantCategoryName(typesQuery.data) ?? uz.restaurants;
+  const restaurantClosed = isServiceClosed(
+    servicesQuery.data,
+    restaurantServiceSlug(typesQuery.data),
+  );
   const bannersQuery = useHomeBanners();
   const restaurantsQuery = useHomeRestaurants();
   const storesQuery = useHomeFeaturedStores();
@@ -53,12 +59,14 @@ export default function HomePage() {
           isLoading={bannersQuery.isLoading}
         />
 
+        {!restaurantClosed ? (
         <HomeRestaurantsCarousel
           restaurants={restaurants}
           isLoading={restaurantsQuery.isLoading}
           total={restaurantsTotal}
           title={restaurantTitle}
         />
+        ) : null}
 
         <HomeShopsCarousel
           stores={stores}

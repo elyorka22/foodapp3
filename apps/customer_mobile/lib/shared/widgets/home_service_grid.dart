@@ -9,6 +9,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/home_service_cards.dart';
+import '../../features/cities/providers/city_services_provider.dart';
 import '../../features/stores/providers/stores_provider.dart';
 import '../models/business_model.dart';
 
@@ -80,6 +81,7 @@ class HomeServiceGrid extends ConsumerWidget {
               ? AppStrings.homeServiceRestaurantsEta
               : AppStrings.homeServiceProductsEta,
         ),
+        slug: type.slug,
         route: _routeFor(type),
         iconData: _iconFor(type),
         badge: badge,
@@ -172,10 +174,11 @@ class _AllCategoriesTile extends StatelessWidget {
   }
 }
 
-class _ServiceTile extends StatelessWidget {
+class _ServiceTile extends ConsumerWidget {
   const _ServiceTile({
     required this.title,
     required this.eta,
+    required this.slug,
     required this.route,
     required this.iconData,
     required this.layout,
@@ -184,13 +187,14 @@ class _ServiceTile extends StatelessWidget {
 
   final String title;
   final String eta;
+  final String slug;
   final String route;
   final IconData iconData;
   final HomeServiceCardLayout layout;
   final String? badge;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final radius = BorderRadius.circular(22);
 
     return Material(
@@ -198,7 +202,13 @@ class _ServiceTile extends StatelessWidget {
       borderRadius: radius,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => context.push(route),
+        onTap: () {
+          if (ref.read(cityServiceClosedProvider(slug))) {
+            showServiceClosedDialog(context);
+            return;
+          }
+          context.push(route);
+        },
         borderRadius: radius,
         child: Ink(
           decoration: BoxDecoration(

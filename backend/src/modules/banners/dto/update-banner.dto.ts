@@ -43,10 +43,10 @@ export class UpdateBannerDto {
   @IsString()
   description?: string;
 
-  @ApiPropertyOptional({ description: 'Zoom-in 100–200' })
+  @ApiPropertyOptional({ description: 'Zoom 50–200. 100 fills the frame; lower fits more of the photo' })
   @IsOptional()
   @IsInt()
-  @Min(100)
+  @Min(50)
   @Max(200)
   imageScale?: number;
 

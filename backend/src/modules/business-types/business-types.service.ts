@@ -58,7 +58,7 @@ export class BusinessTypesService {
       );
     }
     const menuMode = dto.menuMode;
-    return this.prisma.businessType.create({
+    const created = await this.prisma.businessType.create({
       data: {
         name: dto.name.trim(),
         slug,
@@ -78,6 +78,25 @@ export class BusinessTypesService {
         homeGridRow: dto.homeGridRow === 2 ? 2 : 1,
         isActive: dto.isActive ?? true,
       },
+    });
+    await this.closeServiceInEveryCity(created.id);
+    return created;
+  }
+
+  /// A new service stays off in every city until control turns it on.
+  private async closeServiceInEveryCity(businessTypeId: string) {
+    const cities = await this.prisma.city.findMany({
+      where: { deletedAt: null },
+      select: { id: true },
+    });
+    if (cities.length === 0) return;
+    await this.prisma.cityServiceAccess.createMany({
+      data: cities.map((city) => ({
+        cityId: city.id,
+        businessTypeId,
+        isEnabled: false,
+      })),
+      skipDuplicates: true,
     });
   }
 

@@ -12,6 +12,8 @@ import { businessTypeName, useBusinessTypes } from '@/hooks/use-business-types';
 import { storeTypeTitle, useStoresList } from '@/hooks/use-stores-list';
 import { useSelectedCity } from '@/hooks/use-selected-city';
 import { restaurantPrepMinutes } from '@/lib/restaurant-card-meta';
+import { isServiceClosed, useCityServices } from '@/hooks/use-city-services';
+import { ServiceClosedPage } from '@/components/home/service-unavailable-dialog';
 import { uz } from '@/lib/uz';
 
 type FilterChip = 'all' | 'freeDelivery' | 'fast';
@@ -23,6 +25,7 @@ type Props = {
 /** Vertical shop directory for one marketplace type (flowers, grocery, …). */
 export function StoreTypeDirectory({ type }: Props) {
   const typesQuery = useBusinessTypes();
+  const servicesQuery = useCityServices();
   const title = businessTypeName(typesQuery.data, type) ?? storeTypeTitle(type);
   const { selectedCity } = useSelectedCity();
 
@@ -49,6 +52,7 @@ export function StoreTypeDirectory({ type }: Props) {
     }
     return list;
   }, [stores, chip]);
+  if (isServiceClosed(servicesQuery.data, type)) return <ServiceClosedPage />;
 
   return (
     <main className="customer-page mx-auto min-h-screen max-w-lg bg-background pb-24">

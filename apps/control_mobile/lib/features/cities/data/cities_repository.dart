@@ -71,6 +71,41 @@ class CitiesRepository {
   Future<void> deleteCity(String id) async {
     await _dio.delete<dynamic>(ApiPaths.city(id));
   }
+
+  Future<List<CityServiceSwitch>> fetchServices(String cityId) async {
+    final res = await _dio.get<dynamic>('/cities/$cityId/services');
+    return parseObjectList(res.data).map(CityServiceSwitch.fromJson).toList();
+  }
+
+  Future<void> setService(String cityId, String businessTypeId, bool isEnabled) async {
+    await _dio.patch<dynamic>(
+      '/cities/$cityId/services/$businessTypeId',
+      data: {'isEnabled': isEnabled},
+    );
+  }
+}
+
+class CityServiceSwitch {
+  const CityServiceSwitch({
+    required this.businessTypeId,
+    required this.name,
+    required this.slug,
+    required this.isEnabled,
+  });
+
+  final String businessTypeId;
+  final String name;
+  final String slug;
+  final bool isEnabled;
+
+  factory CityServiceSwitch.fromJson(Map<String, dynamic> json) {
+    return CityServiceSwitch(
+      businessTypeId: json['businessTypeId'] as String? ?? '',
+      name: json['name'] as String? ?? '',
+      slug: json['slug'] as String? ?? '',
+      isEnabled: json['isEnabled'] as bool? ?? true,
+    );
+  }
 }
 
 final citiesRepositoryProvider = Provider<CitiesRepository>((ref) {

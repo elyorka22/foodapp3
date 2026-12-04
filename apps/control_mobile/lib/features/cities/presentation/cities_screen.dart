@@ -90,12 +90,64 @@ class _CityFormState extends ConsumerState<_CityForm> {
   late final TextEditingController _name;
   bool _isActive = true;
   bool _busy = false;
+  bool _servicesLoading = false;
+  List<CityServiceSwitch> _services = const [];
 
   @override
   void initState() {
     super.initState();
     _name = TextEditingController(text: widget.city?.name ?? '');
     _isActive = widget.city?.isActive ?? true;
+    if (widget.city != null) {
+      _loadServices();
+    }
+  }
+
+  Future<void> _loadServices() async {
+    final city = widget.city;
+    if (city == null) return;
+    setState(() => _servicesLoading = true);
+    try {
+      final list = await ref.read(citiesRepositoryProvider).fetchServices(city.id);
+      if (!mounted) return;
+      setState(() => _services = list);
+    } catch (e) {
+      if (mounted) showActionError(context, e);
+    } finally {
+      if (mounted) setState(() => _servicesLoading = false);
+    }
+  }
+
+  Future<void> _toggleService(CityServiceSwitch service, bool value) async {
+    final city = widget.city;
+    if (city == null) return;
+    setState(() => _busy = true);
+    try {
+      await ref.read(citiesRepositoryProvider).setService(
+            city.id,
+            service.businessTypeId,
+            value,
+          );
+      if (!mounted) return;
+      setState(() {
+        _services = [
+          for (final item in _services)
+            if (item.businessTypeId == service.businessTypeId)
+              CityServiceSwitch(
+                businessTypeId: item.businessTypeId,
+                name: item.name,
+                slug: item.slug,
+                isEnabled: value,
+              )
+            else
+              item,
+        ];
+      });
+    } catch (e) {
+      if (mounted) showActionError(context, e);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   @override
@@ -141,6 +193,33 @@ class _CityFormState extends ConsumerState<_CityForm> {
           value: _isActive,
           onChanged: _busy ? null : (v) => setState(() => _isActive = v),
         ),
+        if (widget.city == null)
+          const Padding(
+            padding: EdgeInsets.only(bottom: 8),
+            child: Text(
+              'Yangi shaharda barcha xizmatlar yopiq. Saqlagandan keyin keraklilarini oching.',
+            ),
+          )
+        else ...[
+          const SizedBox(height: 8),
+          const Text(
+            'Xizmatlar',
+            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+          ),
+          const Text('O‘chiq xizmatga mijoz kira olmaydi.'),
+          if (_servicesLoading)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: LinearProgressIndicator(),
+            ),
+          for (final service in _services)
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(service.name),
+              value: service.isEnabled,
+              onChanged: _busy ? null : (value) => _toggleService(service, value),
+            ),
+        ],
         MutationButton(label: AppStrings.save, loading: _busy, onPressed: _save),
         if (widget.city != null) ...[
           const SizedBox(height: 8),

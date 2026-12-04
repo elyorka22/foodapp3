@@ -6,9 +6,11 @@ import 'package:go_router/go_router.dart';
 import '../../../core/config/public_settings_provider.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/router/routes.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/home_service_cards.dart';
 import '../../../shared/models/business_model.dart';
+import '../../cities/providers/city_services_provider.dart';
 import '../../stores/providers/stores_provider.dart';
 
 class HomeCategoriesScreen extends ConsumerWidget {
@@ -53,11 +55,17 @@ class HomeCategoriesScreen extends ConsumerWidget {
                     ? AppRoutes.allRestaurants
                     : '/stores/${type.slug}';
                 return Material(
-                  color: const Color(0xFFF3EEFF),
+                  color: AppColors.background,
                   borderRadius: BorderRadius.circular(22),
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
-                    onTap: () => context.push(route),
+                    onTap: () {
+                      if (ref.read(cityServiceClosedProvider(type.slug))) {
+                        showServiceClosedDialog(context);
+                        return;
+                      }
+                      context.push(route);
+                    },
                     child: Padding(
                       padding: const EdgeInsets.all(12),
                       child: Stack(

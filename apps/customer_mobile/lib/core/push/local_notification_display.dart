@@ -3,7 +3,9 @@ import 'dart:io';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import '../../features/notifications/data/local_notification_store.dart';
 import 'native_notification_channel.dart';
 
 final FlutterLocalNotificationsPlugin _localNotifications =
@@ -55,6 +57,15 @@ Future<void> showRemoteMessageNotification(RemoteMessage message) async {
 
   final content = extractNotificationContent(message);
   if (content.body.trim().isEmpty && content.title.trim().isEmpty) return;
+
+  WidgetsFlutterBinding.ensureInitialized();
+  try {
+    await LocalNotificationStore.addFromPush(
+      title: content.title,
+      body: content.body,
+      data: Map<String, dynamic>.from(message.data),
+    );
+  } catch (_) {}
 
   await ensureLocalNotificationsReady();
 

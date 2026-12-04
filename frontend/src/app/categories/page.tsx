@@ -13,24 +13,37 @@ import {
   type HomeServiceCardLayout,
 } from '@/lib/home-service-cards';
 import { homeHrefForType, layoutForBusinessType } from '@/lib/home-service-type';
+import { isServiceClosed, useCityServices } from '@/hooks/use-city-services';
+import { ServiceUnavailableDialog } from '@/components/home/service-unavailable-dialog';
 import { uz } from '@/lib/uz';
 
 function CategoryCard({
   name,
   href,
+  slug,
   layout,
 }: {
   name: string;
   href: string;
+  slug: string;
   layout: HomeServiceCardLayout;
 }) {
   const [imageFailed, setImageFailed] = useState(false);
+  const [blockedOpen, setBlockedOpen] = useState(false);
+  const servicesQuery = useCityServices();
+  const closed = isServiceClosed(servicesQuery.data, slug);
   const showImage = Boolean(layout.imageUrl) && !imageFailed;
 
   return (
+    <>
     <Link
       href={href}
-      className="relative flex aspect-square flex-col overflow-hidden rounded-[22px] bg-[#F3EEFF] p-3 transition active:scale-[0.98]"
+      onClick={(event) => {
+        if (!closed) return;
+        event.preventDefault();
+        setBlockedOpen(true);
+      }}
+      className="relative flex aspect-square flex-col overflow-hidden rounded-[22px] bg-background p-3 transition active:scale-[0.98]"
     >
       <p className="relative z-10 text-[13px] font-bold leading-tight text-zinc-900">
         {name}
@@ -49,6 +62,8 @@ function CategoryCard({
         </span>
       )}
     </Link>
+    <ServiceUnavailableDialog open={blockedOpen} onClose={() => setBlockedOpen(false)} />
+    </>
   );
 }
 
@@ -108,6 +123,7 @@ export default function CategoriesPage() {
             <CategoryCard
               key={type.id}
               name={type.name}
+              slug={type.slug}
               href={homeHrefForType(type)}
               layout={layoutForBusinessType(type, cards)}
             />

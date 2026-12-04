@@ -14,6 +14,8 @@ import { useStoresList, storeTypeTitle } from '@/hooks/use-stores-list';
 import { useStoreTypeCategories } from '@/hooks/use-store-type-categories';
 import { categoryImageStyle } from '@/lib/category-image-style';
 import { resolveImageUrl } from '@/lib/image-url';
+import { isServiceClosed, useCityServices } from '@/hooks/use-city-services';
+import { ServiceClosedPage } from '@/components/home/service-unavailable-dialog';
 import { uz } from '@/lib/uz';
 
 type Props = {
@@ -22,6 +24,7 @@ type Props = {
 
 export function StoreTypeHub({ type }: Props) {
   const typesQuery = useBusinessTypes();
+  const servicesQuery = useCityServices();
   const title = businessTypeName(typesQuery.data, type) ?? storeTypeTitle(type);
   const storesQuery = useStoresList(type);
   const stores = storesQuery.data?.data ?? [];
@@ -41,6 +44,7 @@ export function StoreTypeHub({ type }: Props) {
   }, [categories, q]);
 
   const listHref = `/stores?type=${encodeURIComponent(type)}`;
+  if (isServiceClosed(servicesQuery.data, type)) return <ServiceClosedPage />;
 
   return (
     <main className="customer-page mx-auto min-h-screen max-w-lg bg-background pb-24">

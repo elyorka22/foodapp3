@@ -26,6 +26,8 @@ import {
   isRestaurantHomeType,
   layoutForBusinessType,
 } from '@/lib/home-service-type';
+import { isServiceClosed, useCityServices } from '@/hooks/use-city-services';
+import { ServiceUnavailableDialog } from '@/components/home/service-unavailable-dialog';
 /** Cards inside the home island — same height on both rows. */
 const TILE_HEIGHT_CLASS = 'h-[112px]';
 
@@ -56,6 +58,9 @@ function ServiceTile({
 }) {
   const Icon = iconForType(type);
   const [imageFailed, setImageFailed] = useState(false);
+  const [blockedOpen, setBlockedOpen] = useState(false);
+  const servicesQuery = useCityServices();
+  const closed = isServiceClosed(servicesQuery.data, type.slug);
   const showImage = Boolean(layout.imageUrl) && !imageFailed;
   const eta = type.description?.trim() || uz.homeServiceProductsEta;
   const badge =
@@ -64,8 +69,14 @@ function ServiceTile({
       : null;
 
   return (
+    <>
     <Link
       href={homeHrefForType(type)}
+      onClick={(event) => {
+        if (!closed) return;
+        event.preventDefault();
+        setBlockedOpen(true);
+      }}
       className={clsx(
         'relative block overflow-hidden rounded-[22px] bg-background transition active:scale-[0.98]',
         TILE_HEIGHT_CLASS,
@@ -139,6 +150,8 @@ function ServiceTile({
         )}
       </div>
     </Link>
+    <ServiceUnavailableDialog open={blockedOpen} onClose={() => setBlockedOpen(false)} />
+    </>
   );
 }
 

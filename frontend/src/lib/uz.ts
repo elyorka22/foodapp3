@@ -127,6 +127,7 @@ export const uz = {
   searchInStore: (name: string) => `${name} ichidan qidirish`,
   storeDiscountsForYou: 'Siz uchun chegirmalar',
   storeAllCategories: 'Barcha kategoriyalar',
+  serviceUnavailableInCity: 'Bu xizmat sizning shahringizda hozircha mavjud emas',
   deliveryTimeEnded: 'Yetkazish vaqti tugagan',
   productsSubtotal: 'Mahsulotlar',
   orderTotal: 'Jami',

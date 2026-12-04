@@ -8,7 +8,9 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/safe_area_padding.dart';
 import '../../../shared/widgets/food_app_button.dart';
 import '../../auth/providers/auth_provider.dart';
+import '../data/local_notification_store.dart';
 import '../providers/notifications_provider.dart';
+import '../../../core/push/notification_deep_link.dart';
 
 class NotificationsScreen extends ConsumerWidget {
   const NotificationsScreen({super.key});
@@ -16,32 +18,6 @@ class NotificationsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authStateProvider).valueOrNull;
-    if (user == null) {
-      return Scaffold(
-        appBar: AppBar(title: Text(AppStrings.notificationsTitle, style: AppTypography.title)),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  AppStrings.notificationsLoginRequired,
-                  style: AppTypography.body,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                FoodAppButton(
-                  label: AppStrings.login,
-                  onPressed: () => context.push('/profile/register'),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-
     final listAsync = ref.watch(notificationsListProvider);
 
     return Scaffold(
@@ -50,7 +26,10 @@ class NotificationsScreen extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () async {
-              await ref.read(notificationsRepositoryProvider).markAllRead();
+              await LocalNotificationStore.markAllRead();
+              if (user != null) {
+                await ref.read(notificationsRepositoryProvider).markAllRead();
+              }
               ref.invalidate(notificationsListProvider);
               ref.invalidate(notificationsUnreadProvider);
             },
@@ -72,10 +51,24 @@ class NotificationsScreen extends ConsumerWidget {
                 children: [
                   const SizedBox(height: 120),
                   Center(
-                    child: Text(
-                      AppStrings.notificationsEmpty,
-                      style: AppTypography.body,
-                      textAlign: TextAlign.center,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                      child: Column(
+                        children: [
+                          Text(
+                            AppStrings.notificationsEmpty,
+                            style: AppTypography.body,
+                            textAlign: TextAlign.center,
+                          ),
+                          if (user == null) ...[
+                            const SizedBox(height: AppSpacing.md),
+                            TextButton(
+                              onPressed: () => context.push('/profile/register'),
+                              child: const Text(AppStrings.notificationsAccountHistory),
+                            ),
+                          ],
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -87,9 +80,15 @@ class NotificationsScreen extends ConsumerWidget {
                 context,
                 base: const EdgeInsets.all(AppSpacing.lg),
               ),
-              itemCount: items.length,
+              itemCount: items.length + (user == null ? 1 : 0),
               separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
               itemBuilder: (context, index) {
+                if (user == null && index == items.length) {
+                  return TextButton(
+                    onPressed: () => context.push('/profile/register'),
+                    child: const Text(AppStrings.notificationsAccountHistory),
+                  );
+                }
                 final n = items[index];
                 return Material(
                   color: Colors.white,
@@ -97,10 +96,18 @@ class NotificationsScreen extends ConsumerWidget {
                   child: InkWell(
                     borderRadius: BorderRadius.circular(16),
                     onTap: () async {
-                      if (!n.isRead) {
-                        await ref.read(notificationsRepositoryProvider).markRead(n.id);
-                        ref.invalidate(notificationsListProvider);
-                        ref.invalidate(notificationsUnreadProvider);
+                      await LocalNotificationStore.markRead(n.id);
+                      if (user != null && n.id.contains('-')) {
+                        try {
+                          await ref.read(notificationsRepositoryProvider).markRead(n.id);
+                        } catch (_) {}
+                      }
+                      ref.invalidate(notificationsListProvider);
+                      ref.invalidate(notificationsUnreadProvider);
+                      if (!context.mounted) return;
+                      final route = n.route;
+                      if (route != null && route.isNotEmpty) {
+                        navigateFromPushData(GoRouter.of(context), {'route': route});
                       }
                     },
                     child: Padding(

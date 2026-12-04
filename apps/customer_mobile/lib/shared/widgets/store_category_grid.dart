@@ -32,7 +32,7 @@ class StoreCategoryTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final resolved = resolveImageUrl(imageUrl);
     final hasImage = !gradient && resolved != null && resolved.isNotEmpty;
-    final scale = ((imageScale ?? 100).clamp(100, 200)) / 100.0;
+    final scale = ((imageScale ?? 100).clamp(50, 200)) / 100.0;
     final x = (imagePositionX ?? 50).clamp(0, 100);
     final y = (imagePositionY ?? 50).clamp(0, 100);
 

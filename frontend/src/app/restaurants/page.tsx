@@ -2,41 +2,40 @@
 
 import { useDeferredValue, useMemo, useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import {
   ArrowUp,
   ChevronLeft,
   Search,
-  ShoppingBag,
-  SlidersHorizontal,
   UtensilsCrossed,
-  Zap,
 } from 'lucide-react';
 import { clsx } from 'clsx';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { RestaurantListCard } from '@/components/restaurants/restaurant-list-card';
-import { restaurantCategoryName, useBusinessTypes } from '@/hooks/use-business-types';
+import { restaurantCategoryName, restaurantServiceSlug, useBusinessTypes } from '@/hooks/use-business-types';
+import { isServiceClosed, useCityServices } from '@/hooks/use-city-services';
+import { ServiceClosedPage } from '@/components/home/service-unavailable-dialog';
 import { useDishCategories } from '@/hooks/use-dish-categories';
 import { useHomeBanners, useHomeRestaurants } from '@/hooks/use-home-data';
 import { useSelectedCity } from '@/hooks/use-selected-city';
-import { categoryImageStyle } from '@/lib/category-image-style';
+import { CoverFramedImage } from '@/components/ui/cover-framed-image';
 import { resolveImageUrl } from '@/lib/image-url';
-import { restaurantPrepMinutes } from '@/lib/restaurant-card-meta';
 import { uz } from '@/lib/uz';
-
-type FilterChip = 'all' | 'fast' | 'pickup' | 'promos';
 
 export default function RestaurantsPage() {
   const typesQuery = useBusinessTypes();
+  const servicesQuery = useCityServices();
   const pageTitle = restaurantCategoryName(typesQuery.data) ?? uz.restaurants;
+  const serviceClosed = isServiceClosed(
+    servicesQuery.data,
+    restaurantServiceSlug(typesQuery.data),
+  );
   const categoriesQuery = useDishCategories();
   const bannersQuery = useHomeBanners();
   const { selectedCity } = useSelectedCity();
 
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
-  const [chip, setChip] = useState<FilterChip>('all');
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
   const deferredSearch = useDeferredValue(query.trim());
@@ -73,17 +72,13 @@ export default function RestaurantsPage() {
         list = restaurants.slice();
       }
     }
-    if (chip === 'fast') {
-      list = list
-        .slice()
-        .sort((a, b) => restaurantPrepMinutes(a) - restaurantPrepMinutes(b));
-    }
     return list;
-  }, [restaurants, activeCategory, chip]);
+  }, [restaurants, activeCategory]);
 
   const scrollTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+  if (serviceClosed) return <ServiceClosedPage />;
 
   return (
     <main className="customer-page mx-auto min-h-screen max-w-lg bg-background pb-24">
@@ -134,8 +129,6 @@ export default function RestaurantsPage() {
           {categories.map((cat) => {
             const active = activeCategory === cat.slug;
             const img = resolveImageUrl(cat.imageUrl);
-            const framing = categoryImageStyle(cat);
-            const { transform, transformOrigin, objectPosition } = framing;
             return (
               <button
                 key={cat.id}
@@ -152,28 +145,21 @@ export default function RestaurantsPage() {
                   )}
                 >
                   {img ? (
-                    <span className="absolute inset-0 overflow-hidden rounded-full">
-                      <span
-                        className="absolute inset-0"
-                        style={{ transform, transformOrigin }}
-                      >
-                        <Image
-                          src={img}
-                          alt=""
-                          fill
-                          className="object-cover"
-                          style={{ objectPosition }}
-                          sizes="56px"
-                        />
-                      </span>
-                    </span>
+                    <CoverFramedImage
+                      src={img}
+                      alt=""
+                      imageScale={cat.imageScale}
+                      imagePositionX={cat.imagePositionX}
+                      imagePositionY={cat.imagePositionY}
+                      sizes="56px"
+                    />
                   ) : (
                     <span className="text-lg font-black text-zinc-500">
                       {cat.name.charAt(0)}
                     </span>
                   )}
                 </span>
-                <span className="line-clamp-2 text-center text-[11px] font-semibold leading-tight text-zinc-700">
+                <span className="line-clamp-2 text-center text-[13px] font-extrabold leading-tight text-zinc-900">
                   {cat.name}
                 </span>
               </button>
@@ -181,40 +167,6 @@ export default function RestaurantsPage() {
           })}
         </div>
       ) : null}
-
-      {/* Filter chips */}
-      <div className="mt-3 flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-hide">
-        <button
-          type="button"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-zinc-700"
-          aria-label={uz.filters}
-        >
-          <SlidersHorizontal size={16} strokeWidth={2.25} />
-        </button>
-        {(
-          [
-            { id: 'fast' as const, label: uz.filterFast, Icon: Zap },
-            { id: 'pickup' as const, label: uz.pickupLabel, Icon: ShoppingBag },
-            { id: 'promos' as const, label: uz.filterPromos, Icon: null },
-          ] as const
-        ).map(({ id, label, Icon }) => {
-          const active = chip === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setChip((prev) => (prev === id ? 'all' : id))}
-              className={clsx(
-                'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-bold transition',
-                active ? 'bg-zinc-900 text-white' : 'bg-zinc-100 text-zinc-700',
-              )}
-            >
-              {Icon ? <Icon size={14} strokeWidth={2.25} /> : null}
-              {label}
-            </button>
-          );
-        })}
-      </div>
 
       {/* Promo collections */}
       {promoBanners.length > 0 ? (
@@ -232,12 +184,12 @@ export default function RestaurantsPage() {
                   href={href}
                   className="relative h-[8.5rem] w-[8.5rem] shrink-0 overflow-hidden rounded-[18px] bg-zinc-200 active:scale-[0.98]"
                 >
-                  <Image
+                  <CoverFramedImage
                     src={src}
                     alt={banner.title || ''}
-                    fill
-                    className="object-cover"
-                    style={categoryImageStyle(banner)}
+                    imageScale={banner.imageScale}
+                    imagePositionX={banner.imagePositionX}
+                    imagePositionY={banner.imagePositionY}
                     sizes="136px"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />

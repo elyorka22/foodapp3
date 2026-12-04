@@ -29,6 +29,17 @@ export function businessTypeName(
   return name || null;
 }
 
+/** Slug of the ready-food service, used for the city on/off switch. */
+export function restaurantServiceSlug(types: BusinessType[] | undefined): string | null {
+  const found = types?.find(
+    (type) =>
+      type.menuMode === 'GLOBAL_DISH' ||
+      (type.slug ?? '').toLowerCase() === 'restaurant',
+  );
+  const slug = found?.slug?.trim();
+  return slug || null;
+}
+
 /** Ready-food category (was the restaurants tile). */
 export function restaurantCategoryName(types: BusinessType[] | undefined): string | null {
   const found = types?.find(

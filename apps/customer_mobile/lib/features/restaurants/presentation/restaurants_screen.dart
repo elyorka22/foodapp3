@@ -11,6 +11,7 @@ import '../../../shared/widgets/home_restaurants_carousel.dart';
 import '../../../shared/widgets/home_service_grid.dart';
 import '../../../shared/widgets/home_shops_carousel.dart';
 import '../../../shared/models/business_model.dart';
+import '../../cities/providers/city_services_provider.dart';
 import '../../stores/providers/stores_provider.dart';
 import '../providers/restaurants_provider.dart';
 
@@ -22,12 +23,15 @@ class RestaurantsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final types = ref.watch(businessTypesProvider).valueOrNull ?? const <BusinessTypeModel>[];
     String restaurantTitle = AppStrings.restaurants;
+    String restaurantSlug = '';
     for (final type in types) {
-      if (type.isRestaurantType && type.name.trim().isNotEmpty) {
-        restaurantTitle = type.name.trim();
+      if (type.isRestaurantType) {
+        restaurantSlug = type.slug;
+        if (type.name.trim().isNotEmpty) restaurantTitle = type.name.trim();
         break;
       }
     }
+    final restaurantClosed = ref.watch(cityServiceClosedProvider(restaurantSlug));
     final banners = ref.watch(bannersProvider);
     final featuredStores = ref.watch(homeFeaturedStoresProvider);
     final restaurants = ref.watch(restaurantsListProvider(null));
@@ -52,6 +56,7 @@ class RestaurantsScreen extends ConsumerWidget {
               isLoading: banners.isLoading,
             ),
             const SizedBox(height: 24),
+            if (!restaurantClosed)
             HomeRestaurantsCarousel(
               restaurants: restaurants.valueOrNull ?? const [],
               isLoading: restaurants.isLoading,

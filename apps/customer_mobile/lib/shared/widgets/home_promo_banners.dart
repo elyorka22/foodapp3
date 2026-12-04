@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/router/routes.dart';
@@ -86,23 +85,12 @@ class HomePromoBanners extends StatelessWidget {
                   fit: StackFit.expand,
                   children: [
                     const ColoredBox(color: AppColors.primarySoft),
-                    applyImageFraming(
+                    FramedCoverImage(
+                      imageUrl: src,
                       imageScale: banner.imageScale,
                       imagePositionX: banner.imagePositionX,
                       imagePositionY: banner.imagePositionY,
-                      child: CachedNetworkImage(
-                        imageUrl: src,
-                        fit: BoxFit.cover,
-                        width: screenW,
-                        height: bannerH,
-                        alignment: Alignment(
-                          ((banner.imagePositionX ?? 50) / 50) - 1,
-                          ((banner.imagePositionY ?? 50) / 50) - 1,
-                        ),
-                        errorWidget: (_, __, ___) => const ColoredBox(
-                          color: AppColors.primarySoft,
-                        ),
-                      ),
+                      error: const ColoredBox(color: AppColors.primarySoft),
                     ),
                     if (title.isNotEmpty) ...[
                       const DecoratedBox(

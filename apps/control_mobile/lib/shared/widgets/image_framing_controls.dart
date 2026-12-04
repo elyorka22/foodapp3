@@ -27,9 +27,9 @@ class ImageFramingValues {
     );
   }
 
-  /// Zoom-in only (100–200%). Below 100% shrunk the bitmap and left sharp
-  /// corners inside the rounded banner preview.
-  static int clampScale(int? v) => (v ?? 100).clamp(100, 200);
+  /// 100% fills the frame. Lower values shrink the photo so more of it fits.
+  /// 50% is the smallest the server accepts.
+  static int clampScale(int? v) => (v ?? 100).clamp(50, 200);
   static int clampPos(int? v) => (v ?? 50).clamp(0, 100);
 }
 
@@ -55,7 +55,10 @@ enum ImageFramingPreviewKind {
 enum ProductionFrameMode { cover, contain, pan }
 
 /// Same crop as the customer web/app: focal point + zoom.
-class ProductionFramedImage extends StatelessWidget {
+///
+/// 100% matches cover. Below 100% the whole photo is drawn smaller, so the
+/// parts that cover used to cut off come back into the frame.
+class ProductionFramedImage extends StatefulWidget {
   const ProductionFramedImage({
     super.key,
     required this.url,
@@ -72,37 +75,110 @@ class ProductionFramedImage extends StatelessWidget {
   final ProductionFrameMode mode;
 
   @override
-  Widget build(BuildContext context) {
-    if (mode == ProductionFrameMode.pan) return _pan();
-    return _coverOrContain();
+  State<ProductionFramedImage> createState() => _ProductionFramedImageState();
+}
+
+class _ProductionFramedImageState extends State<ProductionFramedImage> {
+  ImageStream? _stream;
+  ImageStreamListener? _listener;
+  int? _imageWidth;
+  int? _imageHeight;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _listen();
   }
 
-  Widget _coverOrContain() {
-    final s = ImageFramingValues.clampScale(scale) / 100;
-    final align = Alignment(
-      (ImageFramingValues.clampPos(x) / 50) - 1,
-      (ImageFramingValues.clampPos(y) / 50) - 1,
-    );
-    Widget image = Image.network(
-      url,
-      fit: mode == ProductionFrameMode.contain ? BoxFit.contain : BoxFit.cover,
-      alignment: align,
-      width: double.infinity,
-      height: double.infinity,
-      errorBuilder: (_, __, ___) => const Center(
-        child: Icon(Icons.broken_image_outlined, color: AppColors.textMuted),
-      ),
-    );
-    if (s != 1) {
-      image = Transform.scale(scale: s, alignment: align, child: image);
+  @override
+  void didUpdateWidget(ProductionFramedImage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.url != widget.url || oldWidget.mode != widget.mode) {
+      _listen();
     }
-    return ClipRect(child: image);
   }
+
+  void _listen() {
+    if (widget.mode == ProductionFrameMode.pan) return;
+    if (_listener != null) {
+      _stream?.removeListener(_listener!);
+    }
+    final stream = NetworkImage(widget.url).resolve(
+      createLocalImageConfiguration(context),
+    );
+    final listener = ImageStreamListener((info, _) {
+      if (!mounted) return;
+      setState(() {
+        _imageWidth = info.image.width;
+        _imageHeight = info.image.height;
+      });
+    });
+    stream.addListener(listener);
+    _stream = stream;
+    _listener = listener;
+  }
+
+  @override
+  void dispose() {
+    if (_listener != null) {
+      _stream?.removeListener(_listener!);
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.mode == ProductionFrameMode.pan) return _pan();
+    return LayoutBuilder(
+      builder: (context, box) {
+        final imageW = _imageWidth;
+        final imageH = _imageHeight;
+        if (imageW == null || imageH == null || imageW == 0 || imageH == 0) {
+          return const Center(
+            child: Icon(Icons.image_outlined, color: AppColors.textMuted),
+          );
+        }
+        final frameW = box.maxWidth;
+        final frameH = box.maxHeight;
+        final user = ImageFramingValues.clampScale(widget.scale) / 100;
+        final px = ImageFramingValues.clampPos(widget.x) / 100;
+        final py = ImageFramingValues.clampPos(widget.y) / 100;
+        final cover = _larger(frameW / imageW, frameH / imageH);
+        final drawW = imageW * cover * user;
+        final drawH = imageH * cover * user;
+        return Stack(
+          clipBehavior: Clip.hardEdge,
+          children: [
+            Positioned(
+              left: frameW * px - drawW * px,
+              top: frameH * py - drawH * py,
+              width: drawW,
+              height: drawH,
+              child: Image.network(
+                widget.url,
+                fit: BoxFit.fill,
+                width: drawW,
+                height: drawH,
+                errorBuilder: (_, __, ___) => const Center(
+                  child: Icon(
+                    Icons.broken_image_outlined,
+                    color: AppColors.textMuted,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  double _larger(double a, double b) => a > b ? a : b;
 
   Widget _pan() {
-    final s = ImageFramingValues.clampScale(scale) / 100;
-    final px = ImageFramingValues.clampPos(x) / 100;
-    final py = ImageFramingValues.clampPos(y) / 100;
+    final s = ImageFramingValues.clampScale(widget.scale) / 100;
+    final px = ImageFramingValues.clampPos(widget.x) / 100;
+    final py = ImageFramingValues.clampPos(widget.y) / 100;
     return LayoutBuilder(
       builder: (context, box) {
         final bw = box.maxWidth;
@@ -118,7 +194,7 @@ class ProductionFramedImage extends StatelessWidget {
               width: w,
               height: h,
               child: Image.network(
-                url,
+                widget.url,
                 fit: BoxFit.cover,
                 width: w,
                 height: h,
@@ -196,7 +272,7 @@ class ImageFramingControls extends StatelessWidget {
             label: AppStrings.bannerImageScale,
             valueLabel: '$scale%',
             value: scale.toDouble(),
-            min: 100,
+            min: 50,
             max: 200,
             enabled: enabled,
             onChanged: (v) => onChanged(

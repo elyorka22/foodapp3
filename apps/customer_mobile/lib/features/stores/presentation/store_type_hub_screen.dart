@@ -14,6 +14,7 @@ import '../../../core/utils/safe_area_padding.dart';
 import '../../../shared/models/business_model.dart';
 import '../../../shared/widgets/circle_icon_button.dart';
 import '../data/stores_repository.dart';
+import '../../cities/providers/city_services_provider.dart';
 import '../providers/stores_provider.dart';
 
 const _typeTitles = <String, String>{
@@ -104,9 +105,34 @@ class _StoreTypeHubScreenState extends ConsumerState<StoreTypeHubScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final serviceClosed = ref.watch(cityServiceClosedProvider(widget.typeSlug));
     final storesAsync = ref.watch(
       storesListProvider(StoresQuery(typeSlug: widget.typeSlug)),
     );
+    if (serviceClosed) {
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                CircleIconButton(
+                  icon: Icons.arrow_back_rounded,
+                  onTap: () => context.pop(),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                Text(
+                  AppStrings.serviceUnavailableInCity,
+                  style: AppTypography.subtitle,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
 
     return Scaffold(
       backgroundColor: AppColors.background,

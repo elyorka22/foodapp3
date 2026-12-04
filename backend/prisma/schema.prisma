@@ -207,6 +207,7 @@ model BusinessType {
   businesses        Business[]
   productCategories ProductCategory[]
   products          Product[]
+  cityServices      CityServiceAccess[]
 
   @@index([isActive, sortOrder])
   @@index([isActive, homeGridRow, sortOrder])
@@ -1096,8 +1097,25 @@ model City {
   businesses    Business[]
   branches      BusinessBranch[]
   deliveryZones DeliveryZone[]
+  serviceAccess CityServiceAccess[]
 
   @@index([isActive, sortOrder])
   @@index([slug])
   @@map("cities")
+}
+
+/// Per-city on/off switch for a service (restaurant, pharmacy, grocery, …).
+/// No row means the service stays open, so existing cities keep working.
+/// A new city and a new service start closed.
+model CityServiceAccess {
+  cityId         String  @map("city_id") @db.Uuid
+  businessTypeId String  @map("business_type_id") @db.Uuid
+  isEnabled      Boolean @default(false) @map("is_enabled")
+
+  city         City         @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  businessType BusinessType @relation(fields: [businessTypeId], references: [id], onDelete: Cascade)
+
+  @@id([cityId, businessTypeId])
+  @@index([businessTypeId])
+  @@map("city_service_access")
 }
