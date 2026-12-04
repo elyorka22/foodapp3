@@ -84,10 +84,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, __) => const NetworkHealthScreen(),
       ),
       GoRoute(
-        path: AppRoutes.homeCategories,
-        builder: (_, __) => const HomeCategoriesScreen(),
-      ),
-      GoRoute(
         path: '${AppRoutes.categoryProductsBase}/:slug',
         builder: (_, state) => CategoryProductsScreen(
           slug: state.pathParameters['slug']!,
@@ -109,6 +105,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: AppRoutes.restaurants,
                 builder: (_, __) => const RestaurantsScreen(),
                 routes: [
+                  GoRoute(
+                    path: 'categories',
+                    builder: (_, __) => const HomeCategoriesScreen(),
+                  ),
                   GoRoute(
                     path: 'all',
                     builder: (_, __) => const AllRestaurantsScreen(),
