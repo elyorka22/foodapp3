@@ -7,15 +7,6 @@ const TYPE_ALIASES: Record<string, string> = {
   kosmetika: 'perfume',
 };
 
-const HUB_TYPES = new Set([
-  'grocery',
-  'flowers',
-  'perfume',
-  'pharmacy',
-  'gift',
-  'electronics',
-]);
-
 type Props = {
   params: Promise<{ type: string }>;
 };
@@ -31,7 +22,6 @@ export default async function StoreTypePage({ params }: Props) {
   const type = TYPE_ALIASES[segment] ?? segment;
 
   if (!type) redirect('/stores');
-  if (!HUB_TYPES.has(type)) redirect(`/stores?type=${encodeURIComponent(type)}`);
 
   return <StoreTypeDirectory type={type} />;
 }

@@ -6,15 +6,12 @@ import '../../../core/router/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../shared/models/business_model.dart';
 import '../../../shared/models/restaurant_model.dart';
 import '../../../shared/widgets/brand_loading_pill.dart';
 import '../../../shared/widgets/store_category_grid.dart';
 import '../../../shared/widgets/store_product_card.dart';
 import '../../cart/providers/cart_provider.dart';
-import '../../cities/providers/city_services_provider.dart';
 import '../../restaurants/providers/restaurants_provider.dart';
-import '../providers/stores_provider.dart';
 
 /// Store menu — matches web `store-menu-screen.tsx`.
 class StoreDetailScreen extends ConsumerStatefulWidget {
@@ -31,18 +28,6 @@ class _StoreDetailScreenState extends ConsumerState<StoreDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final types =
-        ref.watch(businessTypesProvider).valueOrNull ?? const <BusinessTypeModel>[];
-    var openedAsService = false;
-    for (final type in types) {
-      if (type.slug.toLowerCase() == widget.slug.toLowerCase()) {
-        openedAsService = true;
-        break;
-      }
-    }
-    final serviceClosed = ref.watch(cityServiceClosedProvider(widget.slug));
-    if (openedAsService && serviceClosed) return const ServiceClosedPage();
-
     final business = ref.watch(restaurantDetailProvider(widget.slug));
 
     return business.when(

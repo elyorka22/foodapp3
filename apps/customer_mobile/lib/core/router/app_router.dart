@@ -24,7 +24,7 @@ import '../../features/shell/main_shell_screen.dart';
 import '../../features/splash/presentation/splash_page.dart';
 import '../../features/booking/presentation/booking_screen.dart';
 import '../../features/booking/presentation/booking_venue_screen.dart';
-import '../../features/stores/presentation/store_detail_screen.dart';
+import '../../features/stores/presentation/store_path_screen.dart';
 import '../../features/stores/presentation/store_type_directory_screen.dart';
 import '../../features/stores/presentation/stores_screen.dart';
 import 'routes.dart';
@@ -168,7 +168,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                   ),
                   GoRoute(
                     path: ':slug',
-                    builder: (_, state) => StoreDetailScreen(
+                    builder: (_, state) => StorePathScreen(
                       slug: state.pathParameters['slug']!,
                     ),
                   ),
