@@ -14,6 +14,11 @@ export type PublicSettings = {
   social_youtube_url: string;
   partnership_phone: string;
   home_service_cards?: HomeServiceCards;
+  offers?: {
+    free_delivery_from: number;
+    first_order: { type: 'PERCENTAGE' | 'FIXED'; value: number } | null;
+    happy_hour: { start: string; end: string; percent: number } | null;
+  };
 };
 
 export function usePublicSettings() {

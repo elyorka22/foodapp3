@@ -515,6 +515,7 @@ class _ProductFormSheetState extends ConsumerState<_ProductFormSheet> {
 
   late final TextEditingController _name;
   late final TextEditingController _price;
+  late final TextEditingController _comparePrice;
   late final TextEditingController _description;
   late final TextEditingController _imageUrl;
   String? _businessId;
@@ -531,6 +532,9 @@ class _ProductFormSheetState extends ConsumerState<_ProductFormSheet> {
     _price = TextEditingController(
       text: p != null ? p.price.toString() : '',
     );
+    _comparePrice = TextEditingController(
+      text: p?.comparePrice == null ? '' : p!.comparePrice.toString(),
+    );
     _description = TextEditingController(text: p?.description ?? '');
     _imageUrl = TextEditingController(text: p?.imageUrl ?? '');
     _businessId = p?.businessId;
@@ -543,6 +547,7 @@ class _ProductFormSheetState extends ConsumerState<_ProductFormSheet> {
   void dispose() {
     _name.dispose();
     _price.dispose();
+    _comparePrice.dispose();
     _description.dispose();
     _imageUrl.dispose();
     super.dispose();
@@ -551,6 +556,7 @@ class _ProductFormSheetState extends ConsumerState<_ProductFormSheet> {
   Future<void> _save() async {
     final name = _name.text.trim();
     final price = num.tryParse(_price.text.trim().replaceAll(',', '.'));
+    final comparePrice = num.tryParse(_comparePrice.text.trim().replaceAll(',', '.'));
     final businessId = _businessId;
     final dishCategoryId = _dishCategoryId;
     if (name.length < 2) {
@@ -585,6 +591,7 @@ class _ProductFormSheetState extends ConsumerState<_ProductFormSheet> {
           description: desc.isEmpty ? null : desc,
           saleUnit: _saleUnit,
           isAvailable: _isAvailable,
+          comparePrice: comparePrice,
         );
       } else {
         saved = await repo.updateProduct(
@@ -596,6 +603,8 @@ class _ProductFormSheetState extends ConsumerState<_ProductFormSheet> {
           businessId: businessId,
           saleUnit: _saleUnit,
           isAvailable: _isAvailable,
+          comparePrice: comparePrice,
+          clearComparePrice: _comparePrice.text.trim().isEmpty,
         );
       }
       if (imageUrl.isNotEmpty && imageUrl != (widget.product?.imageUrl ?? '')) {
@@ -685,6 +694,16 @@ class _ProductFormSheetState extends ConsumerState<_ProductFormSheet> {
           enabled: !_busy,
           keyboardType: TextInputType.number,
           decoration: const InputDecoration(labelText: AppStrings.productPrice),
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          controller: _comparePrice,
+          enabled: !_busy,
+          keyboardType: TextInputType.number,
+          decoration: const InputDecoration(
+            labelText: 'Eski narx',
+            hintText: 'Narxdan katta bo‘lsa chegirma ko‘rinadi',
+          ),
         ),
         const SizedBox(height: 8),
         DropdownButtonFormField<String>(

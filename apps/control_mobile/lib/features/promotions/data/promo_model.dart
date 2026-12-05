@@ -11,6 +11,7 @@ class ControlPromoCode {
     this.maximumDiscount,
     this.usageLimit,
     this.usageCount = 0,
+    this.oncePerCustomer = true,
     this.startsAt,
     this.expiresAt,
     this.createdAt,
@@ -25,6 +26,7 @@ class ControlPromoCode {
   final num? maximumDiscount;
   final int? usageLimit;
   final int usageCount;
+  final bool oncePerCustomer;
   final DateTime? startsAt;
   final DateTime? expiresAt;
   final DateTime? createdAt;
@@ -44,6 +46,7 @@ class ControlPromoCode {
           : null,
       usageLimit: (json['usageLimit'] as num?)?.toInt(),
       usageCount: (json['usageCount'] as num?)?.toInt() ?? 0,
+      oncePerCustomer: json['oncePerCustomer'] as bool? ?? true,
       startsAt: parseDateTime(json['startsAt']),
       expiresAt: parseDateTime(json['expiresAt']),
       createdAt: parseDateTime(json['createdAt']),

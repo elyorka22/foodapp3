@@ -19,4 +19,21 @@ export class ValidatePromoDto {
   @IsOptional()
   @IsUUID()
   customerId?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  phone?: string;
+}
+
+export class AutoDiscountDto {
+  @ApiProperty()
+  @IsNumber()
+  @Min(0)
+  subtotal: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  phone?: string;
 }

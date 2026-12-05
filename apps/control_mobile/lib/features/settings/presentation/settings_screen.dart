@@ -105,6 +105,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         supportEmail: _supportEmail.text.trim(),
         minOrderAmount: num.tryParse(_minOrder.text.trim()) ?? current.minOrderAmount,
         freeDeliveryThreshold: current.freeDeliveryThreshold,
+        firstOrderEnabled: current.firstOrderEnabled,
+        firstOrderType: current.firstOrderType,
+        firstOrderValue: current.firstOrderValue,
+        happyHourEnabled: current.happyHourEnabled,
+        happyHourStart: current.happyHourStart,
+        happyHourEnd: current.happyHourEnd,
+        happyHourPercent: current.happyHourPercent,
         defaultDeliveryFee:
             num.tryParse(_deliveryFee.text.trim()) ?? current.defaultDeliveryFee,
         commissionDefault:

@@ -1,5 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import {
+  IsBoolean,
   IsEmail,
   IsIn,
   IsInt,
@@ -77,6 +78,43 @@ export class AdminSettingsDto {
   @IsNumber()
   @Min(0)
   free_delivery_threshold?: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  first_order_enabled?: boolean;
+
+  @ApiPropertyOptional({ enum: ['PERCENTAGE', 'FIXED'] })
+  @IsOptional()
+  @IsIn(['PERCENTAGE', 'FIXED'])
+  first_order_type?: 'PERCENTAGE' | 'FIXED';
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  first_order_value?: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  happy_hour_enabled?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  happy_hour_start?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  happy_hour_end?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  happy_hour_percent?: number;
 
   @ApiPropertyOptional()
   @IsOptional()

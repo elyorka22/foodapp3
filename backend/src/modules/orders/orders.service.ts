@@ -219,6 +219,13 @@ export class OrdersService {
       });
     }
 
+    if (!isPickup) {
+      const admin = await this.settings.getAdminSettings();
+      if (admin.free_delivery_threshold > 0 && subtotal >= admin.free_delivery_threshold) {
+        deliveryFee = 0;
+      }
+    }
+
     const phone = normalizePhone(dto.phone);
     let customerId: string | undefined;
     const linkedCustomer = await this.prisma.customer.findFirst({
@@ -299,9 +306,13 @@ export class OrdersService {
           subtotal,
           created.id,
           customerId,
+          phone,
         );
         discountAmount = promo.discountAmount;
         promoCodeId = promo.promoCodeId;
+      } else {
+        const auto = await this.promoCodes.autoDiscount(phone, subtotal, tx, created.id);
+        discountAmount = auto.amount;
       }
 
       const netSubtotal = subtotal - discountAmount;

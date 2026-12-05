@@ -41,6 +41,7 @@ class CatalogRepository {
     String? description,
     String saleUnit = 'dona',
     bool isAvailable = true,
+    num? comparePrice,
   }) async {
     final res = await _dio.post<Map<String, dynamic>>(
       ApiPaths.products,
@@ -51,6 +52,7 @@ class CatalogRepository {
         'dishCategoryId': dishCategoryId,
         'saleUnit': saleUnit,
         'isAvailable': isAvailable,
+        if (comparePrice != null) 'comparePrice': comparePrice,
         if (description != null && description.isNotEmpty)
           'description': description,
       },
@@ -67,6 +69,8 @@ class CatalogRepository {
     String? dishCategoryId,
     String? businessId,
     String? saleUnit,
+    num? comparePrice,
+    bool clearComparePrice = false,
   }) async {
     final res = await _dio.patch<Map<String, dynamic>>(
       ApiPaths.product(id),
@@ -78,6 +82,8 @@ class CatalogRepository {
         if (dishCategoryId != null) 'dishCategoryId': dishCategoryId,
         if (businessId != null) 'businessId': businessId,
         if (saleUnit != null) 'saleUnit': saleUnit,
+        if (comparePrice != null) 'comparePrice': comparePrice,
+        if (clearComparePrice) 'comparePrice': null,
       },
     );
     return ControlProduct.fromJson(res.data ?? <String, dynamic>{});

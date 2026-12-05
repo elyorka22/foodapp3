@@ -15,6 +15,13 @@ class AdminSettings {
     this.supportEmail = '',
     this.minOrderAmount = 0,
     this.freeDeliveryThreshold = 0,
+    this.firstOrderEnabled = false,
+    this.firstOrderType = 'PERCENTAGE',
+    this.firstOrderValue = 0,
+    this.happyHourEnabled = false,
+    this.happyHourStart = '14:00',
+    this.happyHourEnd = '17:00',
+    this.happyHourPercent = 0,
     this.defaultDeliveryFee = 0,
     this.commissionDefault = 0,
     this.courierDispatchMode = 'auto',
@@ -39,6 +46,13 @@ class AdminSettings {
   final String supportEmail;
   final num minOrderAmount;
   final num freeDeliveryThreshold;
+  final bool firstOrderEnabled;
+  final String firstOrderType;
+  final num firstOrderValue;
+  final bool happyHourEnabled;
+  final String happyHourStart;
+  final String happyHourEnd;
+  final num happyHourPercent;
   final num defaultDeliveryFee;
   final num commissionDefault;
   final String courierDispatchMode;
@@ -66,6 +80,13 @@ class AdminSettings {
       supportEmail: json['support_email'] as String? ?? '',
       minOrderAmount: parseNum(json['min_order_amount']),
       freeDeliveryThreshold: parseNum(json['free_delivery_threshold']),
+      firstOrderEnabled: json['first_order_enabled'] as bool? ?? false,
+      firstOrderType: json['first_order_type'] as String? ?? 'PERCENTAGE',
+      firstOrderValue: parseNum(json['first_order_value']),
+      happyHourEnabled: json['happy_hour_enabled'] as bool? ?? false,
+      happyHourStart: json['happy_hour_start'] as String? ?? '14:00',
+      happyHourEnd: json['happy_hour_end'] as String? ?? '17:00',
+      happyHourPercent: parseNum(json['happy_hour_percent']),
       defaultDeliveryFee: parseNum(json['default_delivery_fee']),
       commissionDefault: parseNum(json['commission_default']),
       courierDispatchMode: json['courier_dispatch_mode'] as String? ?? 'auto',
@@ -99,6 +120,13 @@ class AdminSettings {
       'support_email': supportEmail,
       'min_order_amount': minOrderAmount,
       'free_delivery_threshold': freeDeliveryThreshold,
+      'first_order_enabled': firstOrderEnabled,
+      'first_order_type': firstOrderType,
+      'first_order_value': firstOrderValue,
+      'happy_hour_enabled': happyHourEnabled,
+      'happy_hour_start': happyHourStart,
+      'happy_hour_end': happyHourEnd,
+      'happy_hour_percent': happyHourPercent,
       'default_delivery_fee': defaultDeliveryFee,
       'commission_default': commissionDefault,
       'courier_dispatch_mode': courierDispatchMode,
@@ -127,6 +155,13 @@ class AdminSettings {
     String? supportEmail,
     num? minOrderAmount,
     num? freeDeliveryThreshold,
+    bool? firstOrderEnabled,
+    String? firstOrderType,
+    num? firstOrderValue,
+    bool? happyHourEnabled,
+    String? happyHourStart,
+    String? happyHourEnd,
+    num? happyHourPercent,
     num? defaultDeliveryFee,
     num? commissionDefault,
     String? courierDispatchMode,
@@ -154,6 +189,13 @@ class AdminSettings {
       minOrderAmount: minOrderAmount ?? this.minOrderAmount,
       freeDeliveryThreshold:
           freeDeliveryThreshold ?? this.freeDeliveryThreshold,
+      firstOrderEnabled: firstOrderEnabled ?? this.firstOrderEnabled,
+      firstOrderType: firstOrderType ?? this.firstOrderType,
+      firstOrderValue: firstOrderValue ?? this.firstOrderValue,
+      happyHourEnabled: happyHourEnabled ?? this.happyHourEnabled,
+      happyHourStart: happyHourStart ?? this.happyHourStart,
+      happyHourEnd: happyHourEnd ?? this.happyHourEnd,
+      happyHourPercent: happyHourPercent ?? this.happyHourPercent,
       defaultDeliveryFee: defaultDeliveryFee ?? this.defaultDeliveryFee,
       commissionDefault: commissionDefault ?? this.commissionDefault,
       courierDispatchMode: courierDispatchMode ?? this.courierDispatchMode,

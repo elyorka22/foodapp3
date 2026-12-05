@@ -922,6 +922,7 @@ model PromoCode {
   maximumDiscount   Decimal?       @map("maximum_discount") @db.Decimal(10, 2)
   usageLimit        Int?           @map("usage_limit")
   usageCount        Int            @default(0) @map("usage_count")
+  oncePerCustomer   Boolean        @default(true) @map("once_per_customer")
   startsAt          DateTime?      @map("starts_at")
   expiresAt         DateTime?      @map("expires_at")
   isActive          Boolean        @default(true) @map("is_active")

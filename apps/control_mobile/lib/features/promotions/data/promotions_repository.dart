@@ -23,6 +23,9 @@ class PromotionsRepository {
     num? minimumOrderAmount,
     num? maximumDiscount,
     int? usageLimit,
+    bool oncePerCustomer = true,
+    String? startsAt,
+    String? expiresAt,
     bool isActive = true,
   }) async {
     final res = await _dio.post<Map<String, dynamic>>(
@@ -32,9 +35,12 @@ class PromotionsRepository {
         'type': type,
         'value': value,
         'isActive': isActive,
+        'oncePerCustomer': oncePerCustomer,
         if (minimumOrderAmount != null) 'minimumOrderAmount': minimumOrderAmount,
         if (maximumDiscount != null) 'maximumDiscount': maximumDiscount,
         if (usageLimit != null) 'usageLimit': usageLimit,
+        if (startsAt != null && startsAt.isNotEmpty) 'startsAt': startsAt,
+        if (expiresAt != null && expiresAt.isNotEmpty) 'expiresAt': expiresAt,
       },
     );
     return ControlPromoCode.fromJson(res.data ?? <String, dynamic>{});
@@ -46,6 +52,15 @@ class PromotionsRepository {
     String? type,
     num? value,
     bool? isActive,
+    num? minimumOrderAmount,
+    num? maximumDiscount,
+    int? usageLimit,
+    bool clearUsageLimit = false,
+    bool? oncePerCustomer,
+    String? startsAt,
+    String? expiresAt,
+    bool clearStartsAt = false,
+    bool clearExpiresAt = false,
   }) async {
     final res = await _dio.patch<Map<String, dynamic>>(
       ApiPaths.promoCode(id),
@@ -54,6 +69,15 @@ class PromotionsRepository {
         if (type != null) 'type': type,
         if (value != null) 'value': value,
         if (isActive != null) 'isActive': isActive,
+        if (minimumOrderAmount != null) 'minimumOrderAmount': minimumOrderAmount,
+        if (maximumDiscount != null) 'maximumDiscount': maximumDiscount,
+        if (usageLimit != null) 'usageLimit': usageLimit,
+        if (clearUsageLimit) 'usageLimit': null,
+        if (oncePerCustomer != null) 'oncePerCustomer': oncePerCustomer,
+        if (startsAt != null && startsAt.isNotEmpty) 'startsAt': startsAt,
+        if (clearStartsAt) 'startsAt': null,
+        if (expiresAt != null && expiresAt.isNotEmpty) 'expiresAt': expiresAt,
+        if (clearExpiresAt) 'expiresAt': null,
       },
     );
     return ControlPromoCode.fromJson(res.data ?? <String, dynamic>{});

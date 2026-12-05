@@ -78,6 +78,7 @@ class OrdersRepository {
     required String restaurantId,
     required num subtotal,
     String? customerId,
+    String? phone,
   }) async {
     final res = await _dio.post<Map<String, dynamic>>(
       ApiPaths.promoCodesValidate,
@@ -86,6 +87,7 @@ class OrdersRepository {
         'restaurantId': restaurantId,
         'subtotal': subtotal,
         if (customerId != null) 'customerId': customerId,
+        if (phone != null && phone.isNotEmpty) 'phone': phone,
       },
     );
     final data = res.data ?? {};
@@ -93,6 +95,25 @@ class OrdersRepository {
       valid: data['valid'] as bool? ?? false,
       message: data['message'] as String?,
       discount: (data['discount'] as num?) ?? 0,
+    );
+  }
+
+  Future<({num discount, String label, bool freeDelivery})> previewAutoDiscount({
+    required num subtotal,
+    String? phone,
+  }) async {
+    final res = await _dio.post<Map<String, dynamic>>(
+      '/promo-codes/auto-discount',
+      data: {
+        'subtotal': subtotal,
+        if (phone != null && phone.isNotEmpty) 'phone': phone,
+      },
+    );
+    final data = res.data ?? {};
+    return (
+      discount: (data['discount'] as num?) ?? 0,
+      label: data['label'] as String? ?? '',
+      freeDelivery: data['freeDelivery'] as bool? ?? false,
     );
   }
 

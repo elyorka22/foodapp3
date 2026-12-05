@@ -16,6 +16,9 @@ import '../../../shared/widgets/mutation_button.dart';
 import '../../../shared/widgets/page_header.dart';
 import '../../../shared/widgets/section_panel.dart';
 import '../../../shared/widgets/status_chip.dart';
+import '../../settings/data/settings_model.dart';
+import '../../settings/data/settings_repository.dart';
+import '../../settings/presentation/settings_screen.dart';
 import '../../businesses/data/businesses_repository.dart';
 import '../../businesses/data/restaurant_model.dart';
 import '../../shell/control_vertical_scope.dart';
@@ -94,6 +97,8 @@ class PromotionsScreen extends ConsumerWidget {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  const _AutoOffersCard(),
+                  const SizedBox(height: 12),
                   SectionPanel(
                     title: AppStrings.promosSection,
                     trailing: HeaderAction(
@@ -347,6 +352,156 @@ class _BannerThumb extends StatelessWidget {
   }
 }
 
+class _AutoOffersCard extends ConsumerStatefulWidget {
+  const _AutoOffersCard();
+
+  @override
+  ConsumerState<_AutoOffersCard> createState() => _AutoOffersCardState();
+}
+
+class _AutoOffersCardState extends ConsumerState<_AutoOffersCard> {
+  final _freeFrom = TextEditingController();
+  final _firstValue = TextEditingController();
+  final _happyPercent = TextEditingController();
+  final _happyStart = TextEditingController();
+  final _happyEnd = TextEditingController();
+  bool _firstOn = false;
+  String _firstType = 'PERCENTAGE';
+  bool _happyOn = false;
+  bool _ready = false;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _freeFrom.dispose();
+    _firstValue.dispose();
+    _happyPercent.dispose();
+    _happyStart.dispose();
+    _happyEnd.dispose();
+    super.dispose();
+  }
+
+  void _fill(AdminSettings settings) {
+    _freeFrom.text = settings.freeDeliveryThreshold.toString();
+    _firstValue.text = settings.firstOrderValue.toString();
+    _happyPercent.text = settings.happyHourPercent.toString();
+    _happyStart.text = settings.happyHourStart;
+    _happyEnd.text = settings.happyHourEnd;
+    _firstOn = settings.firstOrderEnabled;
+    _firstType = settings.firstOrderType;
+    _happyOn = settings.happyHourEnabled;
+    _ready = true;
+  }
+
+  Future<void> _save(AdminSettings current) async {
+    setState(() => _busy = true);
+    try {
+      final updated = current.copyWith(
+        freeDeliveryThreshold: num.tryParse(_freeFrom.text.trim()) ?? 0,
+        firstOrderEnabled: _firstOn,
+        firstOrderType: _firstType,
+        firstOrderValue: num.tryParse(_firstValue.text.trim()) ?? 0,
+        happyHourEnabled: _happyOn,
+        happyHourPercent: num.tryParse(_happyPercent.text.trim()) ?? 0,
+        happyHourStart: _happyStart.text.trim().isEmpty ? '14:00' : _happyStart.text.trim(),
+        happyHourEnd: _happyEnd.text.trim().isEmpty ? '17:00' : _happyEnd.text.trim(),
+      );
+      await ref.read(settingsRepositoryProvider).updateAdminSettings(updated);
+      ref.invalidate(settingsProvider);
+      if (mounted) showActionSnackBar(context, AppStrings.saved);
+    } catch (e) {
+      if (mounted) showActionError(context, e);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final async = ref.watch(settingsProvider);
+    return async.when(
+      loading: () => const SizedBox.shrink(),
+      error: (_, __) => const SizedBox.shrink(),
+      data: (settings) {
+        if (!_ready) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) setState(() => _fill(settings));
+          });
+        }
+        return SectionPanel(
+          title: 'Avtomatik chegirmalar',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextField(
+                controller: _freeFrom,
+                enabled: !_busy,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Bepul yetkazish shu summadan',
+                  hintText: '0 = o‘chiq',
+                ),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Birinchi buyurtma'),
+                value: _firstOn,
+                onChanged: _busy ? null : (v) => setState(() => _firstOn = v),
+              ),
+              DropdownButtonFormField<String>(
+                value: _firstType,
+                decoration: const InputDecoration(labelText: 'Birinchi buyurtma turi'),
+                items: const [
+                  DropdownMenuItem(value: 'PERCENTAGE', child: Text('Foiz')),
+                  DropdownMenuItem(value: 'FIXED', child: Text('Summa')),
+                ],
+                onChanged: _busy ? null : (v) => setState(() => _firstType = v ?? _firstType),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _firstValue,
+                enabled: !_busy,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'Birinchi buyurtma qiymati'),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Baxtli soat'),
+                value: _happyOn,
+                onChanged: _busy ? null : (v) => setState(() => _happyOn = v),
+              ),
+              TextField(
+                controller: _happyPercent,
+                enabled: !_busy,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'Baxtli soat, %'),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _happyStart,
+                enabled: !_busy,
+                decoration: const InputDecoration(labelText: 'Dan', hintText: '14:00'),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _happyEnd,
+                enabled: !_busy,
+                decoration: const InputDecoration(labelText: 'Gacha', hintText: '17:00'),
+              ),
+              const SizedBox(height: 12),
+              MutationButton(
+                label: AppStrings.save,
+                loading: _busy,
+                onPressed: () => _save(settings),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
 class _PromoFormSheet extends ConsumerStatefulWidget {
   const _PromoFormSheet({this.promo});
 
@@ -359,9 +514,22 @@ class _PromoFormSheet extends ConsumerStatefulWidget {
 class _PromoFormSheetState extends ConsumerState<_PromoFormSheet> {
   late final TextEditingController _code;
   late final TextEditingController _value;
+  late final TextEditingController _minOrder;
+  late final TextEditingController _maxDiscount;
+  late final TextEditingController _usageLimit;
+  late final TextEditingController _startsAt;
+  late final TextEditingController _expiresAt;
   String _type = 'PERCENTAGE';
   bool _isActive = true;
+  bool _oncePerCustomer = true;
   bool _busy = false;
+
+  String _dateText(DateTime? value) {
+    if (value == null) return '';
+    final month = value.month.toString().padLeft(2, '0');
+    final day = value.day.toString().padLeft(2, '0');
+    return '${value.year}-$month-$day';
+  }
 
   @override
   void initState() {
@@ -369,20 +537,42 @@ class _PromoFormSheetState extends ConsumerState<_PromoFormSheet> {
     final p = widget.promo;
     _code = TextEditingController(text: p?.code ?? '');
     _value = TextEditingController(text: p != null ? '${p.value}' : '');
+    _minOrder = TextEditingController(
+      text: p?.minimumOrderAmount == null ? '' : '${p!.minimumOrderAmount}',
+    );
+    _maxDiscount = TextEditingController(
+      text: p?.maximumDiscount == null ? '' : '${p!.maximumDiscount}',
+    );
+    _usageLimit = TextEditingController(
+      text: p?.usageLimit == null ? '' : '${p!.usageLimit}',
+    );
+    _startsAt = TextEditingController(text: _dateText(p?.startsAt));
+    _expiresAt = TextEditingController(text: _dateText(p?.expiresAt));
     _type = p?.type.isNotEmpty == true ? p!.type : 'PERCENTAGE';
     _isActive = p?.isActive ?? true;
+    _oncePerCustomer = p?.oncePerCustomer ?? true;
   }
 
   @override
   void dispose() {
     _code.dispose();
     _value.dispose();
+    _minOrder.dispose();
+    _maxDiscount.dispose();
+    _usageLimit.dispose();
+    _startsAt.dispose();
+    _expiresAt.dispose();
     super.dispose();
   }
 
   Future<void> _save() async {
     final code = _code.text.trim();
     final value = num.tryParse(_value.text.trim());
+    final minOrder = num.tryParse(_minOrder.text.trim());
+    final maxDiscount = num.tryParse(_maxDiscount.text.trim());
+    final usageLimit = int.tryParse(_usageLimit.text.trim());
+    final startsAt = _startsAt.text.trim();
+    final expiresAt = _expiresAt.text.trim();
     if (code.isEmpty || value == null) {
       showActionSnackBar(context, 'Kod va qiymat majburiy', error: true);
       return;
@@ -396,6 +586,12 @@ class _PromoFormSheetState extends ConsumerState<_PromoFormSheet> {
           type: _type,
           value: value,
           isActive: _isActive,
+          minimumOrderAmount: minOrder,
+          maximumDiscount: maxDiscount,
+          usageLimit: usageLimit,
+          oncePerCustomer: _oncePerCustomer,
+          startsAt: startsAt,
+          expiresAt: expiresAt,
         );
       } else {
         await repo.updatePromoCode(
@@ -404,6 +600,15 @@ class _PromoFormSheetState extends ConsumerState<_PromoFormSheet> {
           type: _type,
           value: value,
           isActive: _isActive,
+          minimumOrderAmount: minOrder,
+          maximumDiscount: maxDiscount,
+          usageLimit: usageLimit,
+          clearUsageLimit: _usageLimit.text.trim().isEmpty,
+          oncePerCustomer: _oncePerCustomer,
+          startsAt: startsAt,
+          expiresAt: expiresAt,
+          clearStartsAt: startsAt.isEmpty,
+          clearExpiresAt: expiresAt.isEmpty,
         );
       }
       ref.invalidate(promotionsProvider);
@@ -471,6 +676,54 @@ class _PromoFormSheetState extends ConsumerState<_PromoFormSheet> {
           controller: _value,
           keyboardType: TextInputType.number,
           decoration: const InputDecoration(labelText: AppStrings.promoValue),
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          controller: _minOrder,
+          enabled: !_busy,
+          keyboardType: TextInputType.number,
+          decoration: const InputDecoration(labelText: 'Minimal buyurtma, so‘m'),
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          controller: _maxDiscount,
+          enabled: !_busy,
+          keyboardType: TextInputType.number,
+          decoration: const InputDecoration(labelText: 'Chegirma chegarasi, so‘m'),
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          controller: _usageLimit,
+          enabled: !_busy,
+          keyboardType: TextInputType.number,
+          decoration: const InputDecoration(
+            labelText: 'Jami necha marta',
+            hintText: 'Bo‘sh = cheksiz',
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          controller: _startsAt,
+          enabled: !_busy,
+          decoration: const InputDecoration(
+            labelText: 'Boshlanish',
+            hintText: '2026-12-01',
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          controller: _expiresAt,
+          enabled: !_busy,
+          decoration: const InputDecoration(
+            labelText: 'Tugash',
+            hintText: '2026-12-31',
+          ),
+        ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Har bir odamga bir marta'),
+          value: _oncePerCustomer,
+          onChanged: _busy ? null : (v) => setState(() => _oncePerCustomer = v),
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,

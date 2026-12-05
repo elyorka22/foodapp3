@@ -7,6 +7,7 @@ import {
   IsString,
   IsUUID,
   Min,
+  ValidateIf,
 } from 'class-validator';
 
 export const PRODUCT_SALE_UNITS = ['dona', 'gr', 'kg', 'karobka'] as const;
@@ -69,8 +70,10 @@ export class CreateProductDto {
 
   @ApiPropertyOptional()
   @IsOptional()
+  @ValidateIf((_, value) => value !== null)
   @IsNumber()
-  comparePrice?: number;
+  @Min(0)
+  comparePrice?: number | null;
 
   @ApiPropertyOptional({
     enum: PRODUCT_SALE_UNITS,

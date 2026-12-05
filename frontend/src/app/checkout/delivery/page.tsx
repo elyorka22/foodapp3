@@ -107,8 +107,10 @@ export default function CheckoutDeliveryPage() {
           {deliveryQuoted ? (
             <CheckoutSummaryCard
               subtotal={subtotal}
-              deliveryFee={isPickup ? 0 : checkout.deliveryFee}
-              promoDiscount={checkout.promoDiscount}
+              deliveryFee={isPickup || checkout.freeDelivery ? 0 : checkout.deliveryFee}
+              promoDiscount={
+                checkout.promoDiscount > 0 ? checkout.promoDiscount : checkout.offerDiscount
+              }
             />
           ) : null}
 

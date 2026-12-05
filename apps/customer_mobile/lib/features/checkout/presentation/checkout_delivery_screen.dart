@@ -33,7 +33,9 @@ class _CheckoutDeliveryScreenState extends ConsumerState<CheckoutDeliveryScreen>
       final phone = ref.read(checkoutProvider).phone;
       if (!isValidUzPhone(normalizePhone(phone))) {
         context.go(AppRoutes.checkout);
+        return;
       }
+      ref.read(checkoutProvider.notifier).refreshOffers();
     });
   }
 
@@ -74,10 +76,16 @@ class _CheckoutDeliveryScreenState extends ConsumerState<CheckoutDeliveryScreen>
       );
     }
 
+    final discount = checkout.promoDiscount + checkout.offerDiscount;
+    final shownFee = pickup
+        ? 0
+        : checkout.freeDelivery
+            ? 0
+            : checkout.deliveryFee;
     final grandTotal = pickup
-        ? subtotal - checkout.promoDiscount
+        ? subtotal - discount
         : checkout.deliveryQuoted
-            ? subtotal - checkout.promoDiscount + (checkout.deliveryFee ?? 0)
+            ? subtotal - discount + (shownFee ?? 0)
             : null;
 
     final primaryLabel = pickup
@@ -144,8 +152,8 @@ class _CheckoutDeliveryScreenState extends ConsumerState<CheckoutDeliveryScreen>
             CustomerCard(
               child: CheckoutTotals(
                 subtotal: subtotal,
-                promoDiscount: checkout.promoDiscount,
-                deliveryFee: pickup ? 0 : checkout.deliveryFee,
+                promoDiscount: discount,
+                deliveryFee: shownFee,
               ),
             ),
           ],

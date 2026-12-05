@@ -39,6 +39,13 @@ export interface AdminSettings extends ImageFramingDefaults {
   support_email: string;
   min_order_amount: number;
   free_delivery_threshold: number;
+  first_order_enabled: boolean;
+  first_order_type: 'PERCENTAGE' | 'FIXED';
+  first_order_value: number;
+  happy_hour_enabled: boolean;
+  happy_hour_start: string;
+  happy_hour_end: string;
+  happy_hour_percent: number;
   default_delivery_fee: number;
   commission_default: number;
   courier_dispatch_mode: 'auto' | 'manager';
@@ -62,6 +69,11 @@ export interface PublicSettings {
   partnership_phone: string;
   support_phone: string;
   home_service_cards: HomeServiceCards;
+  offers: {
+    free_delivery_from: number;
+    first_order: { type: 'PERCENTAGE' | 'FIXED'; value: number } | null;
+    happy_hour: { start: string; end: string; percent: number } | null;
+  };
 }
 
 const DEFAULT_PRICING: DeliveryPricing = {
@@ -85,7 +97,14 @@ const DEFAULT_ADMIN: AdminSettings = {
   social_youtube_url: '',
   support_email: 'support@foodapp.local',
   min_order_amount: 30000,
-  free_delivery_threshold: 100000,
+  free_delivery_threshold: 0,
+  first_order_enabled: false,
+  first_order_type: 'PERCENTAGE',
+  first_order_value: 0,
+  happy_hour_enabled: false,
+  happy_hour_start: '14:00',
+  happy_hour_end: '17:00',
+  happy_hour_percent: 0,
   default_delivery_fee: 8000,
   commission_default: 10,
   courier_dispatch_mode: 'auto',
@@ -154,6 +173,22 @@ export class SettingsService {
       partnership_phone: admin.partnership_phone?.trim() ?? '',
       support_phone: admin.support_phone?.trim() ?? '',
       home_service_cards: admin.home_service_cards,
+      offers: {
+        free_delivery_from:
+          admin.free_delivery_threshold > 0 ? admin.free_delivery_threshold : 0,
+        first_order:
+          admin.first_order_enabled && admin.first_order_value > 0
+            ? { type: admin.first_order_type, value: admin.first_order_value }
+            : null,
+        happy_hour:
+          admin.happy_hour_enabled && admin.happy_hour_percent > 0
+            ? {
+                start: admin.happy_hour_start,
+                end: admin.happy_hour_end,
+                percent: admin.happy_hour_percent,
+              }
+            : null,
+      },
     };
   }
 

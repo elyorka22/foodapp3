@@ -6,6 +6,9 @@ class CheckoutState {
     this.promoCode = '',
     this.promoDiscount = 0,
     this.promoMessage = '',
+    this.offerDiscount = 0,
+    this.offerLabel = '',
+    this.freeDelivery = false,
     this.fulfillment = FulfillmentMethod.delivery,
     this.lat,
     this.lng,
@@ -23,6 +26,9 @@ class CheckoutState {
   final String promoCode;
   final num promoDiscount;
   final String promoMessage;
+  final num offerDiscount;
+  final String offerLabel;
+  final bool freeDelivery;
   final FulfillmentMethod fulfillment;
   final double? lat;
   final double? lng;
@@ -49,6 +55,9 @@ class CheckoutState {
     String? promoCode,
     num? promoDiscount,
     String? promoMessage,
+    num? offerDiscount,
+    String? offerLabel,
+    bool? freeDelivery,
     FulfillmentMethod? fulfillment,
     double? lat,
     double? lng,
@@ -68,6 +77,9 @@ class CheckoutState {
       promoCode: promoCode ?? this.promoCode,
       promoDiscount: promoDiscount ?? this.promoDiscount,
       promoMessage: promoMessage ?? this.promoMessage,
+      offerDiscount: offerDiscount ?? this.offerDiscount,
+      offerLabel: offerLabel ?? this.offerLabel,
+      freeDelivery: freeDelivery ?? this.freeDelivery,
       fulfillment: fulfillment ?? this.fulfillment,
       lat: clearDelivery ? null : (lat ?? this.lat),
       lng: clearDelivery ? null : (lng ?? this.lng),

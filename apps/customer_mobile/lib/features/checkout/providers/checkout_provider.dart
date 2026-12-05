@@ -73,6 +73,7 @@ class CheckoutNotifier extends Notifier<CheckoutState> {
             restaurantId: businessId,
             subtotal: subtotal,
             customerId: customerId,
+            phone: state.phone,
           );
       if (res.valid) {
         state = state.copyWith(
@@ -94,6 +95,23 @@ class CheckoutNotifier extends Notifier<CheckoutState> {
         validatingPromo: false,
       );
     }
+    await refreshOffers();
+  }
+
+  Future<void> refreshOffers() async {
+    final subtotal = ref.read(cartProvider.notifier).total;
+    try {
+      final res = await ref.read(ordersRepositoryProvider).previewAutoDiscount(
+            subtotal: subtotal,
+            phone: state.phone,
+          );
+      final promoWins = state.promoDiscount > 0;
+      state = state.copyWith(
+        offerDiscount: promoWins ? 0 : res.discount,
+        offerLabel: promoWins ? '' : res.label,
+        freeDelivery: res.freeDelivery,
+      );
+    } catch (_) {}
   }
 
   Future<void> requestDeliveryQuote() async {

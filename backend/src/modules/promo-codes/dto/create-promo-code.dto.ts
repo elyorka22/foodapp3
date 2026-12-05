@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { PromoCodeType } from '@prisma/client';
-import { IsBoolean, IsEnum, IsInt, IsNumber, IsOptional, IsString, Min } from 'class-validator';
+import { IsBoolean, IsEnum, IsInt, IsNumber, IsOptional, IsString, Min, ValidateIf } from 'class-validator';
 
 export class CreatePromoCodeDto {
   @ApiProperty()
@@ -28,8 +28,15 @@ export class CreatePromoCodeDto {
 
   @ApiPropertyOptional()
   @IsOptional()
+  @ValidateIf((_, value) => value !== null)
   @IsInt()
-  usageLimit?: number;
+  @Min(1)
+  usageLimit?: number | null;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  oncePerCustomer?: boolean;
 
   @ApiPropertyOptional()
   @IsOptional()

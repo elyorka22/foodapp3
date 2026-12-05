@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
 import {
@@ -37,10 +37,16 @@ export function useCheckoutFlow() {
     ? true
     : checkout.deliveryFee != null && !deliveryCalculating && deliveryError == null;
 
+  const cartDiscount =
+    checkout.promoDiscount > 0
+      ? checkout.promoDiscount
+      : checkout.offerDiscount;
+  const shownFee =
+    !isPickup && checkout.freeDelivery ? 0 : checkout.deliveryFee;
   const grandTotal = isPickup
-    ? Math.max(0, subtotal - checkout.promoDiscount)
-    : checkout.deliveryFee != null
-      ? Math.max(0, subtotal - checkout.promoDiscount) + checkout.deliveryFee
+    ? Math.max(0, subtotal - cartDiscount)
+    : shownFee != null
+      ? Math.max(0, subtotal - cartDiscount) + shownFee
       : null;
 
   const clearAll = () => {
@@ -65,6 +71,7 @@ export function useCheckoutFlow() {
           restaurantId,
           subtotal,
           customerId: getCustomer()?.id,
+          phone: checkout.phone,
         }),
       });
       if (res.valid) {
@@ -79,8 +86,34 @@ export function useCheckoutFlow() {
       );
     } finally {
       setValidatingPromo(false);
+      void loadOffers();
     }
   };
+
+  const loadOffers = useCallback(async () => {
+    const current = useCheckoutStore.getState();
+    try {
+      const res = await api<{ discount: number; label: string; freeDelivery: boolean }>(
+        '/promo-codes/auto-discount',
+        {
+          method: 'POST',
+          body: JSON.stringify({ subtotal, phone: current.phone }),
+        },
+      );
+      const promoWins = useCheckoutStore.getState().promoDiscount > 0;
+      useCheckoutStore.getState().setOffer(
+        promoWins ? 0 : res.discount,
+        promoWins ? '' : res.label,
+        res.freeDelivery,
+      );
+    } catch {
+      useCheckoutStore.getState().setOffer(0, '', false);
+    }
+  }, [subtotal]);
+
+  useEffect(() => {
+    void loadOffers();
+  }, [loadOffers]);
 
   const handlePhoneChange = (value: string) => {
     checkout.setPhone(value);

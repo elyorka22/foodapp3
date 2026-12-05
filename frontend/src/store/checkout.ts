@@ -15,6 +15,9 @@ type CheckoutState = {
   promoCode: string;
   promoDiscount: number;
   promoMessage: string;
+  offerDiscount: number;
+  offerLabel: string;
+  freeDelivery: boolean;
   fulfillment: FulfillmentMethod;
   deliveryLocation: DeliveryLocationValue;
   deliveryFee: number | null;
@@ -22,6 +25,7 @@ type CheckoutState = {
   setPhone: (phone: string) => void;
   setPromoCode: (code: string) => void;
   setPromoResult: (discount: number, message: string) => void;
+  setOffer: (discount: number, label: string, freeDelivery: boolean) => void;
   setFulfillment: (fulfillment: FulfillmentMethod) => void;
   setDeliveryQuote: (
     fee: number,
@@ -37,6 +41,9 @@ const initialState = {
   promoCode: '',
   promoDiscount: 0,
   promoMessage: '',
+  offerDiscount: 0,
+  offerLabel: '',
+  freeDelivery: false,
   fulfillment: 'delivery' as FulfillmentMethod,
   deliveryLocation: emptyLocation(),
   deliveryFee: null,
@@ -50,6 +57,8 @@ export const useCheckoutStore = create<CheckoutState>()(
       setPhone: (phone) => set({ phone }),
       setPromoCode: (promoCode) => set({ promoCode }),
       setPromoResult: (promoDiscount, promoMessage) => set({ promoDiscount, promoMessage }),
+      setOffer: (offerDiscount, offerLabel, freeDelivery) =>
+        set({ offerDiscount, offerLabel, freeDelivery }),
       setFulfillment: (fulfillment) =>
         set({
           fulfillment,

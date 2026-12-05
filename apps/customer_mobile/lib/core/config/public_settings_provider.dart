@@ -14,6 +14,9 @@ class PublicSettings {
     this.supportPhone = '',
     this.partnershipPhone = '',
     this.homeServiceCards,
+    this.freeDeliveryFrom = 0,
+    this.firstOrderLabel = '',
+    this.happyHourLabel = '',
   });
 
   final String appName;
@@ -26,6 +29,9 @@ class PublicSettings {
   final String supportPhone;
   final String partnershipPhone;
   final Map<HomeServiceCardKey, Map<String, dynamic>>? homeServiceCards;
+  final num freeDeliveryFrom;
+  final String firstOrderLabel;
+  final String happyHourLabel;
 
   factory PublicSettings.fromJson(Map<String, dynamic> json) {
     return PublicSettings(
@@ -41,8 +47,41 @@ class PublicSettings {
       supportPhone: json['support_phone'] as String? ?? '',
       partnershipPhone: json['partnership_phone'] as String? ?? '',
       homeServiceCards: parseHomeServiceCardsJson(json['home_service_cards']),
+      freeDeliveryFrom: _offerNumber(json, 'free_delivery_from'),
+      firstOrderLabel: _firstOrderLabel(json),
+      happyHourLabel: _happyHourLabel(json),
     );
   }
+}
+
+num _offerNumber(Map<String, dynamic> json, String key) {
+  final offers = json['offers'];
+  if (offers is! Map) return 0;
+  final value = offers[key];
+  if (value is num) return value;
+  return 0;
+}
+
+String _firstOrderLabel(Map<String, dynamic> json) {
+  final offers = json['offers'];
+  if (offers is! Map) return '';
+  final first = offers['first_order'];
+  if (first is! Map) return '';
+  final type = first['type'];
+  final value = first['value'];
+  if (value is! num || value <= 0) return '';
+  if (type == 'FIXED') return 'Birinchi buyurtmaga $value so‘m chegirma';
+  return 'Birinchi buyurtmaga $value% chegirma';
+}
+
+String _happyHourLabel(Map<String, dynamic> json) {
+  final offers = json['offers'];
+  if (offers is! Map) return '';
+  final hour = offers['happy_hour'];
+  if (hour is! Map) return '';
+  final percent = hour['percent'];
+  if (percent is! num || percent <= 0) return '';
+  return '${hour['start']}–${hour['end']} oralig‘ida $percent% chegirma';
 }
 
 final publicSettingsProvider = FutureProvider<PublicSettings>((ref) async {

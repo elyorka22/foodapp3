@@ -5,7 +5,7 @@ import { THROTTLE } from '../../common/constants/throttle.constants';
 import { UserRole } from '@prisma/client';
 import { PromoCodesService } from './promo-codes.service';
 import { CreatePromoCodeDto } from './dto/create-promo-code.dto';
-import { ValidatePromoDto } from './dto/validate-promo.dto';
+import { AutoDiscountDto, ValidatePromoDto } from './dto/validate-promo.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -19,6 +19,12 @@ export class PromoCodesController {
   @Throttle({ default: THROTTLE.PROMO_VALIDATE })
   validate(@Body() dto: ValidatePromoDto) {
     return this.promoCodes.validate(dto);
+  }
+
+  @Post('auto-discount')
+  @Throttle({ default: THROTTLE.PROMO_VALIDATE })
+  autoDiscount(@Body() dto: AutoDiscountDto) {
+    return this.promoCodes.previewAuto(dto);
   }
 
   @Get()
