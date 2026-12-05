@@ -21,13 +21,18 @@ export function CustomerRegisterForm({ onSuccess, onPending, onStepChange, onSwi
         onStepChange={onStepChange}
         phoneFooter={
           onSwitchToLogin ? (
-            <button
-              type="button"
-              className="w-full py-1 text-center text-sm text-foreground-muted"
-              onClick={onSwitchToLogin}
-            >
-              {uz.alreadyHaveAccount} <span className="font-semibold text-foreground">{uz.signIn}</span>
-            </button>
+            <div className="space-y-2">
+              <p className="text-center text-[13px] font-medium text-zinc-500">
+                {uz.alreadyHaveAccount}
+              </p>
+              <button
+                type="button"
+                className="flex h-[52px] w-full items-center justify-center rounded-2xl border border-zinc-200 bg-white text-[15px] font-bold text-zinc-900 active:bg-zinc-50"
+                onClick={onSwitchToLogin}
+              >
+                {uz.signIn}
+              </button>
+            </div>
           ) : null
         }
       />

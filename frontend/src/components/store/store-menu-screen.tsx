@@ -14,8 +14,8 @@ import type { BusinessMenuDetail } from '@/components/business/business-menu-scr
 import type { MenuProduct } from '@/components/restaurant/product-card';
 import { StoreCategoryGrid } from '@/components/store/store-category-grid';
 import { StoreProductCard } from '@/components/store/store-product-card';
-import { BrandLoadingState } from '@/components/ui/brand-loading-pill';
 import { EmptyState } from '@/components/ui/empty-state';
+import { Skeleton } from '@/components/ui/skeleton';
 import { uz } from '@/lib/uz';
 
 type Props = {
@@ -148,8 +148,14 @@ export function StoreMenuScreen({ slug, backHref = '/' }: Props) {
 
   if (isLoading) {
     return (
-      <div className="mx-auto min-h-screen max-w-lg bg-background pb-24 pt-[calc(env(safe-area-inset-top,0px)+12px)]">
-        <BrandLoadingState className="min-h-[70vh]" />
+      <div className="mx-auto max-w-lg bg-background pb-24">
+        <Skeleton className="h-[210px] w-full rounded-none" />
+        <Skeleton className="mx-3 -mt-8 h-28 rounded-[22px]" />
+        <div className="mt-6 grid grid-cols-2 gap-3 px-3">
+          {[1, 2, 3, 4].map((i) => (
+            <Skeleton key={i} className="aspect-square rounded-[18px]" />
+          ))}
+        </div>
       </div>
     );
   }

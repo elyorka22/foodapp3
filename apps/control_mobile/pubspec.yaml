@@ -22,6 +22,8 @@ dependencies:
   share_plus: ^10.1.4
   image_picker: ^1.1.2
   google_fonts: ^6.3.0
+  flutter_map: ^7.0.2
+  latlong2: ^0.9.1
 
 # Pin Android implementation to avoid Pigeon/NoSuchMethodError getAll mismatches
 # seen on some release APKs (SharedPreferencesApiRegistrar.getAll).

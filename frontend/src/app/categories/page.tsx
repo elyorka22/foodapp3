@@ -62,7 +62,11 @@ function CategoryCard({
         </span>
       )}
     </Link>
-    <ServiceUnavailableDialog open={blockedOpen} onClose={() => setBlockedOpen(false)} />
+    <ServiceUnavailableDialog
+      open={blockedOpen}
+      serviceName={name}
+      onClose={() => setBlockedOpen(false)}
+    />
     </>
   );
 }

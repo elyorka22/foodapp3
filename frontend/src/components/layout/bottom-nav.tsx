@@ -6,39 +6,40 @@ import { clsx } from 'clsx';
 import { useCartStore } from '@/store/cart';
 import { uz } from '@/lib/uz';
 
-/** Cart badge stays green. Icons and labels are black. */
+/** Cart badge stays green. The open tab is black, the others are gray. */
 const BRAND = '#16A34A';
 const ICON = '#18181B';
+const ICON_MUTED = '#A1A1AA';
 /** One box for every tab so home, cart, and profile read the same size. */
 const NAV_ICON = 30;
 
-function HomeIcon() {
-  const color = ICON;
-  // Wing outline, same box as cart and profile. Inner cutouts stay open.
+function HomeIcon({ color }: { color: string }) {
+  const tile = 9;
+  const radius = 2.4;
+  const squares = [
+    { x: 1.2, y: 1.2 },
+    { x: 13.8, y: 1.2 },
+    { x: 1.2, y: 13.8 },
+    { x: 13.8, y: 13.8 },
+  ];
   return (
-    <span
-      aria-hidden
-      className="block"
-      style={{
-        width: NAV_ICON,
-        height: NAV_ICON,
-        backgroundColor: color,
-        WebkitMaskImage: 'url(/brand-wing-nav.png)',
-        maskImage: 'url(/brand-wing-nav.png)',
-        WebkitMaskRepeat: 'no-repeat',
-        maskRepeat: 'no-repeat',
-        WebkitMaskPosition: 'center',
-        maskPosition: 'center',
-        WebkitMaskSize: 'contain',
-        maskSize: 'contain',
-        maskMode: 'alpha',
-      }}
-    />
+    <svg width={NAV_ICON} height={NAV_ICON} viewBox="0 0 24 24" aria-hidden>
+      {squares.map((square) => (
+        <rect
+          key={`${square.x}-${square.y}`}
+          x={square.x}
+          y={square.y}
+          width={tile}
+          height={tile}
+          rx={radius}
+          fill={color}
+        />
+      ))}
+    </svg>
   );
 }
 
-function CartIcon() {
-  const color = ICON;
+function CartIcon({ color }: { color: string }) {
   return (
     <svg width={NAV_ICON} height={NAV_ICON} viewBox="0 0 24 24" fill={color} aria-hidden>
       <g transform="translate(12 12) scale(1.18) translate(-12 -13)">
@@ -53,8 +54,7 @@ function CartIcon() {
   );
 }
 
-function ProfileIcon() {
-  const color = ICON;
+function ProfileIcon({ color }: { color: string }) {
   return (
     <svg width={NAV_ICON} height={NAV_ICON} viewBox="0 0 24 24" fill={color} aria-hidden>
       <circle cx="12" cy="8" r="3.5" />
@@ -131,7 +131,7 @@ export function BottomNav() {
                 className="mx-auto flex max-w-[5.5rem] flex-col items-center gap-0.5 px-2 py-0.5 transition active:scale-95"
               >
                 <span className="relative flex h-9 w-9 items-center justify-center">
-                  <Icon />
+                  <Icon color={active ? ICON : ICON_MUTED} />
                   {showBadge && (
                     <span
                       className="absolute -right-1 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] font-bold text-white"

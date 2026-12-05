@@ -8,7 +8,6 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/image_url.dart';
-import '../../../core/utils/restaurant_card_meta.dart';
 import '../../../core/utils/safe_area_padding.dart';
 import '../../../features/cities/providers/city_services_provider.dart';
 import '../../../features/cities/providers/selected_city_provider.dart';
@@ -23,8 +22,6 @@ const _typeTitles = <String, String>{
   'gift': "Sovg'alar",
   'electronics': 'Elektronika',
 };
-
-enum _Chip { all, freeDelivery, fast }
 
 /// Vertical shop directory for one store type (flowers, grocery, …).
 /// Shop tap opens [StoreDetailScreen] catalog. Hub grid kept in store_type_hub_screen.
@@ -48,7 +45,6 @@ class _StoreTypeDirectoryScreenState
   final _searchController = TextEditingController();
   bool _searchOpen = false;
   String _search = '';
-  _Chip _chip = _Chip.all;
 
   @override
   void dispose() {
@@ -60,20 +56,6 @@ class _StoreTypeDirectoryScreenState
       widget.titleOverride ??
       _typeTitles[widget.typeSlug] ??
       widget.typeSlug;
-
-  List<BusinessModel> _filter(List<BusinessModel> source) {
-    var list = List<BusinessModel>.from(source);
-    if (_chip == _Chip.fast) {
-      list.sort((a, b) => businessPrepMinutes(a) - businessPrepMinutes(b));
-    }
-    if (_chip == _Chip.freeDelivery) {
-      list = list.where((s) {
-        final n = s.minOrderAmount;
-        return n == null || n <= 0;
-      }).toList();
-    }
-    return list;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -132,11 +114,9 @@ class _StoreTypeDirectoryScreenState
                     ),
                   ),
                 ),
-              SliverToBoxAdapter(child: _filterChips()),
               stores.when(
                 data: (list) {
-                  final filtered = _filter(list);
-                  if (filtered.isEmpty) {
+                  if (list.isEmpty) {
                     return SliverToBoxAdapter(
                       child: Padding(
                         padding: const EdgeInsets.all(AppSpacing.xl),
@@ -159,11 +139,11 @@ class _StoreTypeDirectoryScreenState
                       ),
                     ),
                     sliver: SliverList.separated(
-                      itemCount: filtered.length,
+                      itemCount: list.length,
                       separatorBuilder: (_, __) =>
                           const Divider(height: 1, color: Color(0xFFF4F4F5)),
                       itemBuilder: (_, i) {
-                        final s = filtered[i];
+                        final s = list[i];
                         return _DirectoryShopRow(
                           store: s,
                           index: i,
@@ -247,54 +227,6 @@ class _StoreTypeDirectoryScreenState
     );
   }
 
-  Widget _filterChips() {
-    Widget chip(String label, _Chip value, {IconData? icon}) {
-      final active = _chip == value;
-      return Padding(
-        padding: const EdgeInsets.only(right: 8),
-        child: FilterChip(
-          selected: active,
-          showCheckmark: false,
-          avatar: icon == null
-              ? null
-              : Icon(
-                  icon,
-                  size: 14,
-                  color: active ? Colors.white : AppColors.textPrimary,
-                ),
-          label: Text(
-            label,
-            style: AppTypography.caption.copyWith(
-              fontWeight: FontWeight.w800,
-              color: active ? Colors.white : AppColors.textPrimary,
-            ),
-          ),
-          selectedColor: AppColors.textPrimary,
-          backgroundColor: Colors.white,
-          side: const BorderSide(color: Color(0xFFE4E4E7)),
-          onSelected: (_) => setState(() {
-            _chip = active ? _Chip.all : value;
-          }),
-        ),
-      );
-    }
-
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        0,
-        AppSpacing.lg,
-        AppSpacing.sm,
-      ),
-      child: Row(
-        children: [
-          chip(AppStrings.filterFreeDelivery, _Chip.freeDelivery),
-          chip(AppStrings.filterFast, _Chip.fast, icon: Icons.bolt),
-        ],
-      ),
-    );
-  }
 }
 
 class _DirectoryShopRow extends StatelessWidget {

@@ -7,7 +7,6 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../shared/models/restaurant_model.dart';
-import '../../../shared/widgets/brand_loading_pill.dart';
 import '../../../shared/widgets/store_category_grid.dart';
 import '../../../shared/widgets/store_product_card.dart';
 import '../../cart/providers/cart_provider.dart';
@@ -38,7 +37,7 @@ class _StoreDetailScreenState extends ConsumerState<StoreDetailScreen> {
       ),
       loading: () => const Scaffold(
         backgroundColor: AppColors.background,
-        body: Center(child: BrandLoadingPill()),
+        body: Center(child: CircularProgressIndicator()),
       ),
       error: (e, _) => Scaffold(
         appBar: AppBar(),

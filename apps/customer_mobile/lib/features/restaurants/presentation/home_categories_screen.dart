@@ -63,7 +63,7 @@ class HomeCategoriesScreen extends ConsumerWidget {
                       final closed = await cityServiceIsClosed(ref, type.slug);
                       if (!context.mounted) return;
                       if (closed) {
-                        showServiceClosedDialog(context);
+                        showServiceClosedDialog(context, serviceName: type.name);
                         return;
                       }
                       context.push(route);

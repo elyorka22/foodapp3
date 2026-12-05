@@ -82,17 +82,79 @@ final cityServiceClosedProvider = Provider.family<bool, String>((ref, slug) {
   return false;
 });
 
-void showServiceClosedDialog(BuildContext context) {
+void showServiceClosedDialog(BuildContext context, {String? serviceName}) {
+  final title = (serviceName ?? '').trim();
   showDialog<void>(
     context: context,
-    builder: (context) => AlertDialog(
-      content: const Text(AppStrings.serviceUnavailableInCity),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('OK'),
+    barrierColor: const Color(0x66000000),
+    builder: (context) => Dialog(
+      backgroundColor: Colors.white,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 28),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 64,
+              height: 64,
+              decoration: const BoxDecoration(
+                color: Color(0xFFF5F5F7),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.location_off_rounded,
+                size: 30,
+                color: Color(0xFF18181B),
+              ),
+            ),
+            const SizedBox(height: 18),
+            Text(
+              title.isEmpty ? AppStrings.serviceUnavailableTitle : title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF18181B),
+                height: 1.2,
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              AppStrings.serviceUnavailableInCity,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w500,
+                color: Color(0xFF71717A),
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: 22),
+            SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFF18181B),
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  textStyle: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                onPressed: () => Navigator.pop(context),
+                child: const Text(AppStrings.serviceUnavailableOk),
+              ),
+            ),
+          ],
         ),
-      ],
+      ),
     ),
   );
 }
@@ -106,29 +168,61 @@ class ServiceClosedPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F7),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 8, 24, 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              IconButton(
-                onPressed: () => context.pop(),
-                icon: const Icon(Icons.arrow_back_rounded, color: Color(0xFF18181B)),
-              ),
-              const Padding(
-                padding: EdgeInsets.fromLTRB(16, 12, 0, 0),
-                child: Text(
-                  AppStrings.serviceUnavailableInCity,
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF18181B),
-                    height: 1.3,
-                  ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            IconButton(
+              onPressed: () => context.pop(),
+              icon: const Icon(Icons.arrow_back_rounded, color: Color(0xFF18181B)),
+            ),
+            const Expanded(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(32, 0, 32, 72),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                      ),
+                      child: SizedBox(
+                        width: 64,
+                        height: 64,
+                        child: Icon(
+                          Icons.location_off_rounded,
+                          size: 30,
+                          color: Color(0xFF18181B),
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: 18),
+                    Text(
+                      AppStrings.serviceUnavailableTitle,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF18181B),
+                        height: 1.2,
+                      ),
+                    ),
+                    SizedBox(height: 8),
+                    Text(
+                      AppStrings.serviceUnavailableInCity,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF71717A),
+                        height: 1.4,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

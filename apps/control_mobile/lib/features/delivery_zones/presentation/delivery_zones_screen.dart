@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:latlong2/latlong.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/format_uz.dart';
@@ -193,6 +195,23 @@ class _ZoneFormSheetState extends ConsumerState<_ZoneFormSheet> {
     super.dispose();
   }
 
+  double get _latitude => double.tryParse(_lat.text.trim()) ?? 41.311081;
+
+  double get _longitude => double.tryParse(_lng.text.trim()) ?? 69.240562;
+
+  double get _radiusKm {
+    final value = double.tryParse(_radius.text.trim()) ?? 5;
+    if (value < 0.5) return 0.5;
+    if (value > 30) return 30;
+    return value;
+  }
+
+  void _setCenter(LatLng point) {
+    _lat.text = point.latitude.toStringAsFixed(6);
+    _lng.text = point.longitude.toStringAsFixed(6);
+    setState(() {});
+  }
+
   Future<void> _save() async {
     final name = _name.text.trim();
     final cityId = _cityId;
@@ -311,44 +330,56 @@ class _ZoneFormSheetState extends ConsumerState<_ZoneFormSheet> {
           ],
           onChanged: _busy ? null : (v) => setState(() => _cityId = v),
         ),
+        const SizedBox(height: 12),
+        const Text('Xaritada bosing — shu yer zona markazi'),
         const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(
-              child: TextField(
-                controller: _lat,
-                enabled: !_busy,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                  signed: true,
-                ),
-                decoration: const InputDecoration(
-                  labelText: AppStrings.latitudeLabel,
-                ),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: SizedBox(
+            height: 240,
+            child: FlutterMap(
+              options: MapOptions(
+                initialCenter: LatLng(_latitude, _longitude),
+                initialZoom: 12,
+                onTap: _busy
+                    ? null
+                    : (_, point) {
+                        _setCenter(point);
+                      },
               ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: TextField(
-                controller: _lng,
-                enabled: !_busy,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                  signed: true,
+              children: [
+                TileLayer(
+                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                  userAgentPackageName: 'com.foodapp.control_mobile',
                 ),
-                decoration: const InputDecoration(
-                  labelText: AppStrings.longitudeLabel,
+                CircleLayer(
+                  circles: [
+                    CircleMarker(
+                      point: LatLng(_latitude, _longitude),
+                      radius: _radiusKm * 1000,
+                      useRadiusInMeter: true,
+                      color: const Color(0x3316A34A),
+                      borderStrokeWidth: 2,
+                      borderColor: const Color(0xFF16A34A),
+                    ),
+                  ],
                 ),
-              ),
+              ],
             ),
-          ],
+          ),
         ),
-        const SizedBox(height: 8),
-        TextField(
-          controller: _radius,
-          enabled: !_busy,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(labelText: AppStrings.zoneRadiusKm),
+        const SizedBox(height: 4),
+        Text('Radius: ${_radiusKm.toStringAsFixed(1)} km'),
+        Slider(
+          min: 0.5,
+          max: 30,
+          value: _radiusKm,
+          onChanged: _busy
+              ? null
+              : (value) {
+                  _radius.text = value.toStringAsFixed(1);
+                  setState(() {});
+                },
         ),
         const SizedBox(height: 8),
         TextField(

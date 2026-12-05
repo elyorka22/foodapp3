@@ -206,7 +206,7 @@ class _ServiceTile extends ConsumerWidget {
           final closed = await cityServiceIsClosed(ref, slug);
           if (!context.mounted) return;
           if (closed) {
-            showServiceClosedDialog(context);
+            showServiceClosedDialog(context, serviceName: title);
             return;
           }
           context.push(route);

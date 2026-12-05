@@ -3,7 +3,7 @@ import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import 'lucide_nav_icons.dart';
 
-/// Bottom bar matching web `bottom-nav.tsx`: black icons and labels.
+/// Bottom bar matching web `bottom-nav.tsx`: the open tab is black, the others are gray.
 class FoodAppBottomNav extends StatelessWidget {
   const FoodAppBottomNav({
     super.key,
@@ -59,7 +59,7 @@ class FoodAppBottomNav extends StatelessWidget {
                             clipBehavior: Clip.none,
                             alignment: Alignment.center,
                             children: [
-                              _navIcon(index),
+                              _navIcon(index, active),
                               if (index == 1 && cartCount > 0)
                                 Positioned(
                                   right: -4,
@@ -119,11 +119,11 @@ class FoodAppBottomNav extends StatelessWidget {
     );
   }
 
-  Widget _navIcon(int index) {
-    const color = Color(0xFF18181B);
+  Widget _navIcon(int index, bool active) {
+    final color = active ? const Color(0xFF18181B) : AppColors.textMuted;
     switch (index) {
       case 0:
-        return LucideHomeNavIcon(
+        return CatalogNavIcon(
           size: _iconSize,
           color: color,
         );
@@ -138,5 +138,53 @@ class FoodAppBottomNav extends StatelessWidget {
           color: color,
         );
     }
+  }
+}
+
+/// Four rounded squares, same mark as the catalog tab in the design.
+class CatalogNavIcon extends StatelessWidget {
+  const CatalogNavIcon({
+    super.key,
+    required this.size,
+    required this.color,
+  });
+
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final gap = size * 0.14;
+    final tile = (size - gap) / 2;
+    final radius = tile * 0.26;
+
+    Widget square() {
+      return Container(
+        width: tile,
+        height: tile,
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(radius),
+        ),
+      );
+    }
+
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [square(), square()],
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [square(), square()],
+          ),
+        ],
+      ),
+    );
   }
 }

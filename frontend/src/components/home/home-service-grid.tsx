@@ -150,7 +150,11 @@ function ServiceTile({
         )}
       </div>
     </Link>
-    <ServiceUnavailableDialog open={blockedOpen} onClose={() => setBlockedOpen(false)} />
+    <ServiceUnavailableDialog
+      open={blockedOpen}
+      serviceName={type.name}
+      onClose={() => setBlockedOpen(false)}
+    />
     </>
   );
 }

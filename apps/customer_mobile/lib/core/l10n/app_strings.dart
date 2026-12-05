@@ -44,6 +44,8 @@ abstract final class AppStrings {
   static const searchNoResults = 'Hech narsa topilmadi';
   static const categories = 'Kategoriyalar';
   static const storeAllCategories = 'Barcha kategoriyalar';
+  static const serviceUnavailableTitle = 'Hozircha mavjud emas';
+  static const serviceUnavailableOk = 'Tushunarli';
   static const serviceUnavailableInCity =
       'Bu xizmat sizning shahringizda hozircha mavjud emas';
   static const dishCategories = 'Taom kategoriyalari';
@@ -160,6 +162,8 @@ abstract final class AppStrings {
       "Bir necha soniyada hisob oching — telefon va parol hozircha shart emas";
   static const noAccountRegister = "Hisobingiz yo'qmi? Ro'yxatdan o'ting";
   static const haveAccountLogin = 'Akkauntingiz bormi? Kirish';
+  static const noAccountQuestion = "Hisobingiz yo'qmi?";
+  static const haveAccountQuestion = 'Akkauntingiz bormi?';
   static const logout = 'Chiqish';
   static const deleteAccount = 'Hisobni o\'chirish';
   static const deleteAccountTitle = 'Hisobni o\'chirish';

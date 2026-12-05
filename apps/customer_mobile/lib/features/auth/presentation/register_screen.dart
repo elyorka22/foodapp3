@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../shared/widgets/food_app_button.dart';
 import 'phone_otp_screen.dart';
 
 class RegisterScreen extends StatelessWidget {
@@ -14,14 +15,25 @@ class RegisterScreen extends StatelessWidget {
     return PhoneOtpScreen(
       title: AppStrings.register,
       askName: true,
-      footer: TextButton(
-        onPressed: () => context.pushReplacement('/profile/login'),
-        child: Text(
-          AppStrings.haveAccountLogin,
-          style: AppTypography.bodySmall.copyWith(
-            color: AppColors.primary,
-            fontWeight: FontWeight.w600,
-          ),
+      footer: Padding(
+        padding: const EdgeInsets.only(top: 16),
+        child: Column(
+          children: [
+            Text(
+              AppStrings.haveAccountQuestion,
+              textAlign: TextAlign.center,
+              style: AppTypography.bodySmall.copyWith(
+                color: AppColors.textSecondary,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            const SizedBox(height: 8),
+            FoodAppButton(
+              label: AppStrings.login,
+              variant: FoodAppButtonVariant.secondary,
+              onPressed: () => context.pushReplacement('/profile/login'),
+            ),
+          ],
         ),
       ),
     );

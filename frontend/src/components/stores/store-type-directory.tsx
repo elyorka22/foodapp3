@@ -1,9 +1,8 @@
 'use client';
 
-import { useDeferredValue, useMemo, useState } from 'react';
+import { useDeferredValue, useState } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, Search, Store, Zap } from 'lucide-react';
-import { clsx } from 'clsx';
+import { ChevronLeft, Search, Store } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -11,12 +10,9 @@ import { ShopListRow } from '@/components/shops/shop-list-row';
 import { businessTypeName, useBusinessTypes } from '@/hooks/use-business-types';
 import { storeTypeTitle, useStoresList } from '@/hooks/use-stores-list';
 import { useSelectedCity } from '@/hooks/use-selected-city';
-import { restaurantPrepMinutes } from '@/lib/restaurant-card-meta';
 import { isServiceClosed, useCityServices } from '@/hooks/use-city-services';
 import { ServiceClosedPage } from '@/components/home/service-unavailable-dialog';
 import { uz } from '@/lib/uz';
-
-type FilterChip = 'all' | 'freeDelivery' | 'fast';
 
 type Props = {
   type: string;
@@ -29,7 +25,6 @@ export function StoreTypeDirectory({ type }: Props) {
   const title = businessTypeName(typesQuery.data, type) ?? storeTypeTitle(type);
   const { selectedCity } = useSelectedCity();
 
-  const [chip, setChip] = useState<FilterChip>('all');
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
   const deferredSearch = useDeferredValue(query.trim());
@@ -37,21 +32,6 @@ export function StoreTypeDirectory({ type }: Props) {
   const storesQuery = useStoresList(type, deferredSearch || null);
   const stores = storesQuery.data?.data ?? [];
 
-  const filtered = useMemo(() => {
-    let list = stores.slice();
-    if (chip === 'fast') {
-      list = list
-        .slice()
-        .sort((a, b) => restaurantPrepMinutes(a) - restaurantPrepMinutes(b));
-    }
-    if (chip === 'freeDelivery') {
-      list = list.filter((s) => {
-        const n = Number(s.minOrderAmount ?? 0);
-        return !Number.isFinite(n) || n <= 0;
-      });
-    }
-    return list;
-  }, [stores, chip]);
   if (isServiceClosed(servicesQuery.data, type)) return <ServiceClosedPage />;
 
   return (
@@ -97,33 +77,6 @@ export function StoreTypeDirectory({ type }: Props) {
         ) : null}
       </header>
 
-      <div className="mt-3 flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-hide">
-        {(
-          [
-            { id: 'freeDelivery' as const, label: uz.filterFreeDelivery, Icon: null },
-            { id: 'fast' as const, label: uz.filterFast, Icon: Zap },
-          ] as const
-        ).map(({ id, label, Icon }) => {
-          const active = chip === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setChip((prev) => (prev === id ? 'all' : id))}
-              className={clsx(
-                'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-bold transition',
-                active
-                  ? 'bg-zinc-900 text-white'
-                  : 'border border-zinc-200 bg-white text-zinc-700',
-              )}
-            >
-              {Icon ? <Icon size={14} strokeWidth={2.25} /> : null}
-              {label}
-            </button>
-          );
-        })}
-      </div>
-
       <section className="mt-3 divide-y divide-zinc-100 px-4">
         {storesQuery.isLoading &&
           [1, 2, 3, 4, 5].map((i) => (
@@ -157,7 +110,7 @@ export function StoreTypeDirectory({ type }: Props) {
 
         {!storesQuery.isLoading &&
           !storesQuery.isError &&
-          filtered.map((s, i) => (
+          stores.map((s, i) => (
             <ShopListRow
               key={s.id}
               store={s}
@@ -167,7 +120,7 @@ export function StoreTypeDirectory({ type }: Props) {
             />
           ))}
 
-        {!storesQuery.isLoading && !storesQuery.isError && filtered.length === 0 && (
+        {!storesQuery.isLoading && !storesQuery.isError && stores.length === 0 && (
           <div className="py-6">
             <EmptyState
               icon={Store}

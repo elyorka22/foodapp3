@@ -18,13 +18,16 @@ export function CustomerAuthEntry({ onSuccess, onStepChange, onSwitchToRegister 
         onStepChange={onStepChange}
         phoneFooter={
           onSwitchToRegister ? (
-            <button
-              type="button"
-              className="w-full py-1 text-center text-sm text-foreground-muted"
-              onClick={onSwitchToRegister}
-            >
-              {uz.noAccount} <span className="font-semibold text-foreground">{uz.register}</span>
-            </button>
+            <div className="space-y-2">
+              <p className="text-center text-[13px] font-medium text-zinc-500">{uz.noAccount}</p>
+              <button
+                type="button"
+                className="flex h-[52px] w-full items-center justify-center rounded-2xl border border-zinc-200 bg-white text-[15px] font-bold text-zinc-900 active:bg-zinc-50"
+                onClick={onSwitchToRegister}
+              >
+                {uz.register}
+              </button>
+            </div>
           ) : null
         }
       />
