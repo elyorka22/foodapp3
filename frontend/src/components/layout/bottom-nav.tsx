@@ -14,13 +14,13 @@ const ICON_MUTED = '#A1A1AA';
 const NAV_ICON = 30;
 
 function HomeIcon({ color }: { color: string }) {
-  const tile = 9;
-  const radius = 2.4;
+  const tile = 7.4;
+  const radius = 1.85;
   const squares = [
-    { x: 1.2, y: 1.2 },
-    { x: 13.8, y: 1.2 },
-    { x: 1.2, y: 13.8 },
-    { x: 13.8, y: 13.8 },
+    { x: 3.9, y: 3.9 },
+    { x: 12.7, y: 3.9 },
+    { x: 3.9, y: 12.7 },
+    { x: 12.7, y: 12.7 },
   ];
   return (
     <svg width={NAV_ICON} height={NAV_ICON} viewBox="0 0 24 24" aria-hidden>

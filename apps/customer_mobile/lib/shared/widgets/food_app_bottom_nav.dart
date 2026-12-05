@@ -154,9 +154,12 @@ class CatalogNavIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final gap = size * 0.14;
-    final tile = (size - gap) / 2;
-    final radius = tile * 0.26;
+    // Same 24px grid as the web icon, so it sits inside the box like the basket.
+    final pad = size * 3.9 / 24;
+    final inner = size - pad * 2;
+    final gap = inner * 1.4 / 16.2;
+    final tile = (inner - gap) / 2;
+    final radius = tile * 1.85 / 7.4;
 
     Widget square() {
       return Container(
@@ -172,18 +175,21 @@ class CatalogNavIcon extends StatelessWidget {
     return SizedBox(
       width: size,
       height: size,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [square(), square()],
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [square(), square()],
-          ),
-        ],
+      child: Padding(
+        padding: EdgeInsets.all(pad),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [square(), square()],
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [square(), square()],
+            ),
+          ],
+        ),
       ),
     );
   }
