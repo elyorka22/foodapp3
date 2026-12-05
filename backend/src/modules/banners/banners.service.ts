@@ -111,7 +111,7 @@ export class BannersService {
 
     const banner = await this.prisma.banner.create({
       data: {
-        city: { connect: { id: dto.cityId } },
+        cityId: dto.cityId,
         title: dto.title?.trim() ?? '',
         description: dto.description?.trim() || null,
         imageUrl: dto.imageUrl,
@@ -119,7 +119,7 @@ export class BannersService {
         placement: dto.placement ?? 'HERO',
         sortOrder: dto.sortOrder ?? 0,
         isActive: dto.isActive ?? true,
-        businessId: dto.restaurantId,
+        businessId: dto.restaurantId ?? null,
         imageScale: dto.imageScale ?? null,
         imagePositionX: dto.imagePositionX ?? null,
         imagePositionY: dto.imagePositionY ?? null,
