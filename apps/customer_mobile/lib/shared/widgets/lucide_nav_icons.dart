@@ -80,8 +80,10 @@ class LucideUserNavIcon extends StatelessWidget {
     final paint = color ?? Theme.of(context).colorScheme.onSurface;
     final svg = '''
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-  <circle cx="12" cy="8" r="3.5"/>
-  <path d="M5.1 19.15c.55-3.35 3.15-5.35 6.9-5.35s6.35 2 6.9 5.35c.14.85-.5 1.6-1.35 1.6H6.45c-.85 0-1.49-.75-1.35-1.6z"/>
+  <g transform="translate(12 12.63) scale(1.046) translate(-12 -12.63)">
+    <circle cx="12" cy="8" r="3.5"/>
+    <path d="M5.1 19.15c.55-3.35 3.15-5.35 6.9-5.35s6.35 2 6.9 5.35c.14.85-.5 1.6-1.35 1.6H6.45c-.85 0-1.49-.75-1.35-1.6z"/>
+  </g>
 </svg>
 ''';
     return SvgPicture.string(

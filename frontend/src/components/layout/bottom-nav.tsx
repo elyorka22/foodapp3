@@ -14,13 +14,13 @@ const ICON_MUTED = '#A1A1AA';
 const NAV_ICON = 30;
 
 function HomeIcon({ color }: { color: string }) {
-  const tile = 7.4;
-  const radius = 1.85;
+  const tile = 7.77;
+  const radius = 1.94;
   const squares = [
-    { x: 3.9, y: 3.9 },
-    { x: 12.7, y: 3.9 },
-    { x: 3.9, y: 12.7 },
-    { x: 12.7, y: 12.7 },
+    { x: 3.5, y: 3.5 },
+    { x: 12.73, y: 3.5 },
+    { x: 3.5, y: 12.73 },
+    { x: 12.73, y: 12.73 },
   ];
   return (
     <svg width={NAV_ICON} height={NAV_ICON} viewBox="0 0 24 24" aria-hidden>
@@ -57,8 +57,10 @@ function CartIcon({ color }: { color: string }) {
 function ProfileIcon({ color }: { color: string }) {
   return (
     <svg width={NAV_ICON} height={NAV_ICON} viewBox="0 0 24 24" fill={color} aria-hidden>
-      <circle cx="12" cy="8" r="3.5" />
-      <path d="M5.1 19.15c.55-3.35 3.15-5.35 6.9-5.35s6.35 2 6.9 5.35c.14.85-.5 1.6-1.35 1.6H6.45c-.85 0-1.49-.75-1.35-1.6z" />
+      <g transform="translate(12 12.63) scale(1.046) translate(-12 -12.63)">
+        <circle cx="12" cy="8" r="3.5" />
+        <path d="M5.1 19.15c.55-3.35 3.15-5.35 6.9-5.35s6.35 2 6.9 5.35c.14.85-.5 1.6-1.35 1.6H6.45c-.85 0-1.49-.75-1.35-1.6z" />
+      </g>
     </svg>
   );
 }

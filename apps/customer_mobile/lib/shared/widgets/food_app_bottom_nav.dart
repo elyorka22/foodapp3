@@ -154,12 +154,12 @@ class CatalogNavIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Same 24px grid as the web icon, so it sits inside the box like the basket.
-    final pad = size * 3.9 / 24;
+    // Same 24px grid as the web icon. Outer mark is 17, the basket height.
+    final pad = size * 3.5 / 24;
     final inner = size - pad * 2;
-    final gap = inner * 1.4 / 16.2;
+    final gap = inner * 1.47 / 17;
     final tile = (inner - gap) / 2;
-    final radius = tile * 1.85 / 7.4;
+    final radius = tile * 1.94 / 7.77;
 
     Widget square() {
       return Container(
