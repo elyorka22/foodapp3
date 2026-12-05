@@ -94,8 +94,10 @@ class PromotionsRepository {
 
   Future<ControlBanner> createBanner({
     required String imageUrl,
+    required String cityId,
     String? title,
     String? link,
+    String? linkBusinessId,
     String? placement,
     int? sortOrder,
     bool isActive = true,
@@ -110,8 +112,11 @@ class PromotionsRepository {
       data: {
         'imageUrl': imageUrl,
         'isActive': isActive,
+        'cityId': cityId,
         if (title != null) 'title': title,
-        if (link != null && link.isNotEmpty) 'link': link,
+        if (link != null) 'link': link,
+        if (linkBusinessId != null && linkBusinessId.isNotEmpty)
+          'linkBusinessId': linkBusinessId,
         if (placement != null) 'placement': placement,
         if (sortOrder != null) 'sortOrder': sortOrder,
         if (description != null) 'description': description,
@@ -129,7 +134,9 @@ class PromotionsRepository {
     String id, {
     String? title,
     String? imageUrl,
+    String? cityId,
     String? link,
+    String? linkBusinessId,
     String? placement,
     bool? isActive,
     int? sortOrder,
@@ -144,7 +151,10 @@ class PromotionsRepository {
       data: {
         if (title != null) 'title': title,
         if (imageUrl != null) 'imageUrl': imageUrl,
+        if (cityId != null) 'cityId': cityId,
         if (link != null) 'link': link,
+        if (linkBusinessId != null && linkBusinessId.isNotEmpty)
+          'linkBusinessId': linkBusinessId,
         if (placement != null) 'placement': placement,
         if (isActive != null) 'isActive': isActive,
         if (sortOrder != null) 'sortOrder': sortOrder,

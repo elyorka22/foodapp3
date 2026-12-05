@@ -50,11 +50,15 @@ export type HomeBanner = {
 };
 
 export function useHomeBanners() {
+  const { selectedCity, isLoading: cityLoading } = useSelectedCity();
+  const citySlug = selectedCity?.slug ?? getSelectedCitySlug();
+  const path = citySlug ? `/banners?city=${encodeURIComponent(citySlug)}` : '/banners';
   return useQuery({
-    queryKey: ['banners', 'active'],
-    queryFn: () => api<HomeBanner[]>('/banners'),
+    queryKey: ['banners', 'active', citySlug ?? ''],
+    queryFn: () => api<HomeBanner[]>(path),
     staleTime: 60_000,
     retry: 2,
+    enabled: Boolean(citySlug) || !cityLoading,
   });
 }
 

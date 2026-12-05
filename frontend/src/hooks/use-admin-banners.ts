@@ -9,6 +9,8 @@ export type BannerForm = {
   description?: string;
   imageUrl: string;
   link?: string;
+  cityId?: string;
+  linkBusinessId?: string | null;
   restaurantId?: string | null;
   placement?: 'HERO' | 'PROMO' | 'HOME_MAIN' | 'HOME_SIDE_TOP' | 'HOME_SIDE_BOTTOM';
   sortOrder?: number;

@@ -23,4 +23,12 @@ abstract final class AppRoutes {
   static String categoryProducts(String slug) => '$categoryProductsBase/$slug';
   static String storesWithType(String type) => '$stores?type=$type';
   static String storeDetail(String slug) => '$stores/$slug';
+
+  /// Web shop pages live at /shops/:slug. The app route is /stores/:slug.
+  static String bannerTarget(String href) {
+    if (href.startsWith('/shops/')) {
+      return '$stores/${href.substring('/shops/'.length)}';
+    }
+    return href;
+  }
 }

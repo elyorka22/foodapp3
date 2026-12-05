@@ -4,6 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
+import '../../core/router/routes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/image_framing.dart';
@@ -153,7 +154,9 @@ class _BannerTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final url = resolveImageUrl(banner.imageUrl);
     final link = banner.linkUrl?.trim();
-    final route = (link != null && link.isNotEmpty) ? link : defaultRoute;
+    final route = (link != null && link.isNotEmpty)
+        ? AppRoutes.bannerTarget(link)
+        : defaultRoute;
 
     return Material(
       color: AppColors.border,

@@ -102,7 +102,9 @@ abstract final class AppStrings {
   static const bannerPageMenu = 'Biznes menyusi';
   static const bannerPickBusiness = 'Biznesni tanlang';
   static const bannerSurfaceHomeOffers = 'Bosh sahifa banneri';
-  static const bannerLinkHint = 'Masalan aksiyalar sahifasi yoki restoran manzili';
+  static const bannerLinkHint = 'Shahardagi do‘kon yoki restoranni tanlang';
+  static const bannerNoLink = 'Havolasiz';
+  static const bannerPickCity = 'Shaharni tanlang';
   static const auditTitle = 'Nazorat jurnali';
 
   static const emptyList = 'Hali ma’lumot yo‘q';

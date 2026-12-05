@@ -15,8 +15,13 @@ class RestaurantsRepository {
 
   final Dio _dio;
 
-  Future<List<BannerModel>> fetchBanners() async {
-    final res = await _dio.get<List<dynamic>>(ApiPaths.banners);
+  Future<List<BannerModel>> fetchBanners({String? citySlug}) async {
+    final res = await _dio.get<List<dynamic>>(
+      ApiPaths.banners,
+      queryParameters: {
+        if (citySlug != null && citySlug.isNotEmpty) 'city': citySlug,
+      },
+    );
     return (res.data ?? [])
         .whereType<Map>()
         .map((e) => BannerModel.fromJson(Map<String, dynamic>.from(e)))

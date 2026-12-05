@@ -27,6 +27,15 @@ export class CreateBannerDto {
   @IsBoolean()
   isActive?: boolean;
 
+  @ApiProperty({ description: 'City this banner belongs to' })
+  @IsUUID()
+  cityId: string;
+
+  @ApiPropertyOptional({ description: 'Shop or restaurant opened when the banner is tapped' })
+  @IsOptional()
+  @IsUUID()
+  linkBusinessId?: string;
+
   @ApiPropertyOptional()
   @IsOptional()
   @IsUUID()

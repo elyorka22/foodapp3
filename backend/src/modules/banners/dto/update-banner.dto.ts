@@ -31,6 +31,16 @@ export class UpdateBannerDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsUUID()
+  cityId?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsUUID()
+  linkBusinessId?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsUUID()
   restaurantId?: string;
 
   @ApiPropertyOptional({ enum: BannerPlacement })

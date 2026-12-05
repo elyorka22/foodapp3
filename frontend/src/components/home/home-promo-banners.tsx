@@ -48,15 +48,10 @@ export function HomePromoBanners({ banners, isLoading }: Props) {
       <div className="flex snap-x snap-mandatory overflow-x-auto scrollbar-hide">
         {slides.map((banner, index) => {
           const src = resolveImageUrl(banner.imageUrl)!;
-          const href = banner.linkUrl?.trim() || '/promotions';
+          const href = banner.linkUrl?.trim() || '';
           const title = banner.title?.trim();
-
-          return (
-            <Link
-              key={banner.id}
-              href={href}
-              className={`${slideClass} transition active:scale-[0.99]`}
-            >
+          const slide = (
+            <>
               <CoverFramedImage
                 src={src}
                 alt={title || uz.specialOffers}
@@ -74,6 +69,24 @@ export function HomePromoBanners({ banners, isLoading }: Props) {
                   </p>
                 </>
               ) : null}
+            </>
+          );
+
+          if (!href) {
+            return (
+              <div key={banner.id} className={slideClass}>
+                {slide}
+              </div>
+            );
+          }
+
+          return (
+            <Link
+              key={banner.id}
+              href={href}
+              className={`${slideClass} transition active:scale-[0.99]`}
+            >
+              {slide}
             </Link>
           );
         })}

@@ -254,7 +254,7 @@ export const adminI18n = {
     placementHomeMain: 'Maxsus takliflar',
     placementHomeSideTop: 'Maxsus takliflar',
     bannerBookingLinkHint:
-      'Havola bo‘sh bo‘lsa, mijoz /promotions sahifasiga o‘tadi.',
+      'Havola bo‘sh bo‘lsa, banner bosilmaydi.',
     placementHomeSideBottom: 'Eski — do‘kon qatori',
     placementHero: 'Maxsus takliflar (eski HERO)',
     placementPromo: 'Maxsus takliflar',

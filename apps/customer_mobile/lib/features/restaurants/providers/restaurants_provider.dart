@@ -5,7 +5,8 @@ import '../../cities/providers/selected_city_provider.dart';
 import '../data/restaurants_repository.dart';
 
 final bannersProvider = FutureProvider.autoDispose<List<BannerModel>>((ref) {
-  return ref.watch(restaurantsRepositoryProvider).fetchBanners();
+  final citySlug = ref.watch(selectedCitySlugProvider);
+  return ref.watch(restaurantsRepositoryProvider).fetchBanners(citySlug: citySlug);
 });
 
 final restaurantsListProvider =

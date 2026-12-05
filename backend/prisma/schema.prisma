@@ -509,6 +509,7 @@ enum BannerPlacement {
 
 model Banner {
   id         String          @id @default(uuid()) @db.Uuid
+  cityId     String          @map("city_id") @db.Uuid
   businessId String?         @map("restaurant_id") @db.Uuid
   title        String          @default("")
   description  String?
@@ -525,9 +526,10 @@ model Banner {
   createdAt    DateTime        @default(now()) @map("created_at")
   deletedAt    DateTime?       @map("deleted_at")
 
+  city     City      @relation(fields: [cityId], references: [id])
   business Business? @relation(fields: [businessId], references: [id])
 
-  @@index([isActive, placement])
+  @@index([cityId, isActive, placement])
   @@map("banners")
 }
 
@@ -1096,6 +1098,7 @@ model City {
   deletedAt DateTime? @map("deleted_at")
 
   businesses    Business[]
+  banners       Banner[]
   branches      BusinessBranch[]
   deliveryZones DeliveryZone[]
   serviceAccess CityServiceAccess[]

@@ -11,6 +11,8 @@ class ControlBanner {
     required this.isActive,
     this.description,
     this.linkUrl,
+    this.cityId,
+    this.cityName,
     this.businessId,
     this.imageScale,
     this.imagePositionX,
@@ -28,6 +30,8 @@ class ControlBanner {
   final bool isActive;
   final String? description;
   final String? linkUrl;
+  final String? cityId;
+  final String? cityName;
   final String? businessId;
   final int? imageScale;
   final int? imagePositionX;
@@ -52,6 +56,10 @@ class ControlBanner {
       isActive: json['isActive'] as bool? ?? false,
       description: json['description'] as String?,
       linkUrl: json['linkUrl'] as String?,
+      cityId: json['cityId'] as String? ??
+          (json['city'] is Map ? (json['city'] as Map)['id'] as String? : null),
+      cityName:
+          json['city'] is Map ? (json['city'] as Map)['name'] as String? : null,
       businessId: json['businessId'] as String? ?? json['restaurantId'] as String?,
       imageScale: (json['imageScale'] as num?)?.toInt(),
       imagePositionX: (json['imagePositionX'] as num?)?.toInt(),

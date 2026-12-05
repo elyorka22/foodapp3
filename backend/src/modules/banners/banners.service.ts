@@ -1,5 +1,6 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import { businessWhereForCity } from '../../common/utils/city-scope.util';
 import { PrismaService } from '../../prisma/prisma.service';
 import { resolveBannerFraming } from '../../common/utils/image-framing.util';
 import { AuditService } from '../audit/audit.service';
@@ -16,18 +17,36 @@ export class BannersService {
     private settings: SettingsService,
   ) {}
 
-  private businessPublicPath(business: { id: string; slug: string | null }) {
-    const slug = business.slug?.trim();
-    return slug ? `/restaurants/${slug}` : `/restaurants/${business.id}`;
+  private async ensureCity(cityId: string) {
+    const city = await this.prisma.city.findFirst({
+      where: { id: cityId, deletedAt: null },
+    });
+    if (!city) throw new BadRequestException('Shaharni tanlang');
+    return city;
   }
 
-  private async resolveRestaurantLink(restaurantId: string) {
-    const business = await this.prisma.business.findUnique({
-      where: { id: restaurantId },
-      select: { id: true, slug: true },
+  private async resolveBusinessLink(businessId: string, cityId: string) {
+    const cityFilter = businessWhereForCity({ cityId });
+    const business = await this.prisma.business.findFirst({
+      where: {
+        id: businessId,
+        deletedAt: null,
+        ...(cityFilter ?? {}),
+      },
+      select: {
+        id: true,
+        slug: true,
+        businessType: { select: { menuMode: true } },
+      },
     });
-    if (!business) return null;
-    return this.businessPublicPath(business);
+    if (!business) {
+      throw new BadRequestException('Bu shaharda bunday do‘kon yoki restoran yo‘q');
+    }
+    const slug = business.slug?.trim() || business.id;
+    if (business.businessType?.menuMode === 'GLOBAL_DISH') {
+      return `/restaurants/${slug}`;
+    }
+    return `/shops/${slug}`;
   }
 
   private async mapBanner<T extends {
@@ -40,10 +59,17 @@ export class BannersService {
     return { ...row, ...framing };
   }
 
-  async findActive() {
+  async findActive(citySlug?: string) {
     const now = new Date();
+    const city = await this.prisma.city.findFirst({
+      where: citySlug?.trim()
+        ? { slug: citySlug.trim(), deletedAt: null }
+        : { isDefault: true, deletedAt: null },
+    });
+    if (!city) return [];
     const rows = await this.prisma.banner.findMany({
       where: {
+        cityId: city.id,
         isActive: true,
         deletedAt: null,
         OR: [{ startsAt: null }, { startsAt: { lte: now } }],
@@ -56,13 +82,8 @@ export class BannersService {
     });
     const defaults = await this.settings.getImageFramingDefaults();
     return rows.map((row) => {
-      const linkUrl =
-        row.linkUrl?.trim() ||
-        (row.placement === 'HOME_SIDE_TOP'
-          ? '/booking'
-          : row.business
-            ? this.businessPublicPath(row.business)
-            : null);
+      const storedLink = row.linkUrl?.trim() || '';
+      const linkUrl = storedLink || (row.placement === 'HOME_SIDE_TOP' ? '/booking' : null);
       return {
         ...row,
         ...resolveBannerFraming(row, defaults),
@@ -76,17 +97,21 @@ export class BannersService {
     return this.prisma.banner.findMany({
       where: { deletedAt: null },
       orderBy: { sortOrder: 'asc' },
+      include: { city: { select: { id: true, name: true } } },
     });
   }
 
   async create(dto: CreateBannerDto, user?: JwtPayload) {
+    if (!dto.cityId) throw new BadRequestException('Shaharni tanlang');
+    await this.ensureCity(dto.cityId);
     let linkUrl = dto.link?.trim() || null;
-    if (dto.restaurantId) {
-      linkUrl = await this.resolveRestaurantLink(dto.restaurantId);
+    if (dto.linkBusinessId) {
+      linkUrl = await this.resolveBusinessLink(dto.linkBusinessId, dto.cityId);
     }
 
     const banner = await this.prisma.banner.create({
       data: {
+        city: { connect: { id: dto.cityId } },
         title: dto.title?.trim() ?? '',
         description: dto.description?.trim() || null,
         imageUrl: dto.imageUrl,
@@ -126,15 +151,18 @@ export class BannersService {
     if (dto.imageScale !== undefined) data.imageScale = dto.imageScale;
     if (dto.imagePositionX !== undefined) data.imagePositionX = dto.imagePositionX;
     if (dto.imagePositionY !== undefined) data.imagePositionY = dto.imagePositionY;
+    if (dto.cityId !== undefined) {
+      await this.ensureCity(dto.cityId);
+      data.city = { connect: { id: dto.cityId } };
+    }
+    const cityId = dto.cityId ?? banner.cityId;
     if (dto.restaurantId !== undefined) {
       data.business = dto.restaurantId
         ? { connect: { id: dto.restaurantId } }
         : { disconnect: true };
-      if (dto.restaurantId) {
-        data.linkUrl = await this.resolveRestaurantLink(dto.restaurantId);
-      } else if (dto.link !== undefined) {
-        data.linkUrl = dto.link?.trim() || null;
-      }
+    }
+    if (dto.linkBusinessId) {
+      data.linkUrl = await this.resolveBusinessLink(dto.linkBusinessId, cityId);
     } else if (dto.link !== undefined) {
       data.linkUrl = dto.link?.trim() || null;
     }

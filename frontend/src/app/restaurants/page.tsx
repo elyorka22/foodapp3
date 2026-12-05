@@ -177,13 +177,11 @@ export default function RestaurantsPage() {
           <div className="flex gap-2.5 overflow-x-auto px-4 pb-1 scrollbar-hide">
             {promoBanners.map((banner) => {
               const src = resolveImageUrl(banner.imageUrl)!;
-              const href = banner.linkUrl?.trim() || '/promotions';
-              return (
-                <Link
-                  key={banner.id}
-                  href={href}
-                  className="relative h-[8.5rem] w-[8.5rem] shrink-0 overflow-hidden rounded-[18px] bg-zinc-200 active:scale-[0.98]"
-                >
+              const href = banner.linkUrl?.trim() || '';
+              const cardClass =
+                'relative h-[8.5rem] w-[8.5rem] shrink-0 overflow-hidden rounded-[18px] bg-zinc-200';
+              const card = (
+                <>
                   <CoverFramedImage
                     src={src}
                     alt={banner.title || ''}
@@ -198,6 +196,18 @@ export default function RestaurantsPage() {
                       {banner.title}
                     </p>
                   ) : null}
+                </>
+              );
+              if (!href) {
+                return (
+                  <div key={banner.id} className={cardClass}>
+                    {card}
+                  </div>
+                );
+              }
+              return (
+                <Link key={banner.id} href={href} className={`${cardClass} active:scale-[0.98]`}>
+                  {card}
                 </Link>
               );
             })}

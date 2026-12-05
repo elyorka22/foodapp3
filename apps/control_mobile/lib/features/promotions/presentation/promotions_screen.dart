@@ -21,6 +21,7 @@ import '../../settings/data/settings_repository.dart';
 import '../../settings/presentation/settings_screen.dart';
 import '../../businesses/data/businesses_repository.dart';
 import '../../businesses/data/restaurant_model.dart';
+import '../../cities/data/cities_repository.dart';
 import '../../shell/control_vertical_scope.dart';
 import '../data/banner_model.dart';
 import '../data/banner_placement.dart';
@@ -35,6 +36,52 @@ final _bannerBusinessesProvider =
       );
   return page.data;
 });
+
+final _bannerCitiesProvider =
+    FutureProvider.autoDispose<List<ControlCity>>((ref) {
+  return ref.watch(citiesRepositoryProvider).fetchCities();
+});
+
+final _bannerCityFilterProvider = StateProvider<String?>((ref) => null);
+
+final _cityBusinessesProvider = FutureProvider.autoDispose
+    .family<List<ControlRestaurant>, String>((ref, cityId) async {
+  final page = await ref.watch(businessesRepositoryProvider).fetchRestaurants(
+        page: 1,
+        limit: 200,
+        query: {'cityId': cityId},
+      );
+  return page.data;
+});
+
+String _promoSummary(ControlPromoCode promo) {
+  final percent = promo.type.toUpperCase().contains('PERCENT');
+  final parts = <String>[
+    percent ? '${promo.value}% chegirma' : '${formatMoney(promo.value)} chegirma',
+    promo.oncePerCustomer
+        ? 'har bir odamga bir marta'
+        : 'bir odam qayta ishlata oladi',
+  ];
+  final minOrder = promo.minimumOrderAmount;
+  if (minOrder != null && minOrder > 0) {
+    parts.add('${formatMoney(minOrder)} dan');
+  }
+  if (promo.usageLimit != null) {
+    parts.add('${promo.usageCount}/${promo.usageLimit} marta');
+  }
+  if (promo.expiresAt != null) {
+    parts.add('${formatDateTime(promo.expiresAt)} gacha');
+  }
+  return parts.join(' · ');
+}
+
+String _businessPath(ControlRestaurant business) {
+  final slug = business.slug.trim().isEmpty ? business.id : business.slug;
+  if (business.businessTypeMenuMode == 'GLOBAL_DISH') {
+    return '/restaurants/$slug';
+  }
+  return '/shops/$slug';
+}
 
 class _PromotionsBundle {
   const _PromotionsBundle({
@@ -75,7 +122,9 @@ class PromotionsScreen extends ConsumerWidget {
                     context: context,
                     title: AppStrings.addBanner,
                     initialChildSize: 0.92,
-                    builder: (_) => const _BannerFormSheet(),
+                    builder: (_) => _BannerFormSheet(
+                      initialCityId: ref.read(_bannerCityFilterProvider),
+                    ),
                   ),
                 )
               : null,
@@ -97,10 +146,17 @@ class PromotionsScreen extends ConsumerWidget {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const _AutoOffersCard(),
+                  Text(
+                    'Avtomatik chegirma o‘zi qo‘llanadi. Promo kodni mijoz buyurtmada kiritadi. Ikkalasi birga qo‘shilmaydi.',
+                    style: AppTypography.bodySmall,
+                  ),
                   const SizedBox(height: 12),
+                  const _AutoOffersCard(),
+                  const SizedBox(height: 16),
                   SectionPanel(
                     title: AppStrings.promosSection,
+                    subtitle:
+                        'Mijoz kodni o‘zi yozadi. Kod ishlasa, avtomatik chegirma o‘chadi.',
                     trailing: HeaderAction(
                       label: AppStrings.create,
                       onPressed: () => showDetailSheet(
@@ -114,25 +170,16 @@ class PromotionsScreen extends ConsumerWidget {
                       children: [
                         if (bundle.promos.isEmpty)
                           Text(
-                            AppStrings.emptyList,
+                            'Hali promo kod yo‘q. «Yaratish» bilan qo‘shiladi.',
                             style: AppTypography.bodySmall,
                           )
                         else
                           ...bundle.promos.map((p) {
-                            final valueLabel =
-                                p.type.toUpperCase().contains('PERCENT')
-                                    ? '${p.value}%'
-                                    : formatMoney(p.value);
                             return Padding(
                               padding: const EdgeInsets.only(bottom: 8),
                               child: ControlListCard(
                                 title: p.code,
-                                subtitle: [
-                                  valueLabel,
-                                  'ishlatilgan: ${p.usageCount}',
-                                  if (p.expiresAt != null)
-                                    'tugash: ${formatDateTime(p.expiresAt)}',
-                                ].join(' · '),
+                                subtitle: _promoSummary(p),
                                 trailing: StatusChip(
                                   status: p.isActive
                                       ? 'DELIVERED'
@@ -171,15 +218,26 @@ class _BannersBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final businesses =
         ref.watch(_bannerBusinessesProvider).valueOrNull ?? const [];
+    final cities = ref.watch(_bannerCitiesProvider).valueOrNull ?? const [];
+    final storedCity = ref.watch(_bannerCityFilterProvider);
+    final selectedCityId = storedCity ??
+        (cities.isEmpty
+            ? null
+            : cities
+                .firstWhere((c) => c.isDefault, orElse: () => cities.first)
+                .id);
+    final visible = selectedCityId == null
+        ? banners
+        : banners.where((b) => b.cityId == selectedCityId).toList();
     final names = <String, String>{
       for (final b in businesses) b.id: b.name,
     };
 
-    final home = banners.where((b) => (b.businessId ?? '').isEmpty).toList()
+    final home = visible.where((b) => (b.businessId ?? '').isEmpty).toList()
       ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
     final menuIds = <String>[];
     final menu = <String, List<ControlBanner>>{};
-    for (final banner in banners) {
+    for (final banner in visible) {
       final id = banner.businessId?.trim() ?? '';
       if (id.isEmpty) continue;
       menu.putIfAbsent(id, () {
@@ -194,6 +252,22 @@ class _BannersBody extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (cities.isNotEmpty) ...[
+          DropdownButtonFormField<String>(
+            value: cities.any((c) => c.id == selectedCityId)
+                ? selectedCityId
+                : null,
+            decoration: const InputDecoration(labelText: AppStrings.businessCity),
+            items: [
+              for (final city in cities)
+                DropdownMenuItem(value: city.id, child: Text(city.name)),
+            ],
+            onChanged: (value) {
+              ref.read(_bannerCityFilterProvider.notifier).state = value;
+            },
+          ),
+          const SizedBox(height: 12),
+        ],
         _BannerGroup(
           title: AppStrings.bannerPageHome,
           subtitle: home.isEmpty
@@ -282,6 +356,94 @@ class _BannerGroup extends ConsumerWidget {
               },
             ),
         ],
+      ),
+    );
+  }
+}
+
+class _CityBusinessSheet extends ConsumerWidget {
+  const _CityBusinessSheet({required this.cityId});
+
+  final String cityId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final async = ref.watch(_cityBusinessesProvider(cityId));
+    return SafeArea(
+      child: async.when(
+        loading: () => const SizedBox(
+          height: 180,
+          child: Center(child: CircularProgressIndicator()),
+        ),
+        error: (_, __) => const Padding(
+          padding: EdgeInsets.all(24),
+          child: Text(AppStrings.requestFailed),
+        ),
+        data: (list) => ListView(
+          shrinkWrap: true,
+          children: [
+            const ListTile(
+              title: Text(AppStrings.bannerLinkHint),
+            ),
+            ListTile(
+              title: const Text(AppStrings.bannerNoLink),
+              onTap: () => Navigator.pop(context, ''),
+            ),
+            for (final business in list)
+              ListTile(
+                title: Text(business.name),
+                subtitle: Text(business.businessTypeName ?? ''),
+                onTap: () => Navigator.pop(context, business.id),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LinkPickerField extends ConsumerWidget {
+  const _LinkPickerField({
+    required this.cityId,
+    required this.businessId,
+    required this.linkText,
+    required this.enabled,
+    required this.onPick,
+  });
+
+  final String? cityId;
+  final String? businessId;
+  final String linkText;
+  final bool enabled;
+  final VoidCallback onPick;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final city = (cityId ?? '').trim();
+    final businesses = city.isEmpty
+        ? const <ControlRestaurant>[]
+        : ref.watch(_cityBusinessesProvider(city)).valueOrNull ?? const [];
+    var label = AppStrings.bannerNoLink;
+    if ((businessId ?? '').isNotEmpty) {
+      for (final business in businesses) {
+        if (business.id == businessId) label = business.name;
+      }
+    } else {
+      for (final business in businesses) {
+        if (_businessPath(business) == linkText.trim()) label = business.name;
+      }
+      if (label == AppStrings.bannerNoLink && linkText.trim().isNotEmpty) {
+        label = linkText.trim();
+      }
+    }
+    return InkWell(
+      onTap: enabled ? onPick : null,
+      child: InputDecorator(
+        decoration: const InputDecoration(
+          labelText: AppStrings.bannerLink,
+          hintText: AppStrings.bannerLinkHint,
+        ),
+        child: Text(label),
       ),
     );
   }
@@ -428,74 +590,120 @@ class _AutoOffersCardState extends ConsumerState<_AutoOffersCard> {
             if (mounted) setState(() => _fill(settings));
           });
         }
-        return SectionPanel(
-          title: 'Avtomatik chegirmalar',
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TextField(
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SectionPanel(
+              title: 'Bepul yetkazish',
+              subtitle:
+                  'Buyurtma shu summadan katta bo‘lsa, yetkazish 0 so‘m. 0 — o‘chiq.',
+              child: TextField(
                 controller: _freeFrom,
                 enabled: !_busy,
                 keyboardType: TextInputType.number,
                 decoration: const InputDecoration(
-                  labelText: 'Bepul yetkazish shu summadan',
-                  hintText: '0 = o‘chiq',
+                  labelText: 'Summa, so‘m',
+                  hintText: 'Masalan 100000',
                 ),
               ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Birinchi buyurtma'),
-                value: _firstOn,
-                onChanged: _busy ? null : (v) => setState(() => _firstOn = v),
-              ),
-              DropdownButtonFormField<String>(
-                value: _firstType,
-                decoration: const InputDecoration(labelText: 'Birinchi buyurtma turi'),
-                items: const [
-                  DropdownMenuItem(value: 'PERCENTAGE', child: Text('Foiz')),
-                  DropdownMenuItem(value: 'FIXED', child: Text('Summa')),
+            ),
+            const SizedBox(height: 12),
+            SectionPanel(
+              title: 'Birinchi buyurtma',
+              subtitle:
+                  'Shu telefon raqamidan birinchi marta buyurtma qilganda.',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Yoqilgan'),
+                    value: _firstOn,
+                    onChanged: _busy ? null : (v) => setState(() => _firstOn = v),
+                  ),
+                  if (_firstOn) ...[
+                    DropdownButtonFormField<String>(
+                      value: _firstType,
+                      decoration: const InputDecoration(labelText: 'Chegirma turi'),
+                      items: const [
+                        DropdownMenuItem(value: 'PERCENTAGE', child: Text('Foiz')),
+                        DropdownMenuItem(value: 'FIXED', child: Text('So‘m')),
+                      ],
+                      onChanged: _busy
+                          ? null
+                          : (v) => setState(() => _firstType = v ?? _firstType),
+                    ),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: _firstValue,
+                      enabled: !_busy,
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                        labelText: _firstType == 'FIXED' ? 'Summa, so‘m' : 'Foiz',
+                        hintText: _firstType == 'FIXED' ? 'Masalan 10000' : 'Masalan 10',
+                      ),
+                    ),
+                  ],
                 ],
-                onChanged: _busy ? null : (v) => setState(() => _firstType = v ?? _firstType),
               ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _firstValue,
-                enabled: !_busy,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Birinchi buyurtma qiymati'),
+            ),
+            const SizedBox(height: 12),
+            SectionPanel(
+              title: 'Baxtli soat',
+              subtitle: 'Har kuni shu soatlarda, Toshkent vaqti bilan.',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Yoqilgan'),
+                    value: _happyOn,
+                    onChanged: _busy ? null : (v) => setState(() => _happyOn = v),
+                  ),
+                  if (_happyOn) ...[
+                    TextField(
+                      controller: _happyPercent,
+                      enabled: !_busy,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'Chegirma, %',
+                        hintText: 'Masalan 15',
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: _happyStart,
+                      enabled: !_busy,
+                      decoration: const InputDecoration(
+                        labelText: 'Boshlanish',
+                        hintText: '14:00',
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: _happyEnd,
+                      enabled: !_busy,
+                      decoration: const InputDecoration(
+                        labelText: 'Tugash',
+                        hintText: '17:00',
+                      ),
+                    ),
+                  ],
+                ],
               ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Baxtli soat'),
-                value: _happyOn,
-                onChanged: _busy ? null : (v) => setState(() => _happyOn = v),
-              ),
-              TextField(
-                controller: _happyPercent,
-                enabled: !_busy,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Baxtli soat, %'),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _happyStart,
-                enabled: !_busy,
-                decoration: const InputDecoration(labelText: 'Dan', hintText: '14:00'),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _happyEnd,
-                enabled: !_busy,
-                decoration: const InputDecoration(labelText: 'Gacha', hintText: '17:00'),
-              ),
-              const SizedBox(height: 12),
-              MutationButton(
-                label: AppStrings.save,
-                loading: _busy,
-                onPressed: () => _save(settings),
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'Saqlash uchta avtomatik chegirmani birga yangilaydi.',
+              style: AppTypography.bodySmall,
+            ),
+            const SizedBox(height: 8),
+            MutationButton(
+              label: AppStrings.save,
+              loading: _busy,
+              onPressed: () => _save(settings),
+            ),
+          ],
         );
       },
     );
@@ -651,9 +859,17 @@ class _PromoFormSheetState extends ConsumerState<_PromoFormSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Text(
+          'Mijoz shu kodni buyurtma berishda yozadi.',
+          style: AppTypography.bodySmall,
+        ),
+        const SizedBox(height: 12),
         TextField(
           controller: _code,
-          decoration: const InputDecoration(labelText: AppStrings.promoCode),
+          decoration: const InputDecoration(
+            labelText: AppStrings.promoCode,
+            hintText: 'Masalan WELCOME',
+          ),
         ),
         const SizedBox(height: 8),
         DropdownButtonFormField<String>(
@@ -676,6 +892,13 @@ class _PromoFormSheetState extends ConsumerState<_PromoFormSheet> {
           controller: _value,
           keyboardType: TextInputType.number,
           decoration: const InputDecoration(labelText: AppStrings.promoValue),
+        ),
+        const SizedBox(height: 16),
+        Text('Cheklovlar', style: AppTypography.subtitle),
+        const SizedBox(height: 4),
+        Text(
+          'Bo‘sh qoldirilsa, cheklov yo‘q.',
+          style: AppTypography.bodySmall,
         ),
         const SizedBox(height: 8),
         TextField(
@@ -722,6 +945,7 @@ class _PromoFormSheetState extends ConsumerState<_PromoFormSheet> {
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
           title: const Text('Har bir odamga bir marta'),
+          subtitle: const Text('O‘chiq bo‘lsa, bir odam kodni qayta ishlata oladi'),
           value: _oncePerCustomer,
           onChanged: _busy ? null : (v) => setState(() => _oncePerCustomer = v),
         ),
@@ -752,9 +976,10 @@ class _PromoFormSheetState extends ConsumerState<_PromoFormSheet> {
 }
 
 class _BannerFormSheet extends ConsumerStatefulWidget {
-  const _BannerFormSheet({this.banner});
+  const _BannerFormSheet({this.banner, this.initialCityId});
 
   final ControlBanner? banner;
+  final String? initialCityId;
 
   @override
   ConsumerState<_BannerFormSheet> createState() => _BannerFormSheetState();
@@ -770,6 +995,8 @@ class _BannerFormSheetState extends ConsumerState<_BannerFormSheet> {
   bool _busy = false;
   bool _onMenu = false;
   String? _businessId;
+  String? _cityId;
+  String? _linkBusinessId;
   late ImageFramingValues _framing;
 
   @override
@@ -784,6 +1011,7 @@ class _BannerFormSheetState extends ConsumerState<_BannerFormSheet> {
     _isActive = b?.isActive ?? true;
     _onMenu = (b?.businessId ?? '').trim().isNotEmpty;
     _businessId = b?.businessId;
+    _cityId = b?.cityId ?? widget.initialCityId;
     _framing = b?.framing ?? const ImageFramingValues();
   }
 
@@ -818,15 +1046,23 @@ class _BannerFormSheetState extends ConsumerState<_BannerFormSheet> {
         setState(() => _busy = false);
         return;
       }
+      final cityId = (_cityId ?? '').trim();
+      if (cityId.isEmpty) {
+        showActionSnackBar(context, AppStrings.bannerPickCity, error: true);
+        setState(() => _busy = false);
+        return;
+      }
       final placement = _onMenu
           ? BannerPlacement.businessMenu
           : BannerPlacement.canonicalHome;
       if (widget.banner == null) {
         await repo.createBanner(
           imageUrl: imageUrl,
+          cityId: cityId,
           title: _title.text.trim(),
           description: desc.isEmpty ? null : desc,
           link: _link.text.trim(),
+          linkBusinessId: _linkBusinessId,
           placement: placement,
           sortOrder: sortOrder,
           isActive: _isActive,
@@ -841,7 +1077,9 @@ class _BannerFormSheetState extends ConsumerState<_BannerFormSheet> {
           title: _title.text.trim(),
           description: desc,
           imageUrl: imageUrl,
+          cityId: cityId,
           link: _link.text.trim(),
+          linkBusinessId: _linkBusinessId,
           placement: placement,
           sortOrder: sortOrder,
           isActive: _isActive,
@@ -884,6 +1122,47 @@ class _BannerFormSheetState extends ConsumerState<_BannerFormSheet> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  List<ControlCity> _cities(WidgetRef ref) {
+    return ref.watch(_bannerCitiesProvider).valueOrNull ?? const [];
+  }
+
+  String? _selectedCityValue(WidgetRef ref) {
+    final cities = _cities(ref);
+    if (cities.any((city) => city.id == _cityId)) return _cityId;
+    return null;
+  }
+
+  Future<void> _pickLink() async {
+    final cityId = (_cityId ?? '').trim();
+    if (cityId.isEmpty) {
+      showActionSnackBar(context, AppStrings.bannerPickCity, error: true);
+      return;
+    }
+    final picked = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => _CityBusinessSheet(cityId: cityId),
+    );
+    if (!mounted || picked == null) return;
+    if (picked.isEmpty) {
+      setState(() {
+        _linkBusinessId = null;
+        _link.text = '';
+      });
+      return;
+    }
+    final businesses =
+        ref.read(_cityBusinessesProvider(cityId)).valueOrNull ?? const [];
+    String path = '';
+    for (final business in businesses) {
+      if (business.id == picked) path = _businessPath(business);
+    }
+    setState(() {
+      _linkBusinessId = picked;
+      if (path.isNotEmpty) _link.text = path;
+    });
   }
 
   ImageFramingPreviewKind _previewKind() {
@@ -978,13 +1257,28 @@ class _BannerFormSheetState extends ConsumerState<_BannerFormSheet> {
               const InputDecoration(labelText: AppStrings.bannerDescription),
         ),
         const SizedBox(height: 8),
-        TextField(
-          controller: _link,
+        DropdownButtonFormField<String>(
+          value: _selectedCityValue(ref),
+          decoration: const InputDecoration(labelText: AppStrings.businessCity),
+          items: [
+            for (final city in _cities(ref))
+              DropdownMenuItem(value: city.id, child: Text(city.name)),
+          ],
+          onChanged: _busy
+              ? null
+              : (value) => setState(() {
+                    _cityId = value;
+                    _linkBusinessId = null;
+                    _link.text = '';
+                  }),
+        ),
+        const SizedBox(height: 8),
+        _LinkPickerField(
+          cityId: _cityId,
+          businessId: _linkBusinessId,
+          linkText: _link.text,
           enabled: !_busy,
-          decoration: const InputDecoration(
-            labelText: AppStrings.bannerLink,
-            hintText: AppStrings.bannerLinkHint,
-          ),
+          onPick: _pickLink,
         ),
         const SizedBox(height: 8),
         TextField(

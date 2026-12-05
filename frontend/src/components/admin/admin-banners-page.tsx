@@ -8,6 +8,7 @@ import { getToken } from '@/lib/auth';
 import { useAdminAccess } from '@/hooks/use-admin-access';
 import { uploadImage } from '@/lib/upload';
 import { useAdminBanners, type BannerForm } from '@/hooks/use-admin-banners';
+import { useAdminCities } from '@/hooks/use-admin-cities';
 import { ActiveBadge } from '@/components/admin/active-badge';
 import { ConfirmDialog } from '@/components/admin/confirm-dialog';
 import { Modal } from '@/components/admin/modal';
@@ -33,6 +34,7 @@ type BannerRow = {
   imagePositionY?: number | null;
   businessId?: string | null;
   restaurantId?: string | null;
+  cityId?: string | null;
 };
 
 function merchantId(b: BannerRow) {
@@ -50,13 +52,26 @@ function placementLabel(placement?: string) {
   return t.banners.placementHero;
 }
 
-type RestaurantOption = { id: string; name: string; slug: string };
+type RestaurantOption = {
+  id: string;
+  name: string;
+  slug: string;
+  businessType?: { menuMode?: string; name?: string } | null;
+};
+
+function businessPath(business: RestaurantOption) {
+  const slug = business.slug || business.id;
+  if (business.businessType?.menuMode === 'GLOBAL_DISH') return `/restaurants/${slug}`;
+  return `/shops/${slug}`;
+}
 
 const emptyBanner = (placement: BannerForm['placement']): BannerForm => ({
   title: '',
   description: '',
   imageUrl: '',
   link: '',
+  cityId: '',
+  linkBusinessId: null,
   restaurantId: null,
   placement,
   sortOrder: 0,
@@ -89,6 +104,10 @@ export function AdminBannersPage({
   const token = getToken();
   const { ready, authorized } = useAdminAccess({ permission: 'banners' });
   const { list, create, update, remove, reorder } = useAdminBanners();
+  const citiesQuery = useAdminCities();
+  const cities = (citiesQuery.list.data ?? []).filter((city) => city.isActive);
+  const [cityFilter, setCityFilter] = useState('');
+  const [linkChoices, setLinkChoices] = useState<RestaurantOption[]>([]);
   const [merchantIds, setMerchantIds] = useState<Set<string>>(new Set());
   const [items, setItems] = useState<BannerRow[]>([]);
   const [dragId, setDragId] = useState<string | null>(null);
@@ -141,21 +160,41 @@ export function AdminBannersPage({
       if (placementMode === 'HERO' || placementMode === 'PROMO') {
         if ((b.placement ?? 'HERO') !== placementMode) return false;
       }
+      if (cityFilter && b.cityId && b.cityId !== cityFilter) return false;
       if (vertical) {
         const mid = merchantId(b);
         return mid != null && merchantIds.has(mid);
       }
       return true;
     });
-  }, [list.data, vertical, merchantIds, homepageOnly, placementMode]);
+  }, [list.data, vertical, merchantIds, homepageOnly, placementMode, cityFilter]);
 
   useEffect(() => {
     setItems(filtered);
   }, [filtered]);
 
+  useEffect(() => {
+    if (cityFilter || cities.length === 0) return;
+    const fallback = cities.find((city) => city.isDefault) ?? cities[0];
+    setCityFilter(fallback.id);
+  }, [cities, cityFilter]);
+
+  useEffect(() => {
+    if (!token || !modalOpen || !form.cityId) {
+      setLinkChoices([]);
+      return;
+    }
+    api<{ data: RestaurantOption[] }>(
+      `/restaurants/admin?limit=200&cityId=${encodeURIComponent(form.cityId)}`,
+      { token },
+    )
+      .then((res) => setLinkChoices(res.data ?? []))
+      .catch(() => setLinkChoices([]));
+  }, [token, modalOpen, form.cityId]);
+
   const openCreate = () => {
     setEditId(null);
-    setForm(emptyBanner(defaultPlacement));
+    setForm({ ...emptyBanner(defaultPlacement), cityId: cityFilter });
     setModalOpen(true);
   };
 
@@ -166,6 +205,8 @@ export function AdminBannersPage({
       description: b.description ?? '',
       imageUrl: b.imageUrl,
       link: b.linkUrl ?? '',
+      cityId: b.cityId ?? cityFilter,
+      linkBusinessId: null,
       restaurantId: merchantId(b),
       placement:
         placementMode === 'HOME_GRID'
@@ -200,6 +241,10 @@ export function AdminBannersPage({
       toast.error('Rasm yuklang');
       return;
     }
+    if (!form.cityId) {
+      toast.error('Shaharni tanlang');
+      return;
+    }
     const body: BannerForm = {
       ...form,
       placement:
@@ -209,8 +254,9 @@ export function AdminBannersPage({
             ? placementMode
             : form.placement ?? 'HERO',
       restaurantId: null,
-      link:
-        form.placement === 'HOME_SIDE_TOP'
+      link: form.linkBusinessId
+        ? form.link
+        : form.placement === 'HOME_SIDE_TOP'
           ? '/booking'
           : form.link,
     };
@@ -296,6 +342,19 @@ export function AdminBannersPage({
         <div>
           <h1 className="text-lg font-semibold">{title}</h1>
           {hint && <p className="mt-1 max-w-xl text-sm text-zinc-500">{hint}</p>}
+          {cities.length > 0 ? (
+            <select
+              className="mt-2 rounded-lg border px-3 py-2 text-sm dark:border-white/20 dark:bg-zinc-900"
+              value={cityFilter}
+              onChange={(e) => setCityFilter(e.target.value)}
+            >
+              {cities.map((city) => (
+                <option key={city.id} value={city.id}>
+                  {city.name}
+                </option>
+              ))}
+            </select>
+          ) : null}
           {vertical && (
             <p className="mt-1 text-sm text-zinc-500">
               {vertical === 'restaurant'
@@ -459,17 +518,53 @@ export function AdminBannersPage({
             value={form.description ?? ''}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
           />
-          {form.placement === 'HOME_SIDE_TOP' ? (
-            <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/40 dark:text-amber-100">
-              {t.banners.bannerBookingLinkHint}
-            </p>
-          ) : (
-            <Input
-              placeholder="Havola"
-              value={form.link ?? ''}
-              onChange={(e) => setForm({ ...form, link: e.target.value })}
-            />
-          )}
+          <label className="block text-xs font-medium opacity-70">
+            Shahar *
+            <select
+              className="mt-1 w-full rounded-lg border px-3 py-2 text-sm dark:border-white/20 dark:bg-zinc-900"
+              value={form.cityId ?? ''}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  cityId: e.target.value,
+                  linkBusinessId: null,
+                  link: '',
+                })
+              }
+            >
+              <option value="">Tanlang…</option>
+              {cities.map((city) => (
+                <option key={city.id} value={city.id}>
+                  {city.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block text-xs font-medium opacity-70">
+            Havola
+            <select
+              className="mt-1 w-full rounded-lg border px-3 py-2 text-sm dark:border-white/20 dark:bg-zinc-900"
+              value={form.linkBusinessId ?? ''}
+              disabled={!form.cityId}
+              onChange={(e) => {
+                const id = e.target.value;
+                const business = linkChoices.find((item) => item.id === id);
+                setForm({
+                  ...form,
+                  linkBusinessId: id || null,
+                  link: business ? businessPath(business) : '',
+                });
+              }}
+            >
+              <option value="">Havolasiz</option>
+              {linkChoices.map((business) => (
+                <option key={business.id} value={business.id}>
+                  {business.name}
+                  {business.businessType?.name ? ` · ${business.businessType.name}` : ''}
+                </option>
+              ))}
+            </select>
+          </label>
           <label className="text-xs opacity-70">
             Rasm *
             <input

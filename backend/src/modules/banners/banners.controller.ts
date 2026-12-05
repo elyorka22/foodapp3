@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Put, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { UserRole } from '@prisma/client';
 import { BannersService } from './banners.service';
@@ -15,8 +15,8 @@ export class BannersController {
   constructor(private banners: BannersService) {}
 
   @Get()
-  findActive() {
-    return this.banners.findActive();
+  findActive(@Query('city') city?: string) {
+    return this.banners.findActive(city);
   }
 
   @Get('admin')

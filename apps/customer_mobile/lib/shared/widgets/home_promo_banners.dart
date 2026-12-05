@@ -67,19 +67,7 @@ class HomePromoBanners extends StatelessWidget {
             final href = (banner.linkUrl ?? '').trim();
             final title = banner.title.trim();
 
-            return GestureDetector(
-              onTap: () {
-                if (href.isEmpty) {
-                  context.push(AppRoutes.promotions);
-                  return;
-                }
-                if (href.startsWith('/')) {
-                  context.push(href);
-                } else {
-                  context.push(AppRoutes.promotions);
-                }
-              },
-              child: ClipRRect(
+            final slide = ClipRRect(
                 borderRadius: BorderRadius.circular(_radius),
                 child: Stack(
                   fit: StackFit.expand,
@@ -123,7 +111,17 @@ class HomePromoBanners extends StatelessWidget {
                     ],
                   ],
                 ),
-              ),
+              );
+            if (href.isEmpty) return slide;
+            return GestureDetector(
+              onTap: () {
+                if (href.startsWith('/')) {
+                  context.push(AppRoutes.bannerTarget(href));
+                } else {
+                  context.push(AppRoutes.promotions);
+                }
+              },
+              child: slide,
             );
           },
         ),
