@@ -8,6 +8,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/image_url.dart';
+import '../../../core/utils/restaurant_card_meta.dart';
 import '../../../core/utils/safe_area_padding.dart';
 import '../../../features/cities/providers/city_services_provider.dart';
 import '../../../features/cities/providers/selected_city_provider.dart';
