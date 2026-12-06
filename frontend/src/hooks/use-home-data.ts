@@ -5,6 +5,7 @@ import { api } from '@/lib/api';
 import type { ShopBusiness } from '@/hooks/use-shops-data';
 import { filterStoreBusinesses } from '@/lib/business-kind';
 import { unwrapList } from '@/lib/list-utils';
+import type { HomePartnerCard } from '@/components/home/home-partner-carousel';
 import { getSelectedCitySlug } from '@/lib/city-selection';
 import { useSelectedCity } from '@/hooks/use-selected-city';
 
@@ -83,28 +84,29 @@ export function useHomeRestaurants(search?: string | null) {
   });
 }
 
-/** Grocery stores only for the home «Do'konlar» row after promo banners. */
-export function useHomeFeaturedStores() {
+/** Shops of one launch service (flowers, gift) for the home row under restaurants. */
+export function useHomeStores(typeSlug: string) {
   const { selectedCity, isLoading: cityLoading } = useSelectedCity();
   const citySlug = selectedCity?.slug ?? getSelectedCitySlug();
+  const type = typeSlug.trim().toLowerCase();
   return useQuery({
-    queryKey: ['shops-businesses', 'home-grocery', citySlug],
+    queryKey: ['shops-businesses', 'home', type, citySlug],
     queryFn: async () => {
       const params = new URLSearchParams({
         limit: '20',
         vertical: 'store',
-        type: 'grocery',
+        type,
       });
       if (citySlug) params.set('city', citySlug);
       const res = await api<{ data: ShopBusiness[]; meta?: { total?: number } }>(
         `/businesses?${params.toString()}`,
       );
       return filterStoreBusinesses(unwrapList(res)).filter(
-        (s) => (s.businessType?.slug ?? '').toLowerCase() === 'grocery',
-      );
+        (s) => (s.businessType?.slug ?? '').toLowerCase() === type,
+      ) as HomePartnerCard[];
     },
     staleTime: 60_000,
     retry: 2,
-    enabled: Boolean(citySlug) || !cityLoading,
+    enabled: Boolean(type) && (Boolean(citySlug) || !cityLoading),
   });
 }
