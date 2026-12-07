@@ -568,7 +568,10 @@ class _AutoOffersCardState extends ConsumerState<_AutoOffersCard> {
         happyHourStart: _happyStart.text.trim().isEmpty ? '14:00' : _happyStart.text.trim(),
         happyHourEnd: _happyEnd.text.trim().isEmpty ? '17:00' : _happyEnd.text.trim(),
       );
-      await ref.read(settingsRepositoryProvider).updateAdminSettings(updated);
+      await ref.read(settingsRepositoryProvider).updateAdminSettings(
+            updated,
+            includeHomeServiceCards: false,
+          );
       ref.invalidate(settingsProvider);
       if (mounted) showActionSnackBar(context, AppStrings.saved);
     } catch (e) {

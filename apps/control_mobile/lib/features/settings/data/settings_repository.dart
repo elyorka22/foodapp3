@@ -15,10 +15,17 @@ class SettingsRepository {
     return AdminSettings.fromJson(res.data ?? <String, dynamic>{});
   }
 
-  Future<AdminSettings> updateAdminSettings(AdminSettings settings) async {
+  Future<AdminSettings> updateAdminSettings(
+    AdminSettings settings, {
+    bool includeHomeServiceCards = true,
+  }) async {
+    final data = settings.toJson();
+    if (!includeHomeServiceCards) {
+      data.remove('home_service_cards');
+    }
     final res = await _dio.put<Map<String, dynamic>>(
       ApiPaths.settingsAdmin,
-      data: settings.toJson(),
+      data: data,
     );
     return AdminSettings.fromJson(res.data ?? <String, dynamic>{});
   }

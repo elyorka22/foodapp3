@@ -77,6 +77,8 @@ abstract final class AppStrings {
   static const homeServiceRight = 'O‘ngdan';
   static const homeServiceBottom = 'Pastdan';
   static const homeServiceRotate = 'Burilish';
+  static const homeServiceImageNotSaved =
+      'Rasm serverga saqlanmadi. Qayta urinib ko‘ring.';
   static const categoriesSection = 'Taom kategoriyalari';
   static const storeCategoriesSection = 'Do‘kon kategoriyalari';
   static const storeCategoriesHint =

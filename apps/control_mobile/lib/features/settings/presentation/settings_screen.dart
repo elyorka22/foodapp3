@@ -127,7 +127,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             current.restaurantCardDefaultCoverPositionY,
         homeServiceCards: current.homeServiceCards,
       );
-      await ref.read(settingsRepositoryProvider).updateAdminSettings(updated);
+      await ref.read(settingsRepositoryProvider).updateAdminSettings(
+            updated,
+            includeHomeServiceCards: false,
+          );
       ref.invalidate(settingsProvider);
       if (mounted) {
         setState(() => _message = AppStrings.saved);

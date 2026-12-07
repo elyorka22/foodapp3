@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -116,11 +117,14 @@ class _HomeServiceCardsScreenState
   HomeServiceCards? _draft;
   final Map<String, TextEditingController> _urlControllers = {};
   bool _saving = false;
+  bool _persistAgain = false;
+  Timer? _persistTimer;
   String? _message;
   String _selectedKey = 'restaurants';
 
   @override
   void dispose() {
+    _persistTimer?.cancel();
     for (final c in _urlControllers.values) {
       c.dispose();
     }
@@ -133,46 +137,76 @@ class _HomeServiceCardsScreenState
     for (final key in HomeServiceCards.keys) {
       final controller = TextEditingController(text: _draft![key].imageUrl);
       controller.addListener(() {
+        final url = controller.text.trim();
         final cards = _draft;
         if (cards == null || !mounted) return;
-        final url = controller.text.trim();
         if (cards[key].imageUrl == url) return;
         setState(() {
-          _draft = cards.copyWithKey(
+          final latest = _draft;
+          if (latest == null) return;
+          _draft = latest.copyWithKey(
             key,
-            cards[key].copyWith(imageUrl: url),
+            latest[key].copyWith(imageUrl: url),
           );
         });
+        _schedulePersist();
       });
       _urlControllers[key] = controller;
     }
   }
 
-  Future<void> _save(AdminSettings current) async {
+  void _schedulePersist() {
+    _persistTimer?.cancel();
+    _persistTimer = Timer(const Duration(milliseconds: 400), () {
+      final settings = ref.read(settingsProvider).valueOrNull;
+      if (!mounted || settings == null) return;
+      _save(settings, quiet: true);
+    });
+  }
+
+  Future<void> _save(AdminSettings current, {bool quiet = false}) async {
     final draft = _draft;
     if (draft == null) return;
+    if (_saving) {
+      _persistAgain = true;
+      return;
+    }
     setState(() {
       _saving = true;
-      _message = null;
+      if (!quiet) _message = null;
     });
     try {
       var cards = draft;
       for (final key in HomeServiceCards.keys) {
-        final url = _urlControllers[key]?.text.trim() ?? '';
+        final field = _urlControllers[key]?.text.trim() ?? '';
+        final url = field.isNotEmpty ? field : cards[key].imageUrl.trim();
         cards = cards.copyWithKey(
           key,
           cards[key].copyWith(imageUrl: url),
         );
       }
       final updated = current.copyWith(homeServiceCards: cards);
-      await ref.read(settingsRepositoryProvider).updateAdminSettings(updated);
+      final saved =
+          await ref.read(settingsRepositoryProvider).updateAdminSettings(updated);
       ref.invalidate(settingsProvider);
-      if (mounted) {
-        setState(() {
-          _draft = cards;
-          _message = AppStrings.saved;
-        });
-        showActionSnackBar(context, AppStrings.saved);
+      if (!mounted) return;
+      final serverCards = saved.homeServiceCards;
+      var dropped = false;
+      for (final key in HomeServiceCards.keys) {
+        final sent = cards[key].imageUrl.trim();
+        final got = serverCards[key].imageUrl.trim();
+        if (sent.isNotEmpty && got.isEmpty) dropped = true;
+      }
+      setState(() {
+        _draft = dropped ? cards : serverCards;
+        _message = dropped ? AppStrings.homeServiceImageNotSaved : AppStrings.saved;
+      });
+      if (!quiet || dropped) {
+        if (dropped) {
+          showActionError(context, AppStrings.homeServiceImageNotSaved);
+        } else {
+          showActionSnackBar(context, AppStrings.saved);
+        }
       }
     } catch (e) {
       if (mounted) {
@@ -181,13 +215,26 @@ class _HomeServiceCardsScreenState
       }
     } finally {
       if (mounted) setState(() => _saving = false);
+      if (_persistAgain && mounted) {
+        _persistAgain = false;
+        final settings = ref.read(settingsProvider).valueOrNull;
+        if (settings != null) {
+          _save(settings, quiet: true);
+        }
+      }
     }
   }
 
   void _updateLayout(String key, HomeServiceCardLayout layout) {
     setState(() {
-      _draft = (_draft ?? HomeServiceCards.defaults).copyWithKey(key, layout);
+      final current = _draft ?? HomeServiceCards.defaults;
+      final url = _urlControllers[key]?.text.trim() ?? '';
+      final withImage = url.isNotEmpty
+          ? layout.copyWith(imageUrl: url)
+          : layout;
+      _draft = current.copyWithKey(key, withImage);
     });
+    _schedulePersist();
   }
 
   Widget _imageEditor(HomeServiceCards draft, _TileMeta meta) {
