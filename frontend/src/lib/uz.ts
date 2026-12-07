@@ -15,6 +15,7 @@ export const uz = {
   homeServiceGifts: "Sovg'alar",
   homeServiceGiftsEta: '40 daq',
   homeServiceFoodFrom: 'Restoranlardan',
+  homeMoreServices: "Ko'proq xizmatlar",
   homeServiceCosmetics: 'Kosmetika',
   homeServiceCosmeticsEta: '45 daq',
   homeServicePharmacy: 'Dorixona',

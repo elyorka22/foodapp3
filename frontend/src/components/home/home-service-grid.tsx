@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Flower2, Gift, UtensilsCrossed } from 'lucide-react';
+import { ArrowRight, Flower2, UtensilsCrossed } from 'lucide-react';
 import { clsx } from 'clsx';
 import { uz } from '@/lib/uz';
 import type { LucideIcon } from 'lucide-react';
@@ -72,10 +72,7 @@ function ServiceTile({ tile }: { tile: LaunchTile }) {
           event.preventDefault();
           setBlockedOpen(true);
         }}
-        className={clsx(
-          'relative block overflow-hidden rounded-[22px] bg-background transition active:scale-[0.98]',
-          tile.wide ? 'h-[148px]' : 'h-[112px]',
-        )}
+        className="relative block h-full overflow-hidden rounded-[22px] bg-background transition active:scale-[0.98]"
       >
         <div
           className="pointer-events-none absolute inset-0 overflow-hidden rounded-[22px]"
@@ -191,11 +188,11 @@ export function HomeServiceGrid() {
 
   if (isLoading && types.length === 0) {
     return (
-      <section className="space-y-2.5" aria-label={uz.categories}>
-        <Skeleton className="h-[148px] w-full rounded-[22px] shadow-none" />
-        <div className="grid grid-cols-2 gap-2.5">
-          <Skeleton className="h-[112px] rounded-[22px] shadow-none" />
-          <Skeleton className="h-[112px] rounded-[22px] shadow-none" />
+      <section className="grid h-[228px] grid-cols-2 gap-2.5" aria-label={uz.categories}>
+        <Skeleton className="h-full rounded-[22px] shadow-none" />
+        <div className="grid h-full grid-rows-2 gap-2.5">
+          <Skeleton className="rounded-[22px] shadow-none" />
+          <Skeleton className="rounded-[22px] shadow-none" />
         </div>
       </section>
     );
@@ -204,7 +201,6 @@ export function HomeServiceGrid() {
   const restaurant =
     types.find((type) => isRestaurantHomeType(type)) ?? null;
   const flowers = homeFlowerType(types);
-  const gifts = homeGiftType(types);
 
   const foodTile = tileFromType(
     restaurant,
@@ -231,25 +227,23 @@ export function HomeServiceGrid() {
     },
     cards,
   );
-  const giftTile = tileFromType(
-    gifts,
-    {
-      key: 'gifts',
-      name: uz.homeServiceGifts,
-      slug: 'gift',
-      href: '/stores/gift',
-      eta: uz.homeServiceGiftsEta,
-      icon: Gift,
-    },
-    cards,
-  );
 
   return (
-    <section className="space-y-2.5" aria-label={uz.categories}>
+    <section className="grid h-[228px] grid-cols-2 gap-2.5" aria-label={uz.categories}>
       <ServiceTile tile={foodTile} />
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="grid h-full grid-rows-2 gap-2.5">
         <ServiceTile tile={flowerTile} />
-        <ServiceTile tile={giftTile} />
+        <Link
+          href="/categories"
+          className="flex h-full flex-col rounded-[22px] bg-background p-3 transition active:scale-[0.98]"
+        >
+          <p className="text-[13px] font-extrabold leading-tight text-zinc-900 sm:text-[15px]">
+            {uz.homeMoreServices}
+          </p>
+          <span className="mt-auto flex h-8 w-8 items-center justify-center rounded-full bg-white text-zinc-800">
+            <ArrowRight size={16} strokeWidth={2.25} />
+          </span>
+        </Link>
       </div>
     </section>
   );
