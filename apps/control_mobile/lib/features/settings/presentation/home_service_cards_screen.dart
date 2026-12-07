@@ -190,6 +190,93 @@ class _HomeServiceCardsScreenState
     });
   }
 
+  Widget _imageEditor(HomeServiceCards draft, _TileMeta meta) {
+    final layout = draft[meta.keyName];
+    final urlController = _urlControllers[meta.keyName]!;
+    final selected = _selectedKey == meta.keyName;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          '${AppStrings.edit}: ${meta.title}',
+          style: AppTypography.subtitle,
+        ),
+        const SizedBox(height: 10),
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+            border: Border.all(
+              color: selected ? AppColors.primary : AppColors.borderLight,
+              width: selected ? 2 : 1,
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ImageUploadField(
+                key: ValueKey(meta.keyName),
+                imageUrlController: urlController,
+                refererPath: '/admin/home-services',
+                showSimplePreview: false,
+              ),
+              const SizedBox(height: 8),
+              _SliderRow(
+                label: AppStrings.homeServiceWidth,
+                value: HomeServiceCardLayout.clampWidth(layout.widthPercent),
+                min: 40,
+                max: 160,
+                onChanged: (v) => _updateLayout(
+                  meta.keyName,
+                  layout.copyWith(
+                    widthPercent: HomeServiceCardLayout.clampWidth(v),
+                  ),
+                ),
+              ),
+              _SliderRow(
+                label: AppStrings.homeServiceRight,
+                value: HomeServiceCardLayout.clampOffset(layout.right),
+                min: -80,
+                max: 40,
+                onChanged: (v) => _updateLayout(
+                  meta.keyName,
+                  layout.copyWith(
+                    right: HomeServiceCardLayout.clampOffset(v),
+                  ),
+                ),
+              ),
+              _SliderRow(
+                label: AppStrings.homeServiceBottom,
+                value: HomeServiceCardLayout.clampOffset(layout.bottom),
+                min: -80,
+                max: 40,
+                onChanged: (v) => _updateLayout(
+                  meta.keyName,
+                  layout.copyWith(
+                    bottom: HomeServiceCardLayout.clampOffset(v),
+                  ),
+                ),
+              ),
+              _SliderRow(
+                label: AppStrings.homeServiceRotate,
+                value: HomeServiceCardLayout.clampRotate(layout.rotate),
+                min: -30,
+                max: 30,
+                onChanged: (v) => _updateLayout(
+                  meta.keyName,
+                  layout.copyWith(
+                    rotate: HomeServiceCardLayout.clampRotate(v),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
   _TileMeta get _selectedMeta {
     for (final meta in _homeTiles) {
       if (meta.keyName == _selectedKey) return meta;
@@ -217,9 +304,8 @@ class _HomeServiceCardsScreenState
         dataBuilder: (settings) {
           _ensureDraft(settings);
           final draft = _draft!;
-          final selected = draft[_selectedKey];
-          final meta = _selectedMeta;
-          final urlController = _urlControllers[_selectedKey]!;
+          final editingMore =
+              _selectedKey == 'moreTop' || _selectedKey == 'moreBottom';
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(
@@ -261,80 +347,12 @@ class _HomeServiceCardsScreenState
                 onSelect: (key) => setState(() => _selectedKey = key),
               ),
               const SizedBox(height: 20),
-              Text(
-                '${AppStrings.edit}: ${meta.title}',
-                style: AppTypography.subtitle,
-              ),
-              const SizedBox(height: 10),
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
-                  border: Border.all(color: AppColors.borderLight),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    ImageUploadField(
-                      imageUrlController: urlController,
-                      refererPath: '/admin/home-services',
-                      showSimplePreview: false,
-                    ),
-                    const SizedBox(height: 8),
-                    _SliderRow(
-                      label: AppStrings.homeServiceWidth,
-                      value: HomeServiceCardLayout.clampWidth(
-                        selected.widthPercent,
-                      ),
-                      min: 40,
-                      max: 160,
-                      onChanged: (v) => _updateLayout(
-                        _selectedKey,
-                        selected.copyWith(
-                          widthPercent: HomeServiceCardLayout.clampWidth(v),
-                        ),
-                      ),
-                    ),
-                    _SliderRow(
-                      label: AppStrings.homeServiceRight,
-                      value: HomeServiceCardLayout.clampOffset(selected.right),
-                      min: -80,
-                      max: 40,
-                      onChanged: (v) => _updateLayout(
-                        _selectedKey,
-                        selected.copyWith(
-                          right: HomeServiceCardLayout.clampOffset(v),
-                        ),
-                      ),
-                    ),
-                    _SliderRow(
-                      label: AppStrings.homeServiceBottom,
-                      value: HomeServiceCardLayout.clampOffset(selected.bottom),
-                      min: -80,
-                      max: 40,
-                      onChanged: (v) => _updateLayout(
-                        _selectedKey,
-                        selected.copyWith(
-                          bottom: HomeServiceCardLayout.clampOffset(v),
-                        ),
-                      ),
-                    ),
-                    _SliderRow(
-                      label: AppStrings.homeServiceRotate,
-                      value: HomeServiceCardLayout.clampRotate(selected.rotate),
-                      min: -30,
-                      max: 30,
-                      onChanged: (v) => _updateLayout(
-                        _selectedKey,
-                        selected.copyWith(
-                          rotate: HomeServiceCardLayout.clampRotate(v),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              if (editingMore) ...[
+                _imageEditor(draft, _moreTopMeta),
+                const SizedBox(height: 12),
+                _imageEditor(draft, _moreBottomMeta),
+              ] else
+                _imageEditor(draft, _selectedMeta),
               const SizedBox(height: 16),
               MutationButton(
                 label: AppStrings.save,
