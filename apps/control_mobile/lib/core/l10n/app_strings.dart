@@ -65,7 +65,11 @@ abstract final class AppStrings {
       'Banner — bosh sahifa orolidagi keng polosa. Kategoriya rasmlari — shu yerdagi kartochkalar.';
   static const homeServiceCardsTitle = 'Kategoriya rasmlari';
   static const homeServiceCardsHint =
-      'Birinchi qator: restoranlar va mahsulotlar. Ikkinchi: gullar, parfyumeriya va barcha kategoriyalar. Plitkani bosing, rasmni joylashtiring. Ortgan qism kartochka ichida kesiladi.';
+      'Chapda baland restoran kartasi, o‘ngda gullar va «Ko‘proq xizmatlar». «Ko‘proq xizmatlar»da ikkita rasm: yuqori va pastki. Har birining o‘z joylashuvi bor.';
+  static const homeMoreImageTop = "Ko'proq xizmatlar · yuqori";
+  static const homeMoreImageBottom = "Ko'proq xizmatlar · pastki";
+  static const homeServiceMorePage =
+      '«Ko‘proq xizmatlar» sahifasidagi kartalar';
   static const homeServiceLivePreview = 'Jonli ko‘rinish (sayt kabi)';
   static const homeServiceLivePreviewHint =
       'Plitkani bosing — pastda shu kategoriya sozlamalari ochiladi.';

@@ -35,13 +35,13 @@ class ImageFramingValues {
 
 /// Which live UI surface the framing preview should match.
 enum ImageFramingPreviewKind {
-  /// Home strip inside the phone page: width up to 398, aspect 7:2, radius 24.
+  /// Home strip: page padding 16, aspect 7:2, radius 24.
   homeBanner,
 
-  /// Restaurant menu carousel: content width, height 144, radius 24.
+  /// Restaurant menu: page padding 12, height 144, radius 24.
   restaurantMenuBanner,
 
-  /// Store menu carousel: content width, height 112, radius 24.
+  /// Store menu: page padding 16, height 112, radius 24.
   storeMenuBanner,
 
   /// Store menu category tile: 3 columns, aspect 1:1.05, pan crop, radius 20.
@@ -230,7 +230,8 @@ class ImageFramingControls extends StatelessWidget {
   final bool enabled;
   final ImageFramingPreviewKind previewKind;
 
-  static const double _phoneWidth = 430;
+  /// Customer web column is `max-w-lg` (512). Phones use the real screen width.
+  static const double _pageMax = 512;
 
   @override
   Widget build(BuildContext context) {
@@ -326,11 +327,22 @@ class _LivePreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final screen = MediaQuery.sizeOf(context).width;
+    final page = screen > ImageFramingControls._pageMax
+        ? ImageFramingControls._pageMax
+        : screen;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final frame = _frameFor(kind, constraints.maxWidth);
-        return Align(
-          alignment: Alignment.centerLeft,
+        // Step out of this card's 12px inset so the frame can use the same
+        // width as the customer page inside its own 16px padding.
+        const bleed = 12.0;
+        final slot = constraints.maxWidth + bleed * 2;
+        final frame = _frameFor(kind, slot, page);
+        return OverflowBox(
+          alignment: Alignment.center,
+          minWidth: 0,
+          maxWidth: frame.width,
+          maxHeight: frame.height,
           child: Container(
             width: frame.width,
             height: frame.height,
@@ -359,11 +371,12 @@ class _LivePreview extends StatelessWidget {
     );
   }
 
-  /// Phone column is 430px. Sizes match the customer page, not a thumbnail.
-  _Frame _frameFor(ImageFramingPreviewKind kind, double maxWidth) {
+  /// Sizes match the customer web column, then shrink only if the editor is narrower.
+  _Frame _frameFor(ImageFramingPreviewKind kind, double maxWidth, double page) {
     switch (kind) {
       case ImageFramingPreviewKind.homeBanner:
-        final width = _fit(maxWidth, ImageFramingControls._phoneWidth - 32);
+        final content = page - 32;
+        final width = _fit(maxWidth, content);
         return _Frame(
           width: width,
           height: width * 2 / 7,
@@ -372,27 +385,28 @@ class _LivePreview extends StatelessWidget {
           mode: ProductionFrameMode.cover,
         );
       case ImageFramingPreviewKind.restaurantMenuBanner:
-        final width = _fit(maxWidth, ImageFramingControls._phoneWidth - 24);
+        final content = page - 24;
+        final width = _fit(maxWidth, content);
         return _Frame(
           width: width,
-          height: 144,
+          height: width * 144 / content,
           radius: 24,
           color: const Color(0xFFE4E4E7),
           mode: ProductionFrameMode.cover,
         );
       case ImageFramingPreviewKind.storeMenuBanner:
-        final width = _fit(maxWidth, ImageFramingControls._phoneWidth - 32);
+        final content = page - 32;
+        final width = _fit(maxWidth, content);
         return _Frame(
           width: width,
-          height: 112,
+          height: width * 112 / content,
           radius: 24,
           color: const Color(0xFFE4E4E7),
           mode: ProductionFrameMode.cover,
         );
       case ImageFramingPreviewKind.storeCategoryTile:
-        final inner = ImageFramingControls._phoneWidth - 32;
-        final tile = (inner - 20) / 3;
-        final width = tile > maxWidth ? maxWidth : tile;
+        final tile = (page - 32 - 20) / 3;
+        final width = _fit(maxWidth, tile);
         return _Frame(
           width: width,
           height: width * 1.05,

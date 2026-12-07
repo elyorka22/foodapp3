@@ -5,6 +5,8 @@ export const HOME_SERVICE_CARD_KEYS = [
   'pharmacy',
   'restaurants',
   'products',
+  'moreTop',
+  'moreBottom',
 ] as const;
 
 export type HomeServiceCardKey = (typeof HOME_SERVICE_CARD_KEYS)[number];
@@ -62,6 +64,20 @@ export const DEFAULT_HOME_SERVICE_CARDS: HomeServiceCards = {
     right: -19,
     bottom: -38,
     rotate: -1,
+  },
+  moreTop: {
+    imageUrl: '',
+    widthPercent: 100,
+    right: 0,
+    bottom: 0,
+    rotate: 0,
+  },
+  moreBottom: {
+    imageUrl: '',
+    widthPercent: 100,
+    right: 0,
+    bottom: 0,
+    rotate: 0,
   },
 };
 

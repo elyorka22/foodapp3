@@ -3,7 +3,9 @@ export type HomeServiceCardKey =
   | 'cosmetics'
   | 'pharmacy'
   | 'restaurants'
-  | 'products';
+  | 'products'
+  | 'moreTop'
+  | 'moreBottom';
 
 export type HomeServiceCardLayout = {
   imageUrl: string;
@@ -59,6 +61,20 @@ export const DEFAULT_HOME_SERVICE_CARDS: HomeServiceCards = {
     right: -19,
     bottom: -38,
     rotate: -1,
+  },
+  moreTop: {
+    imageUrl: '',
+    widthPercent: 100,
+    right: 0,
+    bottom: 0,
+    rotate: 0,
+  },
+  moreBottom: {
+    imageUrl: '',
+    widthPercent: 100,
+    right: 0,
+    bottom: 0,
+    rotate: 0,
   },
 };
 

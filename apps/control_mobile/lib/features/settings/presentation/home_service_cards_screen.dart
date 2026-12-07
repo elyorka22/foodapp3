@@ -25,8 +25,7 @@ class _TileMeta {
     required this.eta,
     required this.tileColor,
     this.badge,
-    this.compact = false,
-    this.wide = false,
+    this.tall = false,
   });
 
   final String keyName;
@@ -34,21 +33,21 @@ class _TileMeta {
   final String eta;
   final Color tileColor;
   final String? badge;
-  final bool compact;
-  final bool wide;
+  final bool tall;
 }
 
 const _tileBg = Color(0xFFF5F5F7);
-const _tileHeight = 112.0;
+const _homeGridHeight = 228.0;
+const _homeGap = 10.0;
+const _sideTileHeight = (_homeGridHeight - _homeGap) / 2;
 
 const _restaurantsMeta = _TileMeta(
   keyName: 'restaurants',
   title: 'Restoranlar',
-  eta: '25 daq',
+  eta: 'Restoranlardan · 25 daq',
   tileColor: _tileBg,
   badge: 'Tez',
-  compact: true,
-  wide: true,
+  tall: true,
 );
 
 const _productsMeta = _TileMeta(
@@ -56,7 +55,6 @@ const _productsMeta = _TileMeta(
   title: 'Mahsulotlar',
   eta: '30 daq',
   tileColor: _tileBg,
-  compact: true,
 );
 
 const _flowersMeta = _TileMeta(
@@ -64,7 +62,6 @@ const _flowersMeta = _TileMeta(
   title: 'Gullar',
   eta: '40 daq',
   tileColor: _tileBg,
-  compact: true,
 );
 
 const _cosmeticsMeta = _TileMeta(
@@ -72,7 +69,6 @@ const _cosmeticsMeta = _TileMeta(
   title: 'Parfyumeriya',
   eta: '45 daq',
   tileColor: _tileBg,
-  compact: true,
 );
 
 const _pharmacyMeta = _TileMeta(
@@ -80,16 +76,32 @@ const _pharmacyMeta = _TileMeta(
   title: 'Dorixona',
   eta: '35 daq',
   tileColor: _tileBg,
-  compact: true,
 );
 
 const _homeTiles = <_TileMeta>[
   _restaurantsMeta,
-  _productsMeta,
   _flowersMeta,
+];
+
+const _morePageTiles = <_TileMeta>[
+  _productsMeta,
   _cosmeticsMeta,
   _pharmacyMeta,
 ];
+
+const _moreTopMeta = _TileMeta(
+  keyName: 'moreTop',
+  title: AppStrings.homeMoreImageTop,
+  eta: '',
+  tileColor: _tileBg,
+);
+
+const _moreBottomMeta = _TileMeta(
+  keyName: 'moreBottom',
+  title: AppStrings.homeMoreImageBottom,
+  eta: '',
+  tileColor: _tileBg,
+);
 
 class HomeServiceCardsScreen extends ConsumerStatefulWidget {
   const HomeServiceCardsScreen({super.key});
@@ -105,7 +117,7 @@ class _HomeServiceCardsScreenState
   final Map<String, TextEditingController> _urlControllers = {};
   bool _saving = false;
   String? _message;
-  String _selectedKey = 'flowers';
+  String _selectedKey = 'restaurants';
 
   @override
   void dispose() {
@@ -182,6 +194,11 @@ class _HomeServiceCardsScreenState
     for (final meta in _homeTiles) {
       if (meta.keyName == _selectedKey) return meta;
     }
+    for (final meta in _morePageTiles) {
+      if (meta.keyName == _selectedKey) return meta;
+    }
+    if (_selectedKey == _moreTopMeta.keyName) return _moreTopMeta;
+    if (_selectedKey == _moreBottomMeta.keyName) return _moreBottomMeta;
     return _restaurantsMeta;
   }
 
@@ -332,7 +349,7 @@ class _HomeServiceCardsScreenState
   }
 }
 
-/// Mirrors the web home island: restaurants + products, then flowers, perfume, all categories.
+/// Mirrors the web home: tall restaurants card, flowers, then more services.
 class _ProdLikeGrid extends StatelessWidget {
   const _ProdLikeGrid({
     required this.cards,
@@ -346,108 +363,241 @@ class _ProdLikeGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: AppColors.borderLight),
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Expanded(child: _tile(_restaurantsMeta)),
-              const SizedBox(width: 10),
-              Expanded(child: _tile(_productsMeta)),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(child: _tile(_flowersMeta)),
-              const SizedBox(width: 10),
-              Expanded(child: _tile(_cosmeticsMeta)),
-              const SizedBox(width: 10),
-              const Expanded(child: _AllCategoriesTile()),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              'Dorixona katalogda',
-              style: AppTypography.bodySmall.copyWith(
-                color: AppColors.textSecondary,
+    final screen = MediaQuery.sizeOf(context).width;
+    final page = screen > 512 ? 512.0 : screen;
+    final content = page - 32;
+    final moreTile = (content - _homeGap * 2) / 3;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final slot = constraints.maxWidth;
+        final scale = slot < content ? slot / content : 1.0;
+        const belowGrid = 48.0;
+        final blockHeight = _homeGridHeight + belowGrid + moreTile;
+        return Align(
+          alignment: Alignment.centerLeft,
+          child: SizedBox(
+            width: content * scale,
+            height: blockHeight * scale,
+            child: FittedBox(
+              alignment: Alignment.centerLeft,
+              fit: BoxFit.contain,
+              child: SizedBox(
+                width: content,
+                height: blockHeight,
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(
+                        height: _homeGridHeight,
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: _tile(
+                                _restaurantsMeta,
+                                height: _homeGridHeight,
+                              ),
+                            ),
+                            const SizedBox(width: _homeGap),
+                            Expanded(
+                              child: Column(
+                                children: [
+                                  _tile(
+                                    _flowersMeta,
+                                    height: _sideTileHeight,
+                                  ),
+                                  const SizedBox(height: _homeGap),
+                                  _MoreServicesTile(
+                                    height: _sideTileHeight,
+                                    top: cards.moreTop,
+                                    bottom: cards.moreBottom,
+                                    topSelected: selectedKey == 'moreTop',
+                                    bottomSelected: selectedKey == 'moreBottom',
+                                    onSelect: onSelect,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      Text(
+                        AppStrings.homeServiceMorePage,
+                        style: AppTypography.bodySmall.copyWith(
+                          color: AppColors.textSecondary,
+                          fontSize: 14,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          for (var i = 0; i < _morePageTiles.length; i++) ...[
+                            if (i > 0) const SizedBox(width: _homeGap),
+                            SizedBox(
+                              width: moreTile,
+                              child: _tile(
+                                _morePageTiles[i],
+                                height: moreTile,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ],
+                ),
               ),
             ),
           ),
-          const SizedBox(height: 8),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: SizedBox(
-              width: 120,
-              child: _tile(_pharmacyMeta),
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 
-  Widget _tile(_TileMeta meta) {
+  Widget _tile(_TileMeta meta, {required double height}) {
     return _ProdTile(
       meta: meta,
       layout: cards[meta.keyName],
       selected: selectedKey == meta.keyName,
-      height: _tileHeight,
+      height: height,
       onTap: () => onSelect(meta.keyName),
     );
   }
 }
 
-class _AllCategoriesTile extends StatelessWidget {
-  const _AllCategoriesTile();
+class _MoreServicesTile extends StatelessWidget {
+  const _MoreServicesTile({
+    required this.height,
+    required this.top,
+    required this.bottom,
+    required this.topSelected,
+    required this.bottomSelected,
+    required this.onSelect,
+  });
+
+  final double height;
+  final HomeServiceCardLayout top;
+  final HomeServiceCardLayout bottom;
+  final bool topSelected;
+  final bool bottomSelected;
+  final ValueChanged<String> onSelect;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: _tileHeight,
-      padding: const EdgeInsets.all(12),
+      height: height,
       decoration: BoxDecoration(
         color: _tileBg,
         borderRadius: BorderRadius.circular(22),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
         children: [
-          const Text(
-            'Barcha kategoriyalar',
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              height: 1.15,
-              color: Color(0xFF18181B),
+          Column(
+            children: [
+              Expanded(child: _half('moreTop', top, topSelected)),
+              Expanded(child: _half('moreBottom', bottom, bottomSelected)),
+            ],
+          ),
+          const Positioned(
+            left: 12,
+            top: 10,
+            right: 8,
+            child: IgnorePointer(
+              child: Text(
+                "Ko'proq xizmatlar",
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                  height: 1.15,
+                  color: Color(0xFF18181B),
+                ),
+              ),
             ),
           ),
-          const Spacer(),
-          Container(
-            width: 32,
-            height: 32,
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.arrow_forward,
-              size: 16,
-              color: Color(0xFF27272A),
-            ),
+          const Positioned(
+            left: 12,
+            bottom: 8,
+            child: IgnorePointer(child: _ArrowBadge()),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _half(String key, HomeServiceCardLayout layout, bool selected) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => onSelect(key),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: selected ? AppColors.primary : Colors.transparent,
+              width: 2,
+            ),
+          ),
+          child: _HalfImage(layout: layout),
+        ),
+      ),
+    );
+  }
+}
+
+class _ArrowBadge extends StatelessWidget {
+  const _ArrowBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 32,
+      height: 32,
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        shape: BoxShape.circle,
+      ),
+      child: const Icon(
+        Icons.arrow_forward,
+        size: 16,
+        color: Color(0xFF27272A),
+      ),
+    );
+  }
+}
+
+class _HalfImage extends StatelessWidget {
+  const _HalfImage({required this.layout});
+
+  final HomeServiceCardLayout layout;
+
+  @override
+  Widget build(BuildContext context) {
+    final url = layout.imageUrl.trim();
+    if (url.isEmpty) return const SizedBox.expand();
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final imgW = constraints.maxWidth *
+            (layout.widthPercent / 100).clamp(0.4, 1.6);
+        return Stack(
+          clipBehavior: Clip.hardEdge,
+          children: [
+            Positioned(
+              right: layout.right,
+              bottom: layout.bottom,
+              width: imgW,
+              child: Transform.rotate(
+                angle: layout.rotate * math.pi / 180,
+                child: buildHomeServiceImage(
+                  url: url,
+                  fit: BoxFit.contain,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
@@ -470,7 +620,10 @@ class _ProdTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hasImage = layout.imageUrl.trim().isNotEmpty;
-    final titleMax = meta.compact ? 0.78 : 0.62;
+    final titleMax = meta.tall ? 0.72 : 0.78;
+    final titleSize = meta.tall ? 18.0 : 13.0;
+    final etaSize = meta.tall ? 13.0 : 11.0;
+    final pad = meta.tall ? 16.0 : 12.0;
 
     return Material(
       color: Colors.transparent,
@@ -510,7 +663,7 @@ class _ProdTile extends StatelessWidget {
                       ),
                     ),
                   Padding(
-                    padding: EdgeInsets.all(meta.compact ? 12 : 14),
+                    padding: EdgeInsets.all(pad),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -524,8 +677,8 @@ class _ProdTile extends StatelessWidget {
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  fontSize: meta.compact ? 12.5 : 14,
-                                  fontWeight: FontWeight.w700,
+                                  fontSize: titleSize,
+                                  fontWeight: FontWeight.w800,
                                   height: 1.15,
                                   color: const Color(0xFF18181B),
                                 ),
@@ -533,8 +686,10 @@ class _ProdTile extends StatelessWidget {
                               const SizedBox(height: 2),
                               Text(
                                 meta.eta,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  fontSize: meta.compact ? 11 : 12,
+                                  fontSize: etaSize,
                                   fontWeight: FontWeight.w500,
                                   color: const Color(0xFFA1A1AA),
                                 ),

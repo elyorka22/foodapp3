@@ -10,6 +10,7 @@ import { usePublicSettings } from '@/hooks/use-public-settings';
 import { useBusinessTypes } from '@/hooks/use-business-types';
 import type { BusinessType } from '@/lib/api/business';
 import {
+  mergeHomeServiceCard,
   resolveHomeServiceImageUrl,
   type HomeServiceCardLayout,
 } from '@/lib/home-service-cards';
@@ -181,6 +182,55 @@ function tileFromType(
   };
 }
 
+function MoreImageHalf({ layout }: { layout: HomeServiceCardLayout }) {
+  const [failed, setFailed] = useState(false);
+  const url = layout.imageUrl.trim();
+  if (!url || failed) return <div className="relative min-h-0 flex-1" />;
+  return (
+    <div className="relative min-h-0 flex-1 overflow-hidden">
+      {/* eslint-disable-next-line @next/next/no-img-element -- positioned home-service asset */}
+      <img
+        src={resolveHomeServiceImageUrl(url)}
+        alt=""
+        className="absolute object-contain origin-center"
+        style={{
+          width: `${layout.widthPercent}%`,
+          right: layout.right,
+          bottom: layout.bottom,
+          transform: layout.rotate !== 0 ? `rotate(${layout.rotate}deg)` : undefined,
+        }}
+        onError={() => setFailed(true)}
+      />
+    </div>
+  );
+}
+
+function MoreServicesCard({
+  top,
+  bottom,
+}: {
+  top: HomeServiceCardLayout;
+  bottom: HomeServiceCardLayout;
+}) {
+  return (
+    <Link
+      href="/categories"
+      className="relative flex h-full flex-col overflow-hidden rounded-[22px] bg-background p-3 transition active:scale-[0.98]"
+    >
+      <div className="pointer-events-none absolute inset-0 flex flex-col" aria-hidden>
+        <MoreImageHalf layout={top} />
+        <MoreImageHalf layout={bottom} />
+      </div>
+      <p className="relative z-10 max-w-[70%] text-[13px] font-extrabold leading-tight text-zinc-900 sm:text-[15px]">
+        {uz.homeMoreServices}
+      </p>
+      <span className="relative z-10 mt-auto flex h-8 w-8 items-center justify-center rounded-full bg-white text-zinc-800">
+        <ArrowRight size={16} strokeWidth={2.25} />
+      </span>
+    </Link>
+  );
+}
+
 export function HomeServiceGrid() {
   const { data: settings } = usePublicSettings();
   const { data: types = [], isLoading } = useBusinessTypes();
@@ -233,17 +283,10 @@ export function HomeServiceGrid() {
       <ServiceTile tile={foodTile} />
       <div className="grid h-full grid-rows-2 gap-2.5">
         <ServiceTile tile={flowerTile} />
-        <Link
-          href="/categories"
-          className="flex h-full flex-col rounded-[22px] bg-background p-3 transition active:scale-[0.98]"
-        >
-          <p className="text-[13px] font-extrabold leading-tight text-zinc-900 sm:text-[15px]">
-            {uz.homeMoreServices}
-          </p>
-          <span className="mt-auto flex h-8 w-8 items-center justify-center rounded-full bg-white text-zinc-800">
-            <ArrowRight size={16} strokeWidth={2.25} />
-          </span>
-        </Link>
+        <MoreServicesCard
+          top={mergeHomeServiceCard('moreTop', cards?.moreTop)}
+          bottom={mergeHomeServiceCard('moreBottom', cards?.moreBottom)}
+        />
       </div>
     </section>
   );

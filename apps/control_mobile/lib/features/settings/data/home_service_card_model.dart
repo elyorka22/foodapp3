@@ -6,6 +6,8 @@ const _keys = <String>[
   'pharmacy',
   'restaurants',
   'products',
+  'moreTop',
+  'moreBottom',
 ];
 
 class HomeServiceCardLayout {
@@ -70,6 +72,8 @@ class HomeServiceCards {
     required this.pharmacy,
     required this.restaurants,
     required this.products,
+    required this.moreTop,
+    required this.moreBottom,
   });
 
   final HomeServiceCardLayout flowers;
@@ -77,6 +81,8 @@ class HomeServiceCards {
   final HomeServiceCardLayout pharmacy;
   final HomeServiceCardLayout restaurants;
   final HomeServiceCardLayout products;
+  final HomeServiceCardLayout moreTop;
+  final HomeServiceCardLayout moreBottom;
 
   /// Defaults match live foodapp.uz home_service_cards (Control-tuned).
   static const defaults = HomeServiceCards(
@@ -113,6 +119,18 @@ class HomeServiceCards {
       bottom: -38,
       rotate: -1,
     ),
+    moreTop: HomeServiceCardLayout(
+      imageUrl: '',
+      widthPercent: 100,
+      right: 0,
+      bottom: 0,
+    ),
+    moreBottom: HomeServiceCardLayout(
+      imageUrl: '',
+      widthPercent: 100,
+      right: 0,
+      bottom: 0,
+    ),
   );
 
   HomeServiceCardLayout operator [](String key) {
@@ -127,6 +145,10 @@ class HomeServiceCards {
         return restaurants;
       case 'products':
         return products;
+      case 'moreTop':
+        return moreTop;
+      case 'moreBottom':
+        return moreBottom;
       default:
         return const HomeServiceCardLayout();
     }
@@ -139,6 +161,8 @@ class HomeServiceCards {
       pharmacy: key == 'pharmacy' ? layout : pharmacy,
       restaurants: key == 'restaurants' ? layout : restaurants,
       products: key == 'products' ? layout : products,
+      moreTop: key == 'moreTop' ? layout : moreTop,
+      moreBottom: key == 'moreBottom' ? layout : moreBottom,
     );
   }
 
@@ -165,6 +189,8 @@ class HomeServiceCards {
       pharmacy: pick('pharmacy', defaults.pharmacy),
       restaurants: pick('restaurants', defaults.restaurants),
       products: pick('products', defaults.products),
+      moreTop: pick('moreTop', defaults.moreTop),
+      moreBottom: pick('moreBottom', defaults.moreBottom),
     );
   }
 
