@@ -407,13 +407,15 @@ class _ProdLikeGrid extends StatelessWidget {
                                     height: _sideTileHeight,
                                   ),
                                   const SizedBox(height: _homeGap),
-                                  _MoreServicesTile(
-                                    height: _sideTileHeight,
-                                    top: cards.moreTop,
-                                    bottom: cards.moreBottom,
-                                    topSelected: selectedKey == 'moreTop',
-                                    bottomSelected: selectedKey == 'moreBottom',
-                                    onSelect: onSelect,
+                                  Expanded(
+                                    child: _MoreServicesTile(
+                                      top: cards.moreTop,
+                                      bottom: cards.moreBottom,
+                                      topSelected: selectedKey == 'moreTop',
+                                      bottomSelected:
+                                          selectedKey == 'moreBottom',
+                                      onSelect: onSelect,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -467,7 +469,6 @@ class _ProdLikeGrid extends StatelessWidget {
 
 class _MoreServicesTile extends StatelessWidget {
   const _MoreServicesTile({
-    required this.height,
     required this.top,
     required this.bottom,
     required this.topSelected,
@@ -475,7 +476,6 @@ class _MoreServicesTile extends StatelessWidget {
     required this.onSelect,
   });
 
-  final double height;
   final HomeServiceCardLayout top;
   final HomeServiceCardLayout bottom;
   final bool topSelected;
@@ -484,55 +484,71 @@ class _MoreServicesTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: height,
-      decoration: BoxDecoration(
-        color: _tileBg,
-        borderRadius: BorderRadius.circular(22),
-      ),
+    final selected = topSelected || bottomSelected;
+    return Material(
+      color: _tileBg,
+      borderRadius: BorderRadius.circular(22),
       clipBehavior: Clip.antiAlias,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          return Stack(
-        children: [
-          _fanImage(
-            keyName: 'moreTop',
-            layout: top,
-            selected: topSelected,
-            maxWidth: constraints.maxWidth,
-          ),
-          _fanImage(
-            keyName: 'moreBottom',
-            layout: bottom,
-            selected: bottomSelected,
-            maxWidth: constraints.maxWidth,
-          ),
-          const Positioned(
-            left: 12,
-            top: 10,
-            right: 8,
-            child: IgnorePointer(
-              child: Text(
-                "Ko'proq xizmatlar",
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                  height: 1.15,
-                  color: Color(0xFF18181B),
-                ),
-              ),
+      child: InkWell(
+        onTap: () => onSelect('moreBottom'),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(
+              color: selected ? AppColors.primary : Colors.transparent,
+              width: selected ? 2 : 0,
             ),
           ),
-          const Positioned(
-            left: 12,
-            bottom: 8,
-            child: IgnorePointer(child: _ArrowBadge()),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              return SizedBox(
+                width: constraints.maxWidth,
+                height: constraints.maxHeight,
+                child: Stack(
+                  children: [
+                    _fanImage(
+                      keyName: 'moreTop',
+                      layout: top,
+                      selected: topSelected,
+                      maxWidth: constraints.maxWidth,
+                      maxHeight: constraints.maxHeight,
+                    ),
+                    _fanImage(
+                      keyName: 'moreBottom',
+                      layout: bottom,
+                      selected: bottomSelected,
+                      maxWidth: constraints.maxWidth,
+                      maxHeight: constraints.maxHeight,
+                    ),
+                    const Positioned(
+                      left: 12,
+                      top: 10,
+                      right: 8,
+                      child: IgnorePointer(
+                        child: Text(
+                          "Ko'proq xizmatlar",
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                            height: 1.15,
+                            color: Color(0xFF18181B),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const Positioned(
+                      left: 12,
+                      bottom: 8,
+                      child: IgnorePointer(child: _ArrowBadge()),
+                    ),
+                  ],
+                ),
+              );
+            },
           ),
-        ],
-          );
-        },
+        ),
       ),
     );
   }
@@ -542,14 +558,17 @@ class _MoreServicesTile extends StatelessWidget {
     required HomeServiceCardLayout layout,
     required bool selected,
     required double maxWidth,
+    required double maxHeight,
   }) {
     final url = layout.imageUrl.trim();
     if (url.isEmpty) return const SizedBox.shrink();
     final imgW = maxWidth * (layout.widthPercent / 100).clamp(0.4, 1.6);
+    final imgH = math.min(imgW, maxHeight);
     return Positioned(
       right: layout.right,
       bottom: layout.bottom,
       width: imgW,
+      height: imgH,
       child: GestureDetector(
         onTap: () => onSelect(keyName),
         child: DecoratedBox(
@@ -565,6 +584,8 @@ class _MoreServicesTile extends StatelessWidget {
             child: buildHomeServiceImage(
               url: url,
               fit: BoxFit.contain,
+              width: imgW,
+              height: imgH,
             ),
           ),
         ),
