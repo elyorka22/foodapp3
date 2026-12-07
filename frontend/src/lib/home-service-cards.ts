@@ -64,17 +64,17 @@ export const DEFAULT_HOME_SERVICE_CARDS: HomeServiceCards = {
   },
   moreTop: {
     imageUrl: '',
-    widthPercent: 100,
-    right: 0,
-    bottom: 0,
-    rotate: 0,
+    widthPercent: 64,
+    right: 26,
+    bottom: 6,
+    rotate: -8,
   },
   moreBottom: {
     imageUrl: '',
-    widthPercent: 100,
-    right: 0,
-    bottom: 0,
-    rotate: 0,
+    widthPercent: 64,
+    right: -8,
+    bottom: -8,
+    rotate: 7,
   },
 };
 
@@ -95,12 +95,27 @@ function clamp(n: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, n));
 }
 
+function isPreviousStackedDefault(layout: Partial<HomeServiceCardLayout>): boolean {
+  return (
+    Number(layout.widthPercent ?? 100) === 100 &&
+    Number(layout.right ?? 0) === 0 &&
+    Number(layout.bottom ?? 0) === 0 &&
+    Number(layout.rotate ?? 0) === 0
+  );
+}
+
 export function mergeHomeServiceCard(
   key: HomeServiceCardKey,
   override?: Partial<HomeServiceCardLayout> | null,
 ): HomeServiceCardLayout {
   const base = DEFAULT_HOME_SERVICE_CARDS[key];
   if (!override) return base;
+  if (
+    (key === 'moreTop' || key === 'moreBottom') &&
+    isPreviousStackedDefault(override)
+  ) {
+    return { ...base, imageUrl: override.imageUrl?.trim() || base.imageUrl };
+  }
   let imageUrl =
     typeof override.imageUrl === 'string' && override.imageUrl.trim()
       ? override.imageUrl.trim()

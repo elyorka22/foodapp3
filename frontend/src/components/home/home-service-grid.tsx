@@ -182,26 +182,31 @@ function tileFromType(
   };
 }
 
-function MoreImageHalf({ layout }: { layout: HomeServiceCardLayout }) {
+function MoreFanImage({
+  layout,
+  layer,
+}: {
+  layout: HomeServiceCardLayout;
+  layer: number;
+}) {
   const [failed, setFailed] = useState(false);
   const url = layout.imageUrl.trim();
-  if (!url || failed) return <div className="relative min-h-0 flex-1" />;
+  if (!url || failed) return null;
   return (
-    <div className="relative min-h-0 flex-1 overflow-hidden">
-      {/* eslint-disable-next-line @next/next/no-img-element -- positioned home-service asset */}
-      <img
-        src={resolveHomeServiceImageUrl(url)}
-        alt=""
-        className="absolute object-contain origin-center"
-        style={{
-          width: `${layout.widthPercent}%`,
-          right: layout.right,
-          bottom: layout.bottom,
-          transform: layout.rotate !== 0 ? `rotate(${layout.rotate}deg)` : undefined,
-        }}
-        onError={() => setFailed(true)}
-      />
-    </div>
+    // eslint-disable-next-line @next/next/no-img-element -- positioned home-service asset
+    <img
+      src={resolveHomeServiceImageUrl(url)}
+      alt=""
+      className="pointer-events-none absolute object-contain origin-center"
+      style={{
+        zIndex: layer,
+        width: `${layout.widthPercent}%`,
+        right: layout.right,
+        bottom: layout.bottom,
+        transform: layout.rotate !== 0 ? `rotate(${layout.rotate}deg)` : undefined,
+      }}
+      onError={() => setFailed(true)}
+    />
   );
 }
 
@@ -217,11 +222,11 @@ function MoreServicesCard({
       href="/categories"
       className="relative flex h-full flex-col overflow-hidden rounded-[22px] bg-background p-3 transition active:scale-[0.98]"
     >
-      <div className="pointer-events-none absolute inset-0 flex flex-col" aria-hidden>
-        <MoreImageHalf layout={top} />
-        <MoreImageHalf layout={bottom} />
+      <div className="pointer-events-none absolute inset-0" aria-hidden>
+        <MoreFanImage layout={top} layer={1} />
+        <MoreFanImage layout={bottom} layer={2} />
       </div>
-      <p className="relative z-10 max-w-[70%] text-[13px] font-extrabold leading-tight text-zinc-900 sm:text-[15px]">
+      <p className="relative z-10 max-w-[62%] text-[13px] font-extrabold leading-tight text-zinc-900 sm:text-[15px]">
         {uz.homeMoreServices}
       </p>
       <span className="relative z-10 mt-auto flex h-8 w-8 items-center justify-center rounded-full bg-white text-zinc-800">

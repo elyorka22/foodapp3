@@ -491,13 +491,21 @@ class _MoreServicesTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(22),
       ),
       clipBehavior: Clip.antiAlias,
-      child: Stack(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          return Stack(
         children: [
-          Column(
-            children: [
-              Expanded(child: _half('moreTop', top, topSelected)),
-              Expanded(child: _half('moreBottom', bottom, bottomSelected)),
-            ],
+          _fanImage(
+            keyName: 'moreTop',
+            layout: top,
+            selected: topSelected,
+            maxWidth: constraints.maxWidth,
+          ),
+          _fanImage(
+            keyName: 'moreBottom',
+            layout: bottom,
+            selected: bottomSelected,
+            maxWidth: constraints.maxWidth,
           ),
           const Positioned(
             left: 12,
@@ -523,23 +531,42 @@ class _MoreServicesTile extends StatelessWidget {
             child: IgnorePointer(child: _ArrowBadge()),
           ),
         ],
+          );
+        },
       ),
     );
   }
 
-  Widget _half(String key, HomeServiceCardLayout layout, bool selected) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () => onSelect(key),
+  Widget _fanImage({
+    required String keyName,
+    required HomeServiceCardLayout layout,
+    required bool selected,
+    required double maxWidth,
+  }) {
+    final url = layout.imageUrl.trim();
+    if (url.isEmpty) return const SizedBox.shrink();
+    final imgW = maxWidth * (layout.widthPercent / 100).clamp(0.4, 1.6);
+    return Positioned(
+      right: layout.right,
+      bottom: layout.bottom,
+      width: imgW,
+      child: GestureDetector(
+        onTap: () => onSelect(keyName),
         child: DecoratedBox(
           decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: selected ? AppColors.primary : Colors.transparent,
               width: 2,
             ),
           ),
-          child: _HalfImage(layout: layout),
+          child: Transform.rotate(
+            angle: layout.rotate * math.pi / 180,
+            child: buildHomeServiceImage(
+              url: url,
+              fit: BoxFit.contain,
+            ),
+          ),
         ),
       ),
     );
@@ -563,41 +590,6 @@ class _ArrowBadge extends StatelessWidget {
         size: 16,
         color: Color(0xFF27272A),
       ),
-    );
-  }
-}
-
-class _HalfImage extends StatelessWidget {
-  const _HalfImage({required this.layout});
-
-  final HomeServiceCardLayout layout;
-
-  @override
-  Widget build(BuildContext context) {
-    final url = layout.imageUrl.trim();
-    if (url.isEmpty) return const SizedBox.expand();
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final imgW = constraints.maxWidth *
-            (layout.widthPercent / 100).clamp(0.4, 1.6);
-        return Stack(
-          clipBehavior: Clip.hardEdge,
-          children: [
-            Positioned(
-              right: layout.right,
-              bottom: layout.bottom,
-              width: imgW,
-              child: Transform.rotate(
-                angle: layout.rotate * math.pi / 180,
-                child: buildHomeServiceImage(
-                  url: url,
-                  fit: BoxFit.contain,
-                ),
-              ),
-            ),
-          ],
-        );
-      },
     );
   }
 }

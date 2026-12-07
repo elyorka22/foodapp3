@@ -67,17 +67,17 @@ export const DEFAULT_HOME_SERVICE_CARDS: HomeServiceCards = {
   },
   moreTop: {
     imageUrl: '',
-    widthPercent: 100,
-    right: 0,
-    bottom: 0,
-    rotate: 0,
+    widthPercent: 64,
+    right: 26,
+    bottom: 6,
+    rotate: -8,
   },
   moreBottom: {
     imageUrl: '',
-    widthPercent: 100,
-    right: 0,
-    bottom: 0,
-    rotate: 0,
+    widthPercent: 64,
+    right: -8,
+    bottom: -8,
+    rotate: 7,
   },
 };
 
@@ -95,6 +95,15 @@ function asNumber(value: unknown, fallback: number): number {
   return fallback;
 }
 
+function isPreviousStackedDefault(obj: Record<string, unknown>): boolean {
+  return (
+    asNumber(obj.widthPercent, 100) === 100 &&
+    asNumber(obj.right, 0) === 0 &&
+    asNumber(obj.bottom, 0) === 0 &&
+    asNumber(obj.rotate, 0) === 0
+  );
+}
+
 function normalizeCard(
   key: HomeServiceCardKey,
   raw: unknown,
@@ -102,6 +111,16 @@ function normalizeCard(
   const base = DEFAULT_HOME_SERVICE_CARDS[key];
   const obj =
     raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  if (
+    (key === 'moreTop' || key === 'moreBottom') &&
+    isPreviousStackedDefault(obj)
+  ) {
+    const kept =
+      typeof obj.imageUrl === 'string' && obj.imageUrl.trim()
+        ? obj.imageUrl.trim()
+        : base.imageUrl;
+    return { ...base, imageUrl: kept };
+  }
   let imageUrl =
     typeof obj.imageUrl === 'string' && obj.imageUrl.trim()
       ? obj.imageUrl.trim()

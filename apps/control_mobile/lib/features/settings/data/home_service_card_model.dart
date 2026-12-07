@@ -121,15 +121,17 @@ class HomeServiceCards {
     ),
     moreTop: HomeServiceCardLayout(
       imageUrl: '',
-      widthPercent: 100,
-      right: 0,
-      bottom: 0,
+      widthPercent: 64,
+      right: 26,
+      bottom: 6,
+      rotate: -8,
     ),
     moreBottom: HomeServiceCardLayout(
       imageUrl: '',
-      widthPercent: 100,
-      right: 0,
-      bottom: 0,
+      widthPercent: 64,
+      right: -8,
+      bottom: -8,
+      rotate: 7,
     ),
   );
 

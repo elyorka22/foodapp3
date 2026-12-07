@@ -65,9 +65,9 @@ abstract final class AppStrings {
       'Banner — bosh sahifa orolidagi keng polosa. Kategoriya rasmlari — shu yerdagi kartochkalar.';
   static const homeServiceCardsTitle = 'Kategoriya rasmlari';
   static const homeServiceCardsHint =
-      'Chapda baland restoran kartasi, o‘ngda gullar va «Ko‘proq xizmatlar». «Ko‘proq xizmatlar»da ikkita rasm: yuqori va pastki. Har birining o‘z joylashuvi bor.';
-  static const homeMoreImageTop = "Ko'proq xizmatlar · yuqori";
-  static const homeMoreImageBottom = "Ko'proq xizmatlar · pastki";
+      'Chapda baland restoran kartasi, o‘ngda gullar va «Ko‘proq xizmatlar». «Ko‘proq xizmatlar»da ikkita rasm yonma-yon, biri ikkinchisini biroz yopadi. Har birining o‘z joylashuvi bor.';
+  static const homeMoreImageTop = "Ko'proq xizmatlar · orqa";
+  static const homeMoreImageBottom = "Ko'proq xizmatlar · old";
   static const homeServiceMorePage =
       '«Ko‘proq xizmatlar» sahifasidagi kartalar';
   static const homeServiceLivePreview = 'Jonli ko‘rinish (sayt kabi)';
