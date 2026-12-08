@@ -192,7 +192,7 @@ class _HomePromoBannersState extends State<HomePromoBanners> {
   }
 }
 
-/// Square picks on the ready-meals page. Separate from the home strip.
+/// Wide picks on the ready-meals page. Separate from the home strip.
 class DishPicksStrip extends StatelessWidget {
   const DishPicksStrip({super.key, required this.banners});
 
@@ -219,7 +219,7 @@ class DishPicksStrip extends StatelessWidget {
             ),
           ),
           SizedBox(
-            height: 136,
+            height: 112,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: slides.length,
@@ -232,8 +232,8 @@ class DishPicksStrip extends StatelessWidget {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(18),
                     child: SizedBox(
-                      width: 136,
-                      height: 136,
+                      width: 180,
+                      height: 112,
                       child: FramedCoverImage(
                         imageUrl: src,
                         imageScale: banner.imageScale,

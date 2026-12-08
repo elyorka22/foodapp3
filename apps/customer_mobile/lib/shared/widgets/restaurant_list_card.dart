@@ -137,7 +137,7 @@ class _Logo extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
       child: SizedBox(
-        width: 68,
+        width: 104,
         height: 68,
         child: resolved == null || resolved.isEmpty
             ? fallback

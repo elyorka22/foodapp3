@@ -19,10 +19,10 @@ const FALLBACK = [
 ] as const;
 
 /**
- * Two cards + peek: a bit wider and shorter than square (landscape cover).
+ * One wide card plus a peek. Cover is landscape, shorter than the old near-square crop.
  */
-const REST_CARD_WIDTH = 'w-[calc(52%-6px)] min-w-[11rem] max-w-[12.25rem]';
-const REST_IMAGE_ASPECT = 'aspect-[5/4]';
+const REST_CARD_WIDTH = 'w-[calc(72%-6px)] min-w-[14.5rem] max-w-[17.5rem]';
+const REST_IMAGE_ASPECT = 'aspect-[16/9]';
 
 function minOrderLabel(amount: string | number | null | undefined): string | null {
   if (amount == null || amount === '') return null;
@@ -108,7 +108,7 @@ export function HomeRestaurantsCarousel({
                       imageScale={restaurant.coverScale}
                       imagePositionX={restaurant.coverPositionX}
                       imagePositionY={restaurant.coverPositionY}
-                      sizes="196px"
+                      sizes="280px"
                       priority={index < 2}
                     />
                   ) : (

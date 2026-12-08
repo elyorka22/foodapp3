@@ -51,7 +51,7 @@ export function RestaurantListCard({ restaurant }: Props) {
 
   return (
     <Link href={href} className="flex items-start gap-3 py-1 active:opacity-80">
-      <div className="relative h-[68px] w-[68px] shrink-0 overflow-hidden rounded-2xl bg-zinc-200">
+      <div className="relative h-[68px] w-[104px] shrink-0 overflow-hidden rounded-2xl bg-zinc-200">
         {imageUrl ? (
           // Logos are small remote files; a plain img keeps the row simple.
           // eslint-disable-next-line @next/next/no-img-element

@@ -176,7 +176,7 @@ export default function RestaurantsPage() {
               const src = resolveImageUrl(banner.imageUrl)!;
               const href = banner.linkUrl?.trim() || '';
               const cardClass =
-                'relative h-[8.5rem] w-[8.5rem] shrink-0 overflow-hidden rounded-[18px] bg-zinc-200';
+                'relative h-28 w-[11.25rem] shrink-0 overflow-hidden rounded-[18px] bg-zinc-200';
               const card = (
                 <>
                   <CoverFramedImage
@@ -185,7 +185,7 @@ export default function RestaurantsPage() {
                     imageScale={banner.imageScale}
                     imagePositionX={banner.imagePositionX}
                     imagePositionY={banner.imagePositionY}
-                    sizes="136px"
+                    sizes="180px"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
                   {banner.title?.trim() ? (
@@ -216,7 +216,7 @@ export default function RestaurantsPage() {
         {restaurantsQuery.isLoading &&
           [1, 2, 3].map((i) => (
             <div key={i} className="flex items-start gap-3">
-              <Skeleton className="h-[68px] w-[68px] shrink-0 rounded-2xl shadow-none" />
+              <Skeleton className="h-[68px] w-[104px] shrink-0 rounded-2xl shadow-none" />
               <div className="flex-1 space-y-2 pt-1">
                 <Skeleton className="h-4 w-40 shadow-none" />
                 <Skeleton className="h-3 w-56 shadow-none" />

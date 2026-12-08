@@ -39,8 +39,8 @@ class HomeRestaurantsCarousel extends StatelessWidget {
     if (!isLoading && restaurants.isEmpty) return const SizedBox.shrink();
 
     final count = total ?? restaurants.length;
-    final cardWidth = (MediaQuery.sizeOf(context).width * 0.52 - 6)
-        .clamp(176.0, 196.0);
+    final cardWidth = (MediaQuery.sizeOf(context).width * 0.72 - 6)
+        .clamp(230.0, 280.0);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -52,7 +52,7 @@ class HomeRestaurantsCarousel extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           SizedBox(
-            height: cardWidth / (5 / 4) + 72,
+            height: cardWidth / (16 / 9) + 72,
             child: isLoading
                 ? ListView.separated(
                     scrollDirection: Axis.horizontal,
@@ -111,7 +111,7 @@ class _RestaurantCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             AspectRatio(
-              aspectRatio: 5 / 4,
+              aspectRatio: 16 / 9,
               child: Container(
                 decoration: BoxDecoration(
                   color: AppColors.primarySoft,
@@ -233,7 +233,7 @@ class _Skeleton extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AspectRatio(
-            aspectRatio: 5 / 4,
+            aspectRatio: 16 / 9,
             child: Container(
               decoration: BoxDecoration(
                 color: AppColors.primarySoft,

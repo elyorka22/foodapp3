@@ -26,34 +26,34 @@ export function CheckoutPromoCard({
   const [open, setOpen] = useState(defaultOpen);
 
   return (
-    <div className="overflow-hidden rounded-[22px] bg-white shadow-[0_8px_32px_rgba(15,23,42,0.06)]">
+    <div className="overflow-hidden rounded-2xl bg-white shadow-[0_4px_16px_rgba(15,23,42,0.05)]">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center justify-between px-4 py-4 text-left"
+        className="flex w-full items-center justify-between px-3.5 py-2.5 text-left"
       >
-        <span className="text-[15px] font-semibold text-zinc-900">{uz.checkoutPromoLabel}</span>
+        <span className="text-[14px] font-semibold text-zinc-900">{uz.checkoutPromoLabel}</span>
         <ChevronDown
-          size={20}
+          size={18}
           className={clsx('text-zinc-400 transition-transform', open && 'rotate-180')}
         />
       </button>
       {open ? (
-        <div className="border-t border-zinc-100 px-4 pb-4 pt-3">
+        <div className="border-t border-zinc-100 px-3.5 pb-3 pt-2">
           <div className="flex gap-2">
             <input
               type="text"
               value={promoCode}
               onChange={(e) => onPromoCodeChange(e.target.value.toUpperCase())}
               placeholder={uz.promoCode}
-              className="h-12 min-w-0 flex-1 rounded-2xl border-0 bg-[#FAFAFA] px-4 text-[15px] outline-none ring-1 ring-zinc-100 focus:ring-2 focus:ring-[#18181B]/30"
+              className="h-10 min-w-0 flex-1 rounded-xl border-0 bg-[#FAFAFA] px-3 text-[14px] outline-none ring-1 ring-zinc-100 focus:ring-2 focus:ring-[#18181B]/30"
             />
             <Button
               type="button"
               variant="secondary"
               onClick={onApply}
               disabled={validating}
-              className="h-12 shrink-0 rounded-2xl px-5"
+              className="h-10 shrink-0 rounded-xl px-3.5 text-[14px]"
             >
               {validating ? '...' : uz.apply}
             </Button>
