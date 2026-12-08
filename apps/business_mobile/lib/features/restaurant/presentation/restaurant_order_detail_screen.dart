@@ -146,12 +146,6 @@ class _OrderDetailBody extends StatelessWidget {
             ),
           ],
         ),
-        if (order.customerPhone != null) ...[
-          const SizedBox(height: AppSpacing.md),
-          Text(AppStrings.customerPhone, style: AppTypography.caption),
-          const SizedBox(height: 4),
-          Text(order.customerPhone!, style: AppTypography.body),
-        ],
         const SizedBox(height: AppSpacing.lg),
         Text(AppStrings.menu, style: AppTypography.subtitle),
         const SizedBox(height: AppSpacing.sm),

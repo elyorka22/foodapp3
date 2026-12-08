@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronDown, Phone } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { OrderLineItems } from '@/components/orders/order-line-items';
 import { businessPanelI18n } from '@/lib/business-panel-i18n';
@@ -32,22 +32,12 @@ export function RestaurantOrderCard({
   const acceptTarget =
     order.status === 'PENDING' ? 'ACCEPTED' : order.status === 'ACCEPTED' ? 'PREPARING' : null;
   const statusLabel = uz.orderStatus[order.status] ?? order.status;
-  const phone = order.guestOrder?.phone;
 
   return (
     <article className="rounded-2xl border bg-white p-4 shadow-sm dark:border-white/10 dark:bg-zinc-900">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-mono text-sm font-bold text-brand-600">#{order.orderNumber}</p>
-          {phone ? (
-            <a
-              href={`tel:${phone.replace(/\s/g, '')}`}
-              className="mt-1 inline-flex items-center gap-1 text-sm text-zinc-600 dark:text-zinc-300"
-            >
-              <Phone className="h-3.5 w-3.5 shrink-0" />
-              {phone}
-            </a>
-          ) : null}
         </div>
         <div className="text-right">
           <p className="text-base font-bold">{Number(order.total).toLocaleString()} so&apos;m</p>
@@ -93,14 +83,6 @@ export function RestaurantOrderCard({
           >
             {t.requestCourier}
           </Button>
-        ) : null}
-        {phone ? (
-          <a
-            href={`tel:${phone.replace(/\s/g, '')}`}
-            className="inline-flex min-h-10 items-center justify-center rounded-lg border px-3 text-sm font-medium dark:border-white/15"
-          >
-            {t.callCustomer}
-          </a>
         ) : null}
         <button
           type="button"

@@ -83,7 +83,9 @@ class _OwnerPlaceScreenState extends ConsumerState<OwnerPlaceScreen> {
               padding: const EdgeInsets.all(AppSpacing.lg),
               children: [
                 TextField(controller: _name, decoration: const InputDecoration(labelText: AppStrings.placeName)),
+                const SizedBox(height: AppSpacing.md),
                 TextField(controller: _phone, decoration: const InputDecoration(labelText: AppStrings.phone)),
+                const SizedBox(height: AppSpacing.md),
                 TextField(controller: _description, decoration: const InputDecoration(labelText: AppStrings.description)),
                 const SizedBox(height: AppSpacing.lg),
                 FoodAppButton(label: AppStrings.saved, onPressed: _save),
@@ -191,22 +193,28 @@ class _OwnerScheduleScreenState extends ConsumerState<OwnerScheduleScreen> {
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
           TextField(controller: _closedFrom, decoration: const InputDecoration(labelText: AppStrings.closedFrom)),
+          const SizedBox(height: AppSpacing.md),
           TextField(controller: _closedUntil, decoration: const InputDecoration(labelText: AppStrings.closedUntil)),
+          const SizedBox(height: AppSpacing.sm),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('Yakshanba yopiq'),
             value: _sundayClosed,
             onChanged: (v) => setState(() => _sundayClosed = v),
           ),
+          const SizedBox(height: AppSpacing.sm),
           FoodAppButton(label: AppStrings.saved, onPressed: _saveHours),
           const SizedBox(height: AppSpacing.md),
           FoodAppButton(label: AppStrings.pauseHour, variant: FoodAppButtonVariant.secondary, onPressed: () => _pause(60)),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.md),
           FoodAppButton(label: AppStrings.resumePlace, variant: FoodAppButtonVariant.secondary, onPressed: () => _pause(0)),
           const SizedBox(height: AppSpacing.lg),
           Text(AppStrings.holiday, style: AppTypography.subtitle),
+          const SizedBox(height: AppSpacing.sm),
           TextField(controller: _holidayDate, decoration: const InputDecoration(labelText: '2026-12-31')),
+          const SizedBox(height: AppSpacing.md),
           TextField(controller: _holidayReason, decoration: const InputDecoration(labelText: AppStrings.holiday)),
+          const SizedBox(height: AppSpacing.md),
           FoodAppButton(label: AppStrings.addHoliday, onPressed: _addHoliday),
           for (final holiday in _holidays)
             ListTile(
@@ -246,7 +254,9 @@ class OwnerMoneyScreen extends ConsumerWidget {
             padding: const EdgeInsets.all(AppSpacing.lg),
             children: [
               Text('${AppStrings.grossRevenue}: ${formatSum((finance['grossRevenue'] as num?) ?? 0)}'),
+              const SizedBox(height: AppSpacing.sm),
               Text('${AppStrings.commission}: ${formatSum((finance['platformCommission'] as num?) ?? 0)}'),
+              const SizedBox(height: AppSpacing.sm),
               Text('${AppStrings.netRevenue}: ${formatSum((finance['netRestaurantRevenue'] as num?) ?? 0)}'),
               const SizedBox(height: AppSpacing.lg),
               Text(AppStrings.orderHistory, style: AppTypography.subtitle),
@@ -332,7 +342,11 @@ class _ReviewTileState extends ConsumerState<_ReviewTile> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('#${row['orderNumber']} · ${row['rating']}/5', style: AppTypography.subtitle),
-            if ((row['comment'] as String?)?.isNotEmpty == true) Text(row['comment'] as String),
+            if ((row['comment'] as String?)?.isNotEmpty == true) ...[
+              const SizedBox(height: AppSpacing.sm),
+              Text(row['comment'] as String),
+            ],
+            const SizedBox(height: AppSpacing.md),
             TextField(controller: _reply, decoration: const InputDecoration(labelText: AppStrings.reply)),
             Align(
               alignment: Alignment.centerRight,
@@ -390,9 +404,11 @@ class _OwnerStaffScreenState extends ConsumerState<OwnerStaffScreen> {
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
           TextField(controller: _name, decoration: const InputDecoration(labelText: AppStrings.staffName)),
+          const SizedBox(height: AppSpacing.md),
           TextField(controller: _phone, decoration: const InputDecoration(labelText: AppStrings.phone)),
+          const SizedBox(height: AppSpacing.md),
           TextField(controller: _password, decoration: const InputDecoration(labelText: AppStrings.password)),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.lg),
           FoodAppButton(
             label: AppStrings.addStaff,
             onPressed: () async {

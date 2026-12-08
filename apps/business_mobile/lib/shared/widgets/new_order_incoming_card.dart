@@ -4,7 +4,6 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/format_sum.dart';
-import '../../core/utils/phone_dial.dart';
 import '../models/order_model.dart';
 import 'food_app_button.dart';
 import 'status_badge.dart';
@@ -90,24 +89,6 @@ class NewOrderIncomingCard extends StatelessWidget {
                         Text(
                           restaurantName ?? order.restaurantName!,
                           style: AppTypography.bodySmall,
-                        ),
-                      ],
-                      if (order.customerPhone != null) ...[
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(order.customerPhone!, style: AppTypography.body),
-                            ),
-                            IconButton(
-                              onPressed: () => launchPhoneCall(order.customerPhone!),
-                              style: IconButton.styleFrom(
-                                backgroundColor: AppColors.surface2,
-                                minimumSize: const Size(48, 48),
-                              ),
-                              icon: const Icon(Icons.phone_outlined, color: AppColors.ink),
-                            ),
-                          ],
                         ),
                       ],
                       const SizedBox(height: 8),

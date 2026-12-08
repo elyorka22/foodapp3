@@ -8,6 +8,7 @@ import { Server, Socket } from 'socket.io';
 import { Logger } from '@nestjs/common';
 import { WsAuthService } from '../../common/security/ws-auth.service';
 import { JwtPayload } from '../../common/decorators/current-user.decorator';
+import { hideCustomerPhone } from './hide-customer-phone';
 
 type SocketData = {
   user?: JwtPayload;
@@ -90,8 +91,9 @@ export class OrdersGateway implements OnGatewayConnection {
   }
 
   emitBusinessOrder(businessId: string, payload: unknown) {
-    this.server.to(`business:${businessId}`).emit('newOrder', payload);
-    this.server.to(`restaurant:${businessId}`).emit('newOrder', payload);
+    const forVenue = hideCustomerPhone(payload);
+    this.server.to(`business:${businessId}`).emit('newOrder', forVenue);
+    this.server.to(`restaurant:${businessId}`).emit('newOrder', forVenue);
     this.server.to('managers').emit('newOrder', payload);
     this.emitAdminEvent('newOrder', payload);
   }

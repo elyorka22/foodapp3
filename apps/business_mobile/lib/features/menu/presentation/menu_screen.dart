@@ -237,77 +237,102 @@ class _ProductTile extends StatelessWidget {
     final imageUrl = resolveImageUrl(product.imageUrl);
 
     return AppCard(
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: SizedBox(
-              width: 56,
-              height: 56,
-              child: imageUrl != null
-                  ? Image.network(imageUrl, fit: BoxFit.cover)
-                  : const ColoredBox(
-                      color: AppColors.primarySoft,
-                      child: Icon(Icons.fastfood_outlined, color: AppColors.primary),
-                    ),
-            ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(product.name, style: AppTypography.subtitle),
-                if ((product.description ?? '').isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    product.description!,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.caption,
-                  ),
-                ],
-                const SizedBox(height: 4),
-                Text(
-                  formatSum(product.price),
-                  style: AppTypography.body.copyWith(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.w700,
-                  ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: SizedBox(
+                  width: 64,
+                  height: 64,
+                  child: imageUrl != null
+                      ? Image.network(imageUrl, fit: BoxFit.cover)
+                      : const ColoredBox(
+                          color: AppColors.primarySoft,
+                          child: Icon(Icons.fastfood_outlined, color: AppColors.primary),
+                        ),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  product.isAvailable ? AppStrings.available : AppStrings.unavailable,
-                  style: AppTypography.caption.copyWith(
-                    color: product.isAvailable ? AppColors.success : AppColors.danger,
-                  ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      product.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.subtitle,
+                    ),
+                    if ((product.description ?? '').isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        product.description!,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.caption,
+                      ),
+                    ],
+                    const SizedBox(height: 6),
+                    Text(
+                      formatSum(product.price),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.body.copyWith(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      product.isAvailable ? AppStrings.available : AppStrings.unavailable,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.caption.copyWith(
+                        color: product.isAvailable ? AppColors.success : AppColors.danger,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          if (isLoading)
+            const Align(
+              alignment: Alignment.centerRight,
+              child: SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            )
+          else
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                IconButton(
+                  onPressed: onEdit,
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(Icons.edit_outlined),
+                  tooltip: AppStrings.editProduct,
+                ),
+                Switch(
+                  value: product.isAvailable,
+                  onChanged: (_) => onToggle(),
+                  activeTrackColor: AppColors.primarySoft,
+                  activeColor: AppColors.primary,
+                ),
+                IconButton(
+                  onPressed: onDelete,
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(Icons.delete_outline, color: AppColors.danger),
                 ),
               ],
             ),
-          ),
-          if (isLoading)
-            const SizedBox(
-              width: 24,
-              height: 24,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
-          else ...[
-            IconButton(
-              onPressed: onEdit,
-              icon: const Icon(Icons.edit_outlined),
-              tooltip: AppStrings.editProduct,
-            ),
-            Switch(
-              value: product.isAvailable,
-              onChanged: (_) => onToggle(),
-              activeTrackColor: AppColors.primarySoft,
-              activeColor: AppColors.primary,
-            ),
-            IconButton(
-              onPressed: onDelete,
-              icon: const Icon(Icons.delete_outline, color: AppColors.danger),
-            ),
-          ],
         ],
       ),
     );

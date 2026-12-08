@@ -130,24 +130,32 @@ class _OwnerLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.surface,
-      child: InkWell(
-        onTap: onTap,
-        child: SizedBox(
-          height: 64,
-          child: Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(color: tint, shape: BoxShape.circle),
-                child: Icon(icon, color: color, size: 20),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: Material(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
+          child: SizedBox(
+            height: 64,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(color: tint, shape: BoxShape.circle),
+                    child: Icon(icon, color: color, size: 20),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(label, style: AppTypography.body)),
+                  const Icon(Icons.chevron_right, color: AppColors.ink3),
+                ],
               ),
-              const SizedBox(width: 12),
-              Expanded(child: Text(label, style: AppTypography.body)),
-              const Icon(Icons.chevron_right, color: AppColors.ink3),
-            ],
+            ),
           ),
         ),
       ),

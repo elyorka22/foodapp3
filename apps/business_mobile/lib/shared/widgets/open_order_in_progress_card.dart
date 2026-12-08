@@ -48,22 +48,25 @@ class OpenOrderInProgressCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Expanded(
-                    child: Text(
-                      ownerCard ? '№${order.orderNumber}' : '#${order.orderNumber}',
-                      style: AppTypography.screen.copyWith(fontSize: 28),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        ownerCard ? '№${order.orderNumber}' : '#${order.orderNumber}',
+                        maxLines: 1,
+                        style: AppTypography.title,
+                      ),
                     ),
                   ),
-                  Text(formatSum(order.itemsTotal), style: AppTypography.title),
+                  const SizedBox(width: 8),
+                  StatusBadge(status: order.status),
                 ],
               ),
               const SizedBox(height: 8),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: StatusBadge(status: order.status),
-              ),
+              Text(formatSum(order.itemsTotal), style: AppTypography.title),
               if (preview.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 Text(preview, style: AppTypography.body),

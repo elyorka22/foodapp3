@@ -4,7 +4,6 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/format_sum.dart';
-import '../../core/utils/phone_dial.dart';
 import '../models/order_model.dart';
 import 'app_card.dart';
 import 'food_app_button.dart';
@@ -83,15 +82,7 @@ class _OrderCardState extends State<OrderCard> {
           ],
           const SizedBox(height: AppSpacing.sm),
           _AmountBreakdown(order: order),
-          if (widget.managerActionsOnly && order.customerPhone != null) ...[
-            const SizedBox(height: AppSpacing.sm),
-            _CustomerPhoneRow(phone: order.customerPhone!),
-          ],
           if (_showDetails) ...[
-            if (order.customerPhone != null && !widget.managerActionsOnly) ...[
-              const SizedBox(height: AppSpacing.sm),
-              _CustomerPhoneRow(phone: order.customerPhone!),
-            ],
             if (order.items.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.sm),
               ...order.items.take(3).map(
@@ -347,59 +338,6 @@ class _RestaurantOrderActions extends StatelessWidget {
               onPressed: isLoading ? null : onRequestCourier,
             ),
           ),
-      ],
-    );
-  }
-}
-
-class _CustomerPhoneRow extends StatelessWidget {
-  const _CustomerPhoneRow({required this.phone});
-
-  final String phone;
-
-  Future<void> _call(BuildContext context) async {
-    final ok = await launchPhoneCall(phone);
-    if (!context.mounted || ok) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text(AppStrings.callFailed)),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        const Icon(Icons.phone_outlined, size: 16, color: AppColors.textMuted),
-        const SizedBox(width: 6),
-        Expanded(
-          child: Text(phone, style: AppTypography.body),
-        ),
-        const SizedBox(width: 8),
-        Material(
-          color: AppColors.success,
-          borderRadius: BorderRadius.circular(10),
-          child: InkWell(
-            onTap: () => _call(context),
-            borderRadius: BorderRadius.circular(10),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.call, size: 16, color: Colors.white),
-                  const SizedBox(width: 6),
-                  Text(
-                    AppStrings.callCustomer,
-                    style: AppTypography.caption.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
       ],
     );
   }

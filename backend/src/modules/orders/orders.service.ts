@@ -28,6 +28,7 @@ import { paginate, paginatedResponse } from '../../common/dto/pagination.dto';
 import { JwtPayload } from '../../common/decorators/current-user.decorator';
 import { CustomersService } from '../customers/customers.service';
 import { NotificationService } from '../notifications/notifications.service';
+import { hideCustomerPhone } from './hide-customer-phone';
 import { PushNotificationHooks } from '../notifications/push/push-notification.hooks';
 import { ORDER_STATUS_TO_CUSTOMER_TEMPLATE } from '../notifications/constants/order-status-notification.map';
 
@@ -430,7 +431,7 @@ export class OrdersService {
       },
     });
     if (!order) throw new NotFoundException('Order not found');
-    return this.serializeOrder(order);
+    return this.forBusinessViewer(user, this.serializeOrder(order));
   }
 
   async findAll(query: OrdersQueryDto, user: JwtPayload) {
@@ -506,11 +507,14 @@ export class OrdersService {
 
     if (query.search?.trim()) {
       const q = query.search.trim();
-      where.OR = [
+      const matches: Prisma.OrderWhereInput[] = [
         { orderNumber: { contains: q, mode: 'insensitive' } },
-        { guestOrder: { phone: { contains: q, mode: 'insensitive' } } },
         { business: { name: { contains: q, mode: 'insensitive' } } },
       ];
+      if (user.role !== UserRole.BUSINESS) {
+        matches.push({ guestOrder: { phone: { contains: q, mode: 'insensitive' } } });
+      }
+      where.OR = matches;
     }
 
     const [data, total] = await Promise.all([
@@ -553,9 +557,11 @@ export class OrdersService {
       else active += count;
     }
 
+    const rows = data.map((o) => this.forBusinessViewer(user, this.serializeOrder(o)));
+
     return {
       ...paginatedResponse(
-        data.map((o) => this.serializeOrder(o)),
+        rows,
         total,
         query.page ?? 1,
         query.limit ?? 20,
@@ -607,7 +613,7 @@ export class OrdersService {
       const payload = this.serializeOrder(refreshed!);
       this.gateway.emitOrderUpdate(refreshed!.trackingToken, payload);
       this.gateway.emitAdminOrderUpdate(payload);
-      return payload;
+      return this.forBusinessViewer(user, payload);
     }
 
     const updated = await this.prisma.order.update({
@@ -643,7 +649,7 @@ export class OrdersService {
 
     await this.emitOrderStatusNotifications(updated, dto.status);
 
-    return payload;
+    return this.forBusinessViewer(user, payload);
   }
 
   private async emitOrderStatusNotifications(
@@ -1030,7 +1036,7 @@ export class OrdersService {
       throw new BadRequestException('Order already has a courier');
     }
     if (order.courierRequestedAt) {
-      return this.emitOrderPayload(orderId);
+      return this.forBusinessViewer(user, await this.emitOrderPayload(orderId));
     }
 
     await this.prisma.order.update({
@@ -1050,7 +1056,7 @@ export class OrdersService {
       orderNumber: order.orderNumber,
     });
 
-    return this.emitOrderPayload(orderId);
+    return this.forBusinessViewer(user, await this.emitOrderPayload(orderId));
   }
 
   async acceptOrderAsCourier(orderId: string, userId: string) {
@@ -1189,6 +1195,11 @@ export class OrdersService {
         },
       });
     });
+  }
+
+  private forBusinessViewer(user: JwtPayload, payload: unknown) {
+    if (user.role === UserRole.BUSINESS) return hideCustomerPhone(payload);
+    return payload;
   }
 
   private serializeOrder(order: Record<string, unknown>) {
