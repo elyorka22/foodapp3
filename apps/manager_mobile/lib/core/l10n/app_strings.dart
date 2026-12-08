@@ -108,6 +108,9 @@ abstract final class AppStrings {
   static const restaurantAddress = 'Manzil';
   static const latitudeLabel = 'Kenglik';
   static const longitudeLabel = 'Uzunlik';
+  static const setCoordinates = 'Koordinatalarni o‘rnatish';
+  static const mapTapHint = 'Xaritada bosing — shu yer muassasa joyi';
+  static const mapAttribution = 'Xarita: OpenStreetMap';
   static const coordinatesInvalid =
       'Kenglik va uzunlikni birga kiriting. Masalan 41.311081 va 69.240562';
   static const ownerAccountSection = 'Biznes paneli hisobi';

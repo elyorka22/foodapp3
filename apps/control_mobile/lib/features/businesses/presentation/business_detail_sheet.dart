@@ -13,6 +13,7 @@ import '../../catalog/data/catalog_repository.dart';
 import '../data/businesses_repository.dart';
 import '../data/restaurant_model.dart';
 import 'businesses_screen.dart';
+import 'venue_map_screen.dart';
 
 class BusinessDetailSheet extends ConsumerStatefulWidget {
   const BusinessDetailSheet({super.key, required this.restaurant});
@@ -84,6 +85,22 @@ class _BusinessDetailSheetState extends ConsumerState<BusinessDetailSheet> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Future<void> _pickOnMap() async {
+    final picked = await Navigator.of(context).push<VenueMapPick>(
+      MaterialPageRoute(
+        builder: (_) => VenueMapScreen(
+          latitude: _readCoord(_lat.text),
+          longitude: _readCoord(_lng.text),
+        ),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _lat.text = picked.latitude.toStringAsFixed(6);
+      _lng.text = picked.longitude.toStringAsFixed(6);
+    });
   }
 
   Future<void> _saveQuickEdit() async {
@@ -334,6 +351,12 @@ class _BusinessDetailSheetState extends ConsumerState<BusinessDetailSheet> {
         TextField(
           controller: _address,
           decoration: const InputDecoration(labelText: AppStrings.addressLabel),
+        ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          onPressed: _busy ? null : _pickOnMap,
+          icon: const Icon(Icons.map_outlined),
+          label: const Text(AppStrings.setCoordinates),
         ),
         const SizedBox(height: 8),
         TextField(

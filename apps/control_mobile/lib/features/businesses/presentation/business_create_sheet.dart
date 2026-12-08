@@ -12,6 +12,7 @@ import '../../business_types/data/business_types_repository.dart';
 import '../../cities/data/cities_repository.dart';
 import '../data/businesses_repository.dart';
 import 'businesses_screen.dart';
+import 'venue_map_screen.dart';
 
 final _createCitiesProvider =
     FutureProvider.autoDispose<List<ControlCity>>((ref) {
@@ -124,6 +125,22 @@ class _BusinessCreateSheetState extends ConsumerState<BusinessCreateSheet> {
     }
   }
 
+  Future<void> _pickOnMap() async {
+    final picked = await Navigator.of(context).push<VenueMapPick>(
+      MaterialPageRoute(
+        builder: (_) => VenueMapScreen(
+          latitude: double.tryParse(_lat.text.trim().replaceAll(',', '.')),
+          longitude: double.tryParse(_lng.text.trim().replaceAll(',', '.')),
+        ),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _lat.text = picked.latitude.toStringAsFixed(6);
+      _lng.text = picked.longitude.toStringAsFixed(6);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final citiesAsync = ref.watch(_createCitiesProvider);
@@ -213,6 +230,12 @@ class _BusinessCreateSheetState extends ConsumerState<BusinessCreateSheet> {
           decoration: const InputDecoration(
             labelText: AppStrings.commissionLabel,
           ),
+        ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          onPressed: _busy ? null : _pickOnMap,
+          icon: const Icon(Icons.map_outlined),
+          label: const Text(AppStrings.setCoordinates),
         ),
         const SizedBox(height: 8),
         Row(

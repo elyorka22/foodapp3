@@ -16,6 +16,7 @@ import '../../../core/utils/time_format.dart';
 import '../../../shared/widgets/time_am_pm_field.dart';
 import '../../restaurant/data/restaurant_repository.dart';
 import 'manager_restaurants_screen.dart';
+import 'venue_map_screen.dart';
 
 class ManagerRestaurantFormScreen extends ConsumerStatefulWidget {
   const ManagerRestaurantFormScreen({super.key, this.restaurantId});
@@ -151,6 +152,12 @@ class _ManagerRestaurantFormScreenState extends ConsumerState<ManagerRestaurantF
                             labelText: AppStrings.restaurantAddress,
                           ),
                           maxLines: 2,
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        OutlinedButton.icon(
+                          onPressed: _loading ? null : _pickOnMap,
+                          icon: const Icon(Icons.map_outlined),
+                          label: const Text(AppStrings.setCoordinates),
                         ),
                         const SizedBox(height: AppSpacing.md),
                         TextField(
@@ -361,6 +368,22 @@ class _ManagerRestaurantFormScreenState extends ConsumerState<ManagerRestaurantF
       password: passwordChange ? password : null,
       fullName: null,
     );
+  }
+
+  Future<void> _pickOnMap() async {
+    final picked = await Navigator.of(context).push<VenueMapPick>(
+      MaterialPageRoute(
+        builder: (_) => VenueMapScreen(
+          latitude: _readCoord(_lat.text),
+          longitude: _readCoord(_lng.text),
+        ),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _lat.text = picked.latitude.toStringAsFixed(6);
+      _lng.text = picked.longitude.toStringAsFixed(6);
+    });
   }
 
   double? _readCoord(String text) {
