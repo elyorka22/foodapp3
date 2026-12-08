@@ -65,7 +65,10 @@ class HomeServiceGrid extends ConsumerWidget {
               title: restaurant?.name.trim().isNotEmpty == true
                   ? restaurant!.name.trim()
                   : AppStrings.homeServiceRestaurants,
-              eta: etaFor(restaurant, AppStrings.homeServiceRestaurantsEta),
+              eta: etaFor(
+                restaurant,
+                '${AppStrings.homeServiceFoodFrom} · ${AppStrings.homeServiceRestaurantsEta}',
+              ),
               slug: restaurant?.slug ?? 'restaurant',
               route: AppRoutes.allRestaurants,
               iconData: Icons.restaurant_outlined,
@@ -167,13 +170,17 @@ class _MoreServicesCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        AppStrings.homeMoreServices,
-                        style: AppTypography.subtitle.copyWith(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          height: 1.15,
-                          color: AppColors.textPrimary,
+                      FractionallySizedBox(
+                        widthFactor: 0.62,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          AppStrings.homeMoreServices,
+                          style: AppTypography.subtitle.copyWith(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                            height: 1.15,
+                            color: AppColors.textPrimary,
+                          ),
                         ),
                       ),
                       const Spacer(),
@@ -212,13 +219,14 @@ class _FanImage extends StatelessWidget {
     return Positioned(
       right: layout.right,
       bottom: layout.bottom,
-      child: Transform.rotate(
+        width: imageW,
+        child: Transform.rotate(
         angle: layout.rotateRadians,
         alignment: Alignment.center,
         child: CachedNetworkImage(
           imageUrl: url,
           width: imageW,
-          fit: BoxFit.fitWidth,
+          fit: BoxFit.contain,
           fadeInDuration: Duration.zero,
           fadeOutDuration: Duration.zero,
           placeholder: (_, __) => SizedBox(width: imageW, height: imageW * 0.75),
@@ -287,26 +295,24 @@ class _ServiceTile extends ConsumerWidget {
                     Positioned(
                       right: layout.right,
                       bottom: layout.bottom,
+                      width: imageW,
                       child: Transform.rotate(
                         angle: layout.rotateRadians,
                         alignment: Alignment.center,
-                        child: SizedBox(
+                        child: CachedNetworkImage(
+                          imageUrl: layout.imageUrl,
                           width: imageW,
-                          child: CachedNetworkImage(
-                            imageUrl: layout.imageUrl,
+                          fit: BoxFit.contain,
+                          alignment: Alignment.bottomCenter,
+                          fadeInDuration: Duration.zero,
+                          fadeOutDuration: Duration.zero,
+                          placeholder: (_, __) => SizedBox(
                             width: imageW,
-                            fit: BoxFit.fitWidth,
-                            alignment: Alignment.center,
-                            fadeInDuration: Duration.zero,
-                            fadeOutDuration: Duration.zero,
-                            placeholder: (_, __) => SizedBox(
-                              width: imageW,
-                              height: imageW * 0.85,
-                            ),
-                            errorWidget: (_, __, ___) => Align(
-                              alignment: Alignment.bottomRight,
-                              child: _FallbackIcon(iconData: iconData),
-                            ),
+                            height: imageW * 0.85,
+                          ),
+                          errorWidget: (_, __, ___) => Align(
+                            alignment: Alignment.bottomRight,
+                            child: _FallbackIcon(iconData: iconData, tall: tall),
                           ),
                         ),
                       ),
@@ -314,29 +320,42 @@ class _ServiceTile extends ConsumerWidget {
                   else
                     Align(
                       alignment: Alignment.bottomRight,
-                      child: _FallbackIcon(iconData: iconData),
+                      child: _FallbackIcon(iconData: iconData, tall: tall),
                     ),
                   Padding(
                     padding: EdgeInsets.all(tall ? 16 : 12),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          title,
-                          style: AppTypography.subtitle.copyWith(
-                            fontSize: tall ? 18 : 13,
-                            fontWeight: FontWeight.w700,
-                            height: 1.15,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          eta,
-                          style: AppTypography.caption.copyWith(
-                            color: AppColors.textMuted,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w500,
+                        FractionallySizedBox(
+                          widthFactor: 0.7,
+                          alignment: Alignment.centerLeft,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                title,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.subtitle.copyWith(
+                                  fontSize: tall ? 20 : 13,
+                                  fontWeight: FontWeight.w800,
+                                  height: 1.15,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                eta,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.caption.copyWith(
+                                  color: AppColors.textMuted,
+                                  fontSize: tall ? 13 : 11,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                         const Spacer(),
@@ -374,16 +393,18 @@ class _ServiceTile extends ConsumerWidget {
 }
 
 class _FallbackIcon extends StatelessWidget {
-  const _FallbackIcon({required this.iconData});
+  const _FallbackIcon({required this.iconData, this.tall = false});
 
   final IconData iconData;
+  final bool tall;
 
   @override
   Widget build(BuildContext context) {
+    final box = tall ? 84.0 : 56.0;
     return Container(
-      width: 56,
-      height: 56,
-      margin: const EdgeInsets.only(right: 4, bottom: 4),
+      width: box,
+      height: box,
+      margin: const EdgeInsets.only(right: 8, bottom: 8),
       decoration: const BoxDecoration(
         shape: BoxShape.circle,
         gradient: LinearGradient(
@@ -394,7 +415,7 @@ class _FallbackIcon extends StatelessWidget {
       ),
       child: Icon(
         iconData,
-        size: 30,
+        size: tall ? 36 : 26,
         color: AppColors.textPrimary,
       ),
     );

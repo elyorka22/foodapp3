@@ -81,6 +81,7 @@ abstract final class AppStrings {
   static const homeServicePharmacyEta = '35 daq';
   static const homeServiceRestaurants = 'Restoranlar';
   static const homeServiceRestaurantsEta = '25 daq';
+  static const homeServiceFoodFrom = 'Restoranlardan';
   static const homeServiceProducts = 'Mahsulotlar';
   static const homeServiceProductsEta = '30 daq';
   static const homeServiceDeliveryBadge = 'Tez';

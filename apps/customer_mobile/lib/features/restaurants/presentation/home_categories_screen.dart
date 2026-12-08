@@ -42,6 +42,7 @@ class HomeCategoriesScreen extends ConsumerWidget {
                 crossAxisCount: 3,
                 mainAxisSpacing: 10,
                 crossAxisSpacing: 10,
+                childAspectRatio: 1,
               ),
               itemCount: types.length,
               itemBuilder: (context, index) {
@@ -68,35 +69,66 @@ class HomeCategoriesScreen extends ConsumerWidget {
                       }
                       context.push(route);
                     },
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Stack(
-                        children: [
-                          Text(
-                            type.name,
-                            style: AppTypography.subtitle.copyWith(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              height: 1.15,
-                            ),
-                          ),
-                          if (layout.imageUrl.trim().isNotEmpty)
-                            Align(
-                              alignment: Alignment.bottomRight,
-                              child: CachedNetworkImage(
-                                imageUrl: layout.imageUrl,
-                                width: 72,
-                                height: 72,
-                                fit: BoxFit.contain,
+                    child: LayoutBuilder(
+                      builder: (context, box) {
+                        final imageW = box.maxWidth * 0.72;
+                        final imageH = box.maxHeight * 0.62;
+                        return Stack(
+                          children: [
+                            if (layout.imageUrl.trim().isNotEmpty)
+                              Positioned(
+                                right: 4,
+                                bottom: 4,
+                                width: imageW,
+                                height: imageH,
+                                child: CachedNetworkImage(
+                                  imageUrl: layout.imageUrl,
+                                  fit: BoxFit.contain,
+                                  errorWidget: (_, __, ___) => const SizedBox.shrink(),
+                                ),
+                              )
+                            else
+                              const Positioned(
+                                right: 8,
+                                bottom: 8,
+                                child: _CategoryFallbackIcon(),
+                              ),
+                            Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: Text(
+                                type.name,
+                                style: AppTypography.subtitle.copyWith(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  height: 1.15,
+                                ),
                               ),
                             ),
-                        ],
-                      ),
+                          ],
+                        );
+                      },
                     ),
                   ),
                 );
               },
             ),
+    );
+  }
+}
+
+class _CategoryFallbackIcon extends StatelessWidget {
+  const _CategoryFallbackIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 48,
+      height: 48,
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.8),
+        shape: BoxShape.circle,
+      ),
+      child: const Icon(Icons.storefront_outlined, size: 22, color: Color(0xFF3F3F46)),
     );
   }
 }

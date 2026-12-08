@@ -424,58 +424,88 @@ class _CategoryTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(18),
-          child: Stack(
-            children: [
-              if (gradient)
-                Positioned(
-                  right: -4,
-                  bottom: -4,
-                  child: Container(
-                    width: 90,
-                    height: 90,
-                    decoration: const BoxDecoration(
-                      borderRadius: BorderRadius.only(topLeft: Radius.circular(28)),
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [Color(0xFFE4E4E7), Color(0xFFF4F4F5)],
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final side = box.maxWidth * 0.72;
+              final blob = box.maxWidth * 0.70;
+              return Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (gradient)
+                    Positioned(
+                      right: -4,
+                      bottom: -4,
+                      width: blob,
+                      height: blob,
+                      child: const DecoratedBox(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.only(topLeft: Radius.circular(28)),
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [Color(0xCCFBCFE8), Color(0x99F0ABFC)],
+                          ),
+                        ),
+                      ),
+                    ),
+                  if (resolved != null && resolved.isNotEmpty)
+                    Positioned(
+                      right: -8,
+                      bottom: -8,
+                      width: side,
+                      height: side,
+                      child: applyImageFraming(
+                        imageScale: imageScale,
+                        imagePositionX: imagePositionX,
+                        imagePositionY: imagePositionY,
+                        fit: BoxFit.contain,
+                        child: CachedNetworkImage(
+                          imageUrl: resolved,
+                          fit: BoxFit.contain,
+                          errorWidget: (_, __, ___) => const SizedBox.shrink(),
+                        ),
+                      ),
+                    )
+                  else if (!gradient)
+                    Positioned(
+                      right: -4,
+                      bottom: -4,
+                      width: box.maxWidth * 0.55,
+                      height: box.maxWidth * 0.55,
+                      child: DecoratedBox(
+                        decoration: const BoxDecoration(
+                          color: Color(0xCCE4E4E7),
+                          borderRadius: BorderRadius.only(topLeft: Radius.circular(24)),
+                        ),
+                        child: Center(
+                          child: Text(
+                            title.isNotEmpty ? title[0].toUpperCase() : '?',
+                            style: AppTypography.title.copyWith(
+                              color: const Color(0xFFD4D4D8),
+                              fontSize: 24,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 10, 32, 10),
+                    child: Text(
+                      title,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.caption.copyWith(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 13,
+                        height: 1.2,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                   ),
-                ),
-              if (resolved != null && resolved.isNotEmpty)
-                Positioned(
-                  right: -8,
-                  bottom: -8,
-                  width: 90,
-                  height: 90,
-                  child: applyImageFraming(
-                    imageScale: imageScale,
-                    imagePositionX: imagePositionX,
-                    imagePositionY: imagePositionY,
-                    fit: BoxFit.contain,
-                    child: CachedNetworkImage(
-                      imageUrl: resolved,
-                      fit: BoxFit.contain,
-                      errorWidget: (_, __, ___) => const SizedBox.shrink(),
-                    ),
-                  ),
-                ),
-              Padding(
-                padding: const EdgeInsets.all(10),
-                child: Text(
-                  title,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.caption.copyWith(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 13,
-                    height: 1.2,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              ),
-            ],
+                ],
+              );
+            },
           ),
         ),
       ),
