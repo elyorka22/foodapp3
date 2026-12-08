@@ -65,14 +65,20 @@ class NewOrderIncomingCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Expanded(
-                            child: Text(
-                              '№${order.orderNumber}',
-                              style: AppTypography.display,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                '№${order.orderNumber}',
+                                maxLines: 1,
+                                style: AppTypography.title,
+                              ),
                             ),
                           ),
+                          const SizedBox(width: 8),
                           const StatusBadge(status: 'PENDING'),
                         ],
                       ),
