@@ -845,13 +845,17 @@ export class RestaurantsService {
     }
     const restaurant = await this.prisma.business.update({ where: { id }, data });
 
-    await this.upsertPrimaryBranch(id, {
-      latitude,
-      longitude,
-      address: branchAddress,
-      name: restaurant.name,
-      cityId: restaurant.cityId,
-    });
+    const canSetLocation =
+      user.role === UserRole.SUPER_ADMIN || user.role === UserRole.MANAGER;
+    if (canSetLocation) {
+      await this.upsertPrimaryBranch(id, {
+        latitude,
+        longitude,
+        address: branchAddress,
+        name: restaurant.name,
+        cityId: restaurant.cityId,
+      });
+    }
 
     if (workingHours?.length) {
       await this.schedule.setWorkingHours(id, workingHours);

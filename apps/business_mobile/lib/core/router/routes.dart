@@ -15,7 +15,6 @@ abstract final class AppRoutes {
   static const ownerMoney = '/restaurant/money';
   static const ownerReviews = '/restaurant/reviews';
   static const ownerStaff = '/restaurant/staff';
-  static const ownerBranches = '/restaurant/branches';
   static const ownerOffers = '/restaurant/offers';
 
   static const managerHome = '/manager';

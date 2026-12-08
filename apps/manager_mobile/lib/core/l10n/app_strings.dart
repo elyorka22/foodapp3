@@ -106,6 +106,10 @@ abstract final class AppStrings {
   static const storeName = 'Do\'kon nomi';
   static const restaurantPhone = 'Telefon';
   static const restaurantAddress = 'Manzil';
+  static const latitudeLabel = 'Kenglik';
+  static const longitudeLabel = 'Uzunlik';
+  static const coordinatesInvalid =
+      'Kenglik va uzunlikni birga kiriting. Masalan 41.311081 va 69.240562';
   static const ownerAccountSection = 'Biznes paneli hisobi';
   static const ownerAccountSectionCreate = 'Biznes paneli uchun hisob';
   static const noOwnerAccountHint =

@@ -182,6 +182,8 @@ abstract final class AppStrings {
       'Biznes turi o‘zgartirilmaydi. Yangi tur kerak bo‘lsa — yangi biznes yarating.';
   static const latitudeLabel = 'Kenglik';
   static const longitudeLabel = 'Uzunlik';
+  static const coordinatesInvalid =
+      'Kenglik va uzunlikni birga kiriting. Masalan 41.311081 va 69.240562';
   static const descriptionLabel = 'Tavsif';
   static const commissionLabel = 'Komissiya (%)';
   static const ownerOptionalHint =

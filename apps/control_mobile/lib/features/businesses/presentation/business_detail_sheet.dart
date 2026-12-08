@@ -29,6 +29,8 @@ class _BusinessDetailSheetState extends ConsumerState<BusinessDetailSheet> {
   late final TextEditingController _name;
   late final TextEditingController _phone;
   late final TextEditingController _address;
+  late final TextEditingController _lat;
+  late final TextEditingController _lng;
   final _ownerLogin = TextEditingController();
   final _ownerPassword = TextEditingController();
   final _ownerName = TextEditingController();
@@ -42,6 +44,19 @@ class _BusinessDetailSheetState extends ConsumerState<BusinessDetailSheet> {
     _phone = TextEditingController(text: widget.restaurant.phone ?? '');
     _address =
         TextEditingController(text: widget.restaurant.branchAddress ?? '');
+    _lat = TextEditingController(text: _coordText(widget.restaurant.latitude));
+    _lng = TextEditingController(text: _coordText(widget.restaurant.longitude));
+  }
+
+  String _coordText(double? value) {
+    if (value == null) return '';
+    return value.toString();
+  }
+
+  double? _readCoord(String text) {
+    final trimmed = text.trim().replaceAll(',', '.');
+    if (trimmed.isEmpty) return null;
+    return double.tryParse(trimmed);
   }
 
   @override
@@ -49,6 +64,8 @@ class _BusinessDetailSheetState extends ConsumerState<BusinessDetailSheet> {
     _name.dispose();
     _phone.dispose();
     _address.dispose();
+    _lat.dispose();
+    _lng.dispose();
     _ownerLogin.dispose();
     _ownerPassword.dispose();
     _ownerName.dispose();
@@ -70,12 +87,30 @@ class _BusinessDetailSheetState extends ConsumerState<BusinessDetailSheet> {
   }
 
   Future<void> _saveQuickEdit() async {
+    final latText = _lat.text.trim();
+    final lngText = _lng.text.trim();
+    final lat = _readCoord(latText);
+    final lng = _readCoord(lngText);
+    final coordsFilled = latText.isNotEmpty || lngText.isNotEmpty;
+    final coordsOk = lat != null &&
+        lng != null &&
+        lat >= -90 &&
+        lat <= 90 &&
+        lng >= -180 &&
+        lng <= 180;
+    if (coordsFilled && (latText.isEmpty || lngText.isEmpty || !coordsOk)) {
+      showActionSnackBar(context, AppStrings.coordinatesInvalid, error: true);
+      return;
+    }
+
     await _run(() async {
       final updated = await ref.read(businessesRepositoryProvider).updateRestaurant(
             _restaurant.id,
             name: _name.text.trim(),
             phone: _phone.text.trim(),
             branchAddress: _address.text.trim(),
+            latitude: lat,
+            longitude: lng,
           );
       if (mounted) setState(() => _restaurant = updated);
     });
@@ -299,6 +334,24 @@ class _BusinessDetailSheetState extends ConsumerState<BusinessDetailSheet> {
         TextField(
           controller: _address,
           decoration: const InputDecoration(labelText: AppStrings.addressLabel),
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          controller: _lat,
+          keyboardType: const TextInputType.numberWithOptions(
+            decimal: true,
+            signed: true,
+          ),
+          decoration: const InputDecoration(labelText: AppStrings.latitudeLabel),
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          controller: _lng,
+          keyboardType: const TextInputType.numberWithOptions(
+            decimal: true,
+            signed: true,
+          ),
+          decoration: const InputDecoration(labelText: AppStrings.longitudeLabel),
         ),
         const SizedBox(height: 12),
         MutationButton(

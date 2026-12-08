@@ -70,7 +70,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: AppRoutes.ownerMoney, builder: (_, __) => const OwnerMoneyScreen()),
       GoRoute(path: AppRoutes.ownerReviews, builder: (_, __) => const OwnerReviewsScreen()),
       GoRoute(path: AppRoutes.ownerStaff, builder: (_, __) => const OwnerStaffScreen()),
-      GoRoute(path: AppRoutes.ownerBranches, builder: (_, __) => const OwnerBranchesScreen()),
       GoRoute(path: AppRoutes.ownerOffers, builder: (_, __) => const OwnerOffersScreen()),
       GoRoute(
         path: AppRoutes.restaurantHistory,

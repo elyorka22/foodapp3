@@ -30,7 +30,6 @@ class _OwnerPlaceScreenState extends ConsumerState<OwnerPlaceScreen> {
   final _name = TextEditingController();
   final _phone = TextEditingController();
   final _description = TextEditingController();
-  final _address = TextEditingController();
   String? _id;
   bool _loading = true;
 
@@ -47,7 +46,6 @@ class _OwnerPlaceScreenState extends ConsumerState<OwnerPlaceScreen> {
     _name.text = place?.name ?? '';
     _phone.text = place?.phone ?? '';
     _description.text = place?.description ?? '';
-    _address.text = place?.branchAddress ?? '';
     setState(() => _loading = false);
   }
 
@@ -56,7 +54,6 @@ class _OwnerPlaceScreenState extends ConsumerState<OwnerPlaceScreen> {
     _name.dispose();
     _phone.dispose();
     _description.dispose();
-    _address.dispose();
     super.dispose();
   }
 
@@ -69,7 +66,6 @@ class _OwnerPlaceScreenState extends ConsumerState<OwnerPlaceScreen> {
             name: _name.text.trim(),
             phone: _phone.text.trim(),
             description: _description.text.trim(),
-            address: _address.text.trim(),
           );
       if (mounted) _toast(context, AppStrings.saved);
     } catch (e) {
@@ -89,7 +85,6 @@ class _OwnerPlaceScreenState extends ConsumerState<OwnerPlaceScreen> {
                 TextField(controller: _name, decoration: const InputDecoration(labelText: AppStrings.placeName)),
                 TextField(controller: _phone, decoration: const InputDecoration(labelText: AppStrings.phone)),
                 TextField(controller: _description, decoration: const InputDecoration(labelText: AppStrings.description)),
-                TextField(controller: _address, decoration: const InputDecoration(labelText: AppStrings.address)),
                 const SizedBox(height: AppSpacing.lg),
                 FoodAppButton(label: AppStrings.saved, onPressed: _save),
               ],
@@ -452,79 +447,6 @@ final _staffProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((r
   final id = await _myId(ref.read(restaurantRepositoryProvider));
   if (id == null) return const [];
   return ref.watch(restaurantRepositoryProvider).fetchStaff(id);
-});
-
-class OwnerBranchesScreen extends ConsumerStatefulWidget {
-  const OwnerBranchesScreen({super.key});
-
-  @override
-  ConsumerState<OwnerBranchesScreen> createState() => _OwnerBranchesScreenState();
-}
-
-class _OwnerBranchesScreenState extends ConsumerState<OwnerBranchesScreen> {
-  final _name = TextEditingController();
-  final _address = TextEditingController();
-
-  @override
-  void dispose() {
-    _name.dispose();
-    _address.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final branches = ref.watch(_branchesProvider);
-    return Scaffold(
-      appBar: AppBar(title: const Text(AppStrings.branches)),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        children: [
-          TextField(controller: _name, decoration: const InputDecoration(labelText: AppStrings.branchName)),
-          TextField(controller: _address, decoration: const InputDecoration(labelText: AppStrings.address)),
-          const SizedBox(height: AppSpacing.sm),
-          FoodAppButton(
-            label: AppStrings.addBranch,
-            onPressed: () async {
-              final id = await _myId(ref.read(restaurantRepositoryProvider));
-              if (id == null) return;
-              try {
-                await ref.read(restaurantRepositoryProvider).addBranch(
-                      restaurantId: id,
-                      name: _name.text.trim(),
-                      address: _address.text.trim(),
-                    );
-                _name.clear();
-                _address.clear();
-                ref.invalidate(_branchesProvider);
-              } catch (e) {
-                if (context.mounted) _toast(context, ApiException.formatError(e));
-              }
-            },
-          ),
-          branches.when(
-            loading: () => const SizedBox.shrink(),
-            error: (e, _) => Text(ApiException.formatError(e)),
-            data: (rows) => Column(
-              children: [
-                for (final row in rows)
-                  ListTile(
-                    title: Text(row['name'] as String? ?? ''),
-                    subtitle: Text(row['address'] as String? ?? ''),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-final _branchesProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
-  final id = await _myId(ref.read(restaurantRepositoryProvider));
-  if (id == null) return const [];
-  return ref.watch(restaurantRepositoryProvider).fetchBranches(id);
 });
 
 class OwnerOffersScreen extends ConsumerWidget {

@@ -31,6 +31,8 @@ class _ManagerRestaurantFormScreenState extends ConsumerState<ManagerRestaurantF
   final _name = TextEditingController();
   final _phone = TextEditingController();
   final _address = TextEditingController();
+  final _lat = TextEditingController();
+  final _lng = TextEditingController();
   final _ownerLogin = TextEditingController();
   final _ownerFullName = TextEditingController();
   final _ownerPassword = TextEditingController();
@@ -53,6 +55,8 @@ class _ManagerRestaurantFormScreenState extends ConsumerState<ManagerRestaurantF
     _name.dispose();
     _phone.dispose();
     _address.dispose();
+    _lat.dispose();
+    _lng.dispose();
     _ownerLogin.dispose();
     _ownerFullName.dispose();
     _ownerPassword.dispose();
@@ -73,6 +77,8 @@ class _ManagerRestaurantFormScreenState extends ConsumerState<ManagerRestaurantF
       _name.text = restaurant.name;
       _phone.text = restaurant.phone ?? '';
       _address.text = restaurant.branchAddress ?? '';
+      _lat.text = restaurant.latitude?.toString() ?? '';
+      _lng.text = restaurant.longitude?.toString() ?? '';
       _isActive = restaurant.isActive;
       _ownerLogin.text = _ownerDigits(restaurant.ownerLogin);
       _originalOwnerLogin = _ownerPhone(restaurant.ownerLogin) ?? '';
@@ -145,6 +151,28 @@ class _ManagerRestaurantFormScreenState extends ConsumerState<ManagerRestaurantF
                             labelText: AppStrings.restaurantAddress,
                           ),
                           maxLines: 2,
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        TextField(
+                          controller: _lat,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                            signed: true,
+                          ),
+                          decoration: const InputDecoration(
+                            labelText: AppStrings.latitudeLabel,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        TextField(
+                          controller: _lng,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                            signed: true,
+                          ),
+                          decoration: const InputDecoration(
+                            labelText: AppStrings.longitudeLabel,
+                          ),
                         ),
                       ],
                     ),
@@ -335,8 +363,37 @@ class _ManagerRestaurantFormScreenState extends ConsumerState<ManagerRestaurantF
     );
   }
 
+  double? _readCoord(String text) {
+    final trimmed = text.trim().replaceAll(',', '.');
+    if (trimmed.isEmpty) return null;
+    return double.tryParse(trimmed);
+  }
+
+  ({double? lat, double? lng})? _readLocation() {
+    final latText = _lat.text.trim();
+    final lngText = _lng.text.trim();
+    final lat = _readCoord(latText);
+    final lng = _readCoord(lngText);
+    final filled = latText.isNotEmpty || lngText.isNotEmpty;
+    final ok = lat != null &&
+        lng != null &&
+        lat >= -90 &&
+        lat <= 90 &&
+        lng >= -180 &&
+        lng <= 180;
+    if (filled && (latText.isEmpty || lngText.isEmpty || !ok)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text(AppStrings.coordinatesInvalid)),
+      );
+      return null;
+    }
+    return (lat: lat, lng: lng);
+  }
+
   Future<void> _save() async {
     if (_name.text.trim().isEmpty) return;
+    final location = _readLocation();
+    if (location == null) return;
 
     final digits = _ownerLogin.text.replaceAll(RegExp(r'\D'), '');
     final login = _ownerPhone(_ownerLogin.text);
@@ -373,6 +430,8 @@ class _ManagerRestaurantFormScreenState extends ConsumerState<ManagerRestaurantF
           kind: kind,
           phone: _phone.text.trim(),
           branchAddress: _address.text.trim(),
+          latitude: location.lat,
+          longitude: location.lng,
           isActive: _isActive,
           workingHours: hours,
         );
@@ -415,6 +474,8 @@ class _ManagerRestaurantFormScreenState extends ConsumerState<ManagerRestaurantF
           kind: kind,
           phone: _phone.text.trim(),
           branchAddress: _address.text.trim(),
+          latitude: location.lat,
+          longitude: location.lng,
           isActive: _isActive,
           ownerLogin: owner.login,
           ownerPassword: owner.password,

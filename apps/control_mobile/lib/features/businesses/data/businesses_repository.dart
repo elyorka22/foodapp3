@@ -84,6 +84,8 @@ class BusinessesRepository {
     String? branchAddress,
     String? cityId,
     bool? isActive,
+    double? latitude,
+    double? longitude,
   }) async {
     final res = await _dio.patch<Map<String, dynamic>>(
       ApiPaths.restaurant(id),
@@ -93,6 +95,8 @@ class BusinessesRepository {
         if (branchAddress != null) 'branchAddress': branchAddress,
         if (cityId != null) 'cityId': cityId,
         if (isActive != null) 'isActive': isActive,
+        if (latitude != null) 'latitude': latitude,
+        if (longitude != null) 'longitude': longitude,
       },
     );
     return ControlRestaurant.fromJson(res.data ?? <String, dynamic>{});

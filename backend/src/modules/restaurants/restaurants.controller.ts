@@ -242,7 +242,7 @@ export class RestaurantsController {
   @Post(':id/branches')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @ApiBearerAuth()
-  @Roles(UserRole.SUPER_ADMIN, UserRole.MANAGER, UserRole.BUSINESS)
+  @Roles(UserRole.SUPER_ADMIN, UserRole.MANAGER)
   createBranch(
     @Param('id') id: string,
     @Body() dto: CreateBranchDto,
@@ -254,7 +254,7 @@ export class RestaurantsController {
   @Patch(':id/branches/:branchId')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @ApiBearerAuth()
-  @Roles(UserRole.SUPER_ADMIN, UserRole.MANAGER, UserRole.BUSINESS)
+  @Roles(UserRole.SUPER_ADMIN, UserRole.MANAGER)
   updateBranch(
     @Param('id') id: string,
     @Param('branchId') branchId: string,
@@ -267,7 +267,7 @@ export class RestaurantsController {
   @Post(':id/branches/:branchId/primary')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @ApiBearerAuth()
-  @Roles(UserRole.SUPER_ADMIN, UserRole.MANAGER, UserRole.BUSINESS)
+  @Roles(UserRole.SUPER_ADMIN, UserRole.MANAGER)
   setPrimaryBranch(
     @Param('id') id: string,
     @Param('branchId') branchId: string,
@@ -279,7 +279,7 @@ export class RestaurantsController {
   @Delete(':id/branches/:branchId')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @ApiBearerAuth()
-  @Roles(UserRole.SUPER_ADMIN, UserRole.MANAGER, UserRole.BUSINESS)
+  @Roles(UserRole.SUPER_ADMIN, UserRole.MANAGER)
   deleteBranch(
     @Param('id') id: string,
     @Param('branchId') branchId: string,

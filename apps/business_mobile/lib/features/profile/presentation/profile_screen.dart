@@ -100,7 +100,6 @@ class ProfileScreen extends ConsumerWidget {
                 _OwnerLink(Icons.payments_outlined, AppColors.greenTint, AppColors.green, AppStrings.money, () => context.push(AppRoutes.ownerMoney)),
                 _OwnerLink(Icons.star_outline, AppColors.saffronTint, AppColors.saffronInk, AppStrings.reviews, () => context.push(AppRoutes.ownerReviews)),
                 _OwnerLink(Icons.group_outlined, AppColors.tealTint, AppColors.teal, AppStrings.staff, () => context.push(AppRoutes.ownerStaff)),
-                _OwnerLink(Icons.place_outlined, AppColors.surface2, AppColors.ink, AppStrings.branches, () => context.push(AppRoutes.ownerBranches)),
               ],
               const SizedBox(height: AppSpacing.lg),
               _OwnerLink(Icons.notifications_none, AppColors.primaryTint, AppColors.primary, AppStrings.notifications, () => context.push(AppRoutes.notifications)),

@@ -126,14 +126,12 @@ class RestaurantRepository {
     required String name,
     String? phone,
     String? description,
-    String? address,
     String? logoUrl,
   }) async {
     await _dio.patch(ApiPaths.restaurant(id), data: {
       'name': name,
       if (phone != null && phone.isNotEmpty) 'phone': phone,
       if (description != null) 'description': description,
-      if (address != null && address.isNotEmpty) 'branchAddress': address,
       if (logoUrl != null && logoUrl.isNotEmpty) 'logoUrl': logoUrl,
     });
   }
@@ -217,34 +215,6 @@ class RestaurantRepository {
       ApiPaths.restaurantReviewReply(restaurantId, reviewId),
       data: {'reply': reply},
     );
-  }
-
-  Future<List<Map<String, dynamic>>> fetchBranches(String restaurantId) async {
-    final res = await _dio.get<dynamic>(ApiPaths.restaurantBranches(restaurantId));
-    return parseListResponse(res.data);
-  }
-
-  Future<void> addBranch({
-    required String restaurantId,
-    required String name,
-    required String address,
-  }) async {
-    final current = await _dio.get<Map<String, dynamic>>(ApiPaths.restaurant(restaurantId));
-    final json = current.data ?? {};
-    final cityId = json['cityId'] as String?;
-    if (cityId == null || cityId.isEmpty) {
-      throw Exception('Shahar topilmadi');
-    }
-    final branch = json['branch'] as Map<String, dynamic>?;
-    final lat = parseDouble(branch?['latitude'] ?? json['latitude']) ?? 41.311081;
-    final lng = parseDouble(branch?['longitude'] ?? json['longitude']) ?? 69.279737;
-    await _dio.post(ApiPaths.restaurantBranches(restaurantId), data: {
-      'name': name,
-      'address': address,
-      'cityId': cityId,
-      'latitude': lat,
-      'longitude': lng,
-    });
   }
 
   Future<void> enrollCatalog(String restaurantId) async {
