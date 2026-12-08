@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
-import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
-import '../../core/utils/image_framing.dart';
+import '../../core/utils/format_sum.dart';
 import '../../core/utils/image_url.dart';
 import '../../core/utils/restaurant_card_meta.dart';
 import '../../shared/models/restaurant_model.dart';
 
-/// Wide Yandex-style restaurant row for the full restaurants list.
+/// Compact restaurant row: logo, name, rating, time and minimum order.
 class RestaurantListCard extends StatelessWidget {
   const RestaurantListCard({
     super.key,
@@ -23,117 +22,147 @@ class RestaurantListCard extends StatelessWidget {
     final delivery = restaurantDeliveryLabel(restaurant);
     final rating = restaurant.averageRating;
     final minOrder = restaurant.minOrderAmount;
-    String? minLabel;
-    if (minOrder != null) {
-      minLabel = AppStrings.orderFromAmount(minOrder.round().toString());
-    }
+    final meta = [
+      delivery,
+      if (minOrder != null) '${formatSum(minOrder)}dan',
+    ].join(' · ');
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AspectRatio(
-            aspectRatio: 16 / 10,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(20),
-              child: _cover(),
-            ),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      restaurant.name.toUpperCase(),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.subtitle.copyWith(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 16,
-                        letterSpacing: -0.2,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        const Icon(Icons.directions_walk, size: 15, color: AppColors.textMuted),
-                        const SizedBox(width: 4),
-                        Expanded(
-                          child: Text(
-                            [
-                              delivery,
-                              if (minLabel != null) minLabel,
-                            ].join(' · '),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTypography.caption.copyWith(
-                              color: AppColors.textSecondary,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 13,
-                            ),
+      borderRadius: BorderRadius.circular(16),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _Logo(restaurant: restaurant),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          restaurant.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.subtitle.copyWith(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 16,
+                            height: 1.2,
                           ),
                         ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              if (rating != null) ...[
-                const SizedBox(width: 8),
-                Row(
-                  children: [
-                    const Icon(Icons.star_rounded, size: 14, color: Color(0xFFFBBF24)),
-                    const SizedBox(width: 2),
-                    Text(
-                      rating.toStringAsFixed(1).replaceAll('.', ','),
-                      style: AppTypography.caption.copyWith(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 13,
-                        color: AppColors.textPrimary,
                       ),
-                    ),
-                  ],
-                ),
-              ],
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _cover() {
-    final resolved = resolveImageUrl(restaurant.coverUrl ?? restaurant.logoUrl);
-    if (resolved != null && resolved.isNotEmpty) {
-      return FramedCoverImage(
-        imageUrl: resolved,
-        imageScale: restaurant.coverScale,
-        imagePositionX: restaurant.coverPositionX,
-        imagePositionY: restaurant.coverPositionY,
-        error: _placeholder(),
-      );
-    }
-    return _placeholder();
-  }
-
-  Widget _placeholder() {
-    return ColoredBox(
-      color: const Color(0xFF3F3F46),
-      child: Center(
-        child: Text(
-          restaurant.name.isNotEmpty ? restaurant.name[0].toUpperCase() : 'R',
-          style: AppTypography.display.copyWith(
-            color: Colors.white.withValues(alpha: 0.35),
-            fontSize: 48,
-          ),
+                      if (rating != null) ...[
+                        const SizedBox(width: 8),
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.star_rounded,
+                              size: 16,
+                              color: Color(0xFFFBBF24),
+                            ),
+                            const SizedBox(width: 2),
+                            Text(
+                              rating.toStringAsFixed(1).replaceAll('.', ','),
+                              style: AppTypography.caption.copyWith(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 14,
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.bolt_rounded,
+                        size: 16,
+                        color: AppColors.textMuted,
+                      ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          meta,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.caption.copyWith(
+                            color: AppColors.textSecondary,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
+}
+
+class _Logo extends StatelessWidget {
+  const _Logo({required this.restaurant});
+
+  final RestaurantModel restaurant;
+
+  @override
+  Widget build(BuildContext context) {
+    final resolved = resolveImageUrl(restaurant.logoUrl ?? restaurant.coverUrl);
+    final letter = restaurant.name.isNotEmpty ? restaurant.name[0].toUpperCase() : 'R';
+    final fallback = ColoredBox(
+      color: _tileColor(restaurant.name),
+      child: Center(
+        child: Text(
+          letter,
+          style: AppTypography.subtitle.copyWith(
+            color: Colors.white,
+            fontSize: 22,
+          ),
+        ),
+      ),
+    );
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: SizedBox(
+        width: 68,
+        height: 68,
+        child: resolved == null || resolved.isEmpty
+            ? fallback
+            : Image.network(
+                resolved,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => fallback,
+              ),
+      ),
+    );
+  }
+}
+
+Color _tileColor(String name) {
+  const colors = [
+    Color(0xFF16A34A),
+    Color(0xFF1D4ED8),
+    Color(0xFFDC2626),
+    Color(0xFFEA580C),
+    Color(0xFF0F766E),
+    Color(0xFF7C3AED),
+  ];
+  var hash = 0;
+  for (final code in name.codeUnits) {
+    hash = (hash + code) % colors.length;
+  }
+  return colors[hash];
 }

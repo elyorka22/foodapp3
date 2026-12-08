@@ -1,27 +1,29 @@
 'use client';
 
 import Link from 'next/link';
-import { PersonStanding, Star } from 'lucide-react';
+import { Bolt, Star } from 'lucide-react';
 import { clsx } from 'clsx';
 import { resolveImageUrl } from '@/lib/image-url';
-import { CoverFramedImage } from '@/components/ui/cover-framed-image';
+import { formatSum } from '@/lib/format-sum';
 import { restaurantDeliveryLabel } from '@/lib/restaurant-card-meta';
 import { restaurantPublicPath } from '@/lib/restaurant-url';
-import { uz } from '@/lib/uz';
 import type { HomeRestaurant } from '@/hooks/use-home-data';
 
-const FALLBACK = [
-  'bg-[#3F3F46]',
-  'bg-[#52525B]',
-  'bg-[#27272A]',
-  'bg-[#1C1917]',
+const TILES = [
+  'bg-emerald-600',
+  'bg-blue-700',
+  'bg-red-600',
+  'bg-orange-600',
+  'bg-teal-700',
+  'bg-violet-600',
 ] as const;
 
-function minOrderLabel(amount: string | number | null | undefined): string | null {
-  if (amount == null || amount === '') return null;
-  const n = Number(amount);
-  if (!Number.isFinite(n) || n < 0) return null;
-  return uz.orderFromAmount(Math.round(n).toLocaleString('uz-UZ'));
+function tileClass(name: string): string {
+  let hash = 0;
+  for (let i = 0; i < name.length; i += 1) {
+    hash = (hash + name.charCodeAt(i)) % TILES.length;
+  }
+  return TILES[hash];
 }
 
 type Props = {
@@ -29,62 +31,62 @@ type Props = {
   index?: number;
 };
 
-export function RestaurantListCard({ restaurant, index = 0 }: Props) {
-  const imageUrl = resolveImageUrl(restaurant.coverUrl ?? restaurant.logoUrl);
+export function RestaurantListCard({ restaurant }: Props) {
+  const imageUrl = resolveImageUrl(restaurant.logoUrl ?? restaurant.coverUrl);
   const href = restaurantPublicPath(restaurant);
   const delivery = restaurantDeliveryLabel(restaurant);
   const rating =
     restaurant.averageRating != null && !Number.isNaN(Number(restaurant.averageRating))
       ? Number(restaurant.averageRating).toFixed(1).replace('.', ',')
       : null;
-  const minOrder = minOrderLabel(restaurant.minOrderAmount);
+  const minOrder =
+    restaurant.minOrderAmount != null && restaurant.minOrderAmount !== ''
+      ? Number(restaurant.minOrderAmount)
+      : null;
+  const minLabel =
+    minOrder != null && Number.isFinite(minOrder) && minOrder >= 0
+      ? `${formatSum(minOrder)}dan`
+      : null;
+  const letter = restaurant.name.charAt(0).toUpperCase() || 'R';
 
   return (
-    <Link href={href} className="block transition active:scale-[0.99]">
-      <div className="relative aspect-[16/10] overflow-hidden rounded-[20px] bg-zinc-200 ring-1 ring-black/[0.04]">
+    <Link href={href} className="flex items-start gap-3 py-1 active:opacity-80">
+      <div className="relative h-[68px] w-[68px] shrink-0 overflow-hidden rounded-2xl bg-zinc-200">
         {imageUrl ? (
-          <CoverFramedImage
-            src={imageUrl}
-            alt={restaurant.name}
-            imageScale={restaurant.coverScale}
-            imagePositionX={restaurant.coverPositionX}
-            imagePositionY={restaurant.coverPositionY}
-            sizes="(max-width: 430px) 100vw, 512px"
-            priority={index < 2}
-          />
+          // Logos are small remote files; a plain img keeps the row simple.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={imageUrl} alt="" className="h-full w-full object-cover" />
         ) : (
           <div
             className={clsx(
-              'absolute inset-0 flex items-center justify-center',
-              FALLBACK[index % FALLBACK.length],
+              'flex h-full w-full items-center justify-center text-[22px] font-extrabold text-white',
+              tileClass(restaurant.name),
             )}
           >
-            <span className="text-5xl font-black text-white/35">
-              {restaurant.name.charAt(0)}
-            </span>
+            {letter}
           </div>
         )}
       </div>
 
-      <div className="mt-2.5 flex items-start justify-between gap-3 px-0.5">
-        <div className="min-w-0 flex-1">
-          <h3 className="truncate text-[16px] font-extrabold uppercase tracking-tight text-zinc-900">
+      <div className="min-w-0 flex-1 pt-0.5">
+        <div className="flex items-start justify-between gap-2">
+          <h3 className="line-clamp-2 text-[16px] font-extrabold leading-tight text-zinc-900">
             {restaurant.name}
           </h3>
-          <p className="mt-1 flex items-center gap-1 text-[13px] font-medium text-zinc-500">
-            <PersonStanding size={15} className="shrink-0 text-zinc-400" aria-hidden />
-            <span className="truncate">
-              {delivery}
-              {minOrder ? ` · ${minOrder}` : ''}
+          {rating ? (
+            <span className="inline-flex shrink-0 items-center gap-0.5 text-[14px] font-bold text-zinc-900">
+              <Star size={15} className="fill-amber-400 text-amber-400" strokeWidth={0} />
+              {rating}
             </span>
-          </p>
+          ) : null}
         </div>
-        {rating ? (
-          <span className="inline-flex shrink-0 items-center gap-0.5 pt-0.5 text-[13px] font-semibold text-zinc-800">
-            <Star size={13} className="fill-amber-400 text-amber-400" strokeWidth={0} />
-            {rating}
+        <p className="mt-1.5 flex items-center gap-1 text-[13px] font-semibold text-zinc-500">
+          <Bolt size={15} className="shrink-0 text-zinc-400" aria-hidden />
+          <span className="truncate">
+            {delivery}
+            {minLabel ? ` · ${minLabel}` : ''}
           </span>
-        ) : null}
+        </p>
       </div>
     </Link>
   );

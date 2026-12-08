@@ -212,13 +212,15 @@ export default function RestaurantsPage() {
         </section>
       ) : null}
 
-      <section className="mt-5 space-y-5 px-4">
+      <section className="mt-4 space-y-3 px-4">
         {restaurantsQuery.isLoading &&
           [1, 2, 3].map((i) => (
-            <div key={i} className="space-y-2">
-              <Skeleton className="aspect-[16/10] w-full rounded-[20px] shadow-none" />
-              <Skeleton className="h-4 w-40 shadow-none" />
-              <Skeleton className="h-3 w-56 shadow-none" />
+            <div key={i} className="flex items-start gap-3">
+              <Skeleton className="h-[68px] w-[68px] shrink-0 rounded-2xl shadow-none" />
+              <div className="flex-1 space-y-2 pt-1">
+                <Skeleton className="h-4 w-40 shadow-none" />
+                <Skeleton className="h-3 w-56 shadow-none" />
+              </div>
             </div>
           ))}
 
@@ -241,8 +243,8 @@ export default function RestaurantsPage() {
 
         {!restaurantsQuery.isLoading &&
           !restaurantsQuery.isError &&
-          filtered.map((r, i) => (
-            <RestaurantListCard key={r.id} restaurant={r} index={i} />
+          filtered.map((r) => (
+            <RestaurantListCard key={r.id} restaurant={r} />
           ))}
 
         {!restaurantsQuery.isLoading &&

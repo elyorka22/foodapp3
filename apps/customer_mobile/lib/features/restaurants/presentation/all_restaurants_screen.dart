@@ -155,7 +155,7 @@ class _AllRestaurantsScreenState extends ConsumerState<AllRestaurantsScreen> {
                     sliver: SliverList.separated(
                       itemCount: filtered.length,
                       separatorBuilder: (_, __) =>
-                          const SizedBox(height: AppSpacing.lg),
+                          const SizedBox(height: AppSpacing.sm),
                       itemBuilder: (_, i) {
                         final r = filtered[i];
                         return RestaurantListCard(
