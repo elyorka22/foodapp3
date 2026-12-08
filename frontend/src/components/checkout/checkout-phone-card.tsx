@@ -22,6 +22,7 @@ export function CheckoutPhoneCard({ phone, onPhoneChange }: Props) {
         value={phone}
         onChange={onPhoneChange}
       />
+      <p className="mt-2 text-[13px] leading-snug text-zinc-500">{uz.checkoutPhoneHint}</p>
     </div>
   );
 }

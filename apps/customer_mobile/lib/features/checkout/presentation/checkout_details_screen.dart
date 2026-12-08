@@ -122,6 +122,11 @@ class _CheckoutDetailsScreenState extends ConsumerState<CheckoutDetailsScreen> {
               ref.read(checkoutProvider.notifier).setError(null);
             },
           ),
+          const SizedBox(height: 8),
+          Text(
+            AppStrings.checkoutPhoneCourierHint,
+            style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
+          ),
           if (checkout.error != null) ...[
             const SizedBox(height: AppSpacing.md),
             Text(

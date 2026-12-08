@@ -97,6 +97,7 @@ export const uz = {
   invalidPromo: 'Promo kod noto\'g\'ri',
   phone: 'Telefon',
   phoneHint: '90 123 45 67',
+  checkoutPhoneHint: 'Kuryer siz bilan bog\'lanishi uchun raqam qoldiring',
   deliveryAddress: 'Yetkazish manzili',
   deliveryAddressOptional: 'Manzil (ixtiyoriy — yetkazishni aniqlashtirish uchun)',
   sendLocation: 'Joylashuvni yuborish',

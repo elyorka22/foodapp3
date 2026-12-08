@@ -209,6 +209,8 @@ abstract final class AppStrings {
   static const placeOrder = 'Buyurtmani tasdiqlash';
   static String checkoutPlaceOrderWithTotal(String total) => '🛵 ${total}ga buyurtma berish';
   static const checkoutEnterPhone = 'Telefon raqamini kiriting';
+  static const checkoutPhoneCourierHint =
+      "Kuryer siz bilan bog'lanishi uchun raqam qoldiring";
   static const checkoutPhoneEntered = 'Raqam kiritildi';
   static const checkoutPlaceOrder = 'Buyurtmani rasmiylashtirish';
   static const phoneRequiredForOrders = 'Buyurtma uchun telefon raqam kerak';

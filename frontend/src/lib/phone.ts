@@ -3,8 +3,12 @@ export const UZ_PHONE_PREFIX = '+998';
 
 /** Local digits only (max 9), stripping country / trunk prefixes. */
 export function extractUzLocalDigits(phone: string): string {
-  let digits = phone.replace(/\D/g, '');
-  if (digits.startsWith('998')) {
+  const trimmed = phone.trim();
+  let digits = trimmed.replace(/\D/g, '');
+  const hasCountryPrefix = trimmed.startsWith('+');
+  // A local number may start with 998 (the user typed 99, then 8).
+  // Drop 998 only when it is the country code: "+998…" or a pasted full number.
+  if ((hasCountryPrefix || digits.length > 9) && digits.startsWith('998')) {
     digits = digits.slice(3);
   } else if (digits.length === 10 && digits.startsWith('8')) {
     digits = digits.slice(1);
