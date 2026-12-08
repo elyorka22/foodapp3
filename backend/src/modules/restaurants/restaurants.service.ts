@@ -471,6 +471,7 @@ export class RestaurantsService {
         }),
       },
       include: {
+        businessType: true,
         branches: { where: { deletedAt: null, ...(!user && { isActive: true }) } },
         _count: { select: { products: { where: { deletedAt: null } } } },
       },
@@ -499,11 +500,20 @@ export class RestaurantsService {
     }
 
     return {
-      ...restaurant,
+      id: restaurant.id,
+      name: restaurant.name,
+      slug: restaurant.slug,
+      kind: resolveBusinessKind(restaurant),
+      description: restaurant.description,
+      logoUrl: restaurant.logoUrl,
+      coverUrl: restaurant.coverUrl,
+      phone: restaurant.phone,
+      isActive: restaurant.isActive,
       commissionRate: Number(restaurant.commissionRate),
       branchAddress: branch?.address ?? null,
       latitude: branch ? Number(branch.latitude) : null,
       longitude: branch ? Number(branch.longitude) : null,
+      businessType: restaurant.businessType,
       ownerLogin,
       ownerFullName,
       /** Passwords are never returned; set a new password via update/owner-account. */

@@ -15,6 +15,7 @@ import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/food_app_button.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/screen_header.dart';
+import '../../../shared/models/restaurant_model.dart';
 import '../../restaurant/data/restaurant_repository.dart';
 import '../data/products_repository.dart';
 import 'product_form_screen.dart';
@@ -34,9 +35,12 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final businessId = widget.restaurantId ?? ref.watch(_myRestaurantIdProvider).valueOrNull;
+    final mine = widget.restaurantId == null ? ref.watch(_myRestaurantProvider) : null;
+    final businessId = widget.restaurantId ?? mine?.valueOrNull?.id;
     final products = ref.watch(_productsProvider(businessId));
-    final businessKind = ref.watch(_businessKindProvider(businessId));
+    final isStore = widget.restaurantId != null
+        ? (ref.watch(_businessKindProvider(businessId)).valueOrNull ?? false)
+        : (mine?.valueOrNull?.isStore ?? false);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -45,7 +49,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
           : null,
       floatingActionButton: businessId != null
           ? FloatingActionButton.extended(
-              onPressed: () => _openProductForm(businessId),
+              onPressed: () => _openProductForm(businessId, isStore: isStore),
               icon: const Icon(Icons.add),
               label: const Text(AppStrings.addProduct),
             )
@@ -53,7 +57,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(_productsProvider(businessId));
-          ref.invalidate(_myRestaurantIdProvider);
+          ref.invalidate(_myRestaurantProvider);
           ref.invalidate(_businessKindProvider(businessId));
         },
         child: ListView(
@@ -64,7 +68,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                 title: AppStrings.menu,
                 subtitle: AppStrings.menuSubtitle,
               ),
-            if (businessId != null && (businessKind.valueOrNull ?? false))
+            if (businessId != null && isStore)
               Padding(
                 padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.md),
                 child: FoodAppButton(
@@ -73,7 +77,17 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                   onPressed: () => context.push(AppRoutes.ownerOffers),
                 ),
               ),
-            if (businessId == null)
+            if (widget.restaurantId == null && mine != null && mine.isLoading)
+              const Padding(
+                padding: EdgeInsets.all(48),
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else if (widget.restaurantId == null && mine != null && mine.hasError)
+              ErrorState(
+                message: ApiException.formatError(mine.error!),
+                onRetry: () => ref.invalidate(_myRestaurantProvider),
+              )
+            else if (businessId == null)
               const EmptyState(
                 icon: Icons.restaurant_menu_outlined,
                 title: AppStrings.noProducts,
@@ -96,7 +110,6 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                       subtitle: 'Birinchi mahsulotni qo\'shing',
                     );
                   }
-                  final isStore = businessKind.valueOrNull ?? false;
                   return Padding(
                     padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
                     child: Column(
@@ -105,7 +118,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                             (p) => _ProductTile(
                               product: p,
                               isLoading: _actingId == p.id,
-                              onEdit: () => _openProductForm(businessId, existing: p),
+                              onEdit: () => _openProductForm(businessId, isStore: isStore, existing: p),
                               onToggle: () => _toggleAvailability(p, businessId, isStore),
                               onDelete: () => _deleteProduct(p, businessId),
                             ),
@@ -121,10 +134,18 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
     );
   }
 
-  Future<void> _openProductForm(String businessId, {ProductModel? existing}) async {
+  Future<void> _openProductForm(
+    String businessId, {
+    required bool isStore,
+    ProductModel? existing,
+  }) async {
     final saved = await context.push<bool>(
       AppRoutes.productForm,
-      extra: ProductFormArgs(businessId: businessId, existing: existing),
+      extra: ProductFormArgs(
+        businessId: businessId,
+        existing: existing,
+        isStore: isStore,
+      ),
     );
     if (saved == true && mounted) {
       ref.invalidate(_productsProvider(businessId));
@@ -293,9 +314,8 @@ class _ProductTile extends StatelessWidget {
   }
 }
 
-final _myRestaurantIdProvider = FutureProvider.autoDispose<String?>((ref) async {
-  final restaurant = await ref.watch(restaurantRepositoryProvider).fetchMyRestaurant();
-  return restaurant?.id;
+final _myRestaurantProvider = FutureProvider.autoDispose<RestaurantModel?>((ref) async {
+  return ref.watch(restaurantRepositoryProvider).fetchMyRestaurant();
 });
 
 final _businessKindProvider = FutureProvider.autoDispose.family<bool, String?>(

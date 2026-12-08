@@ -329,7 +329,8 @@ export class ProductsService {
     const mapped = data.map((p) => ({
       ...p,
       price: Number(p.price),
-      comparePrice: p.comparePrice ? Number(p.comparePrice) : null,
+      comparePrice: p.comparePrice != null ? Number(p.comparePrice) : null,
+      defaultPrice: p.defaultPrice != null ? Number(p.defaultPrice) : null,
       category: p.dishCategory ?? p.productCategory ?? null,
     }));
 

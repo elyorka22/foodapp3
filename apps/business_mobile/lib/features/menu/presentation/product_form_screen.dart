@@ -15,7 +15,6 @@ import '../../../core/utils/safe_area_padding.dart';
 import '../../../shared/models/category_model.dart';
 import '../../../shared/models/product_model.dart';
 import '../../../shared/widgets/food_app_button.dart';
-import '../../restaurant/data/restaurant_repository.dart';
 import '../data/categories_repository.dart';
 import '../data/products_repository.dart';
 import '../data/upload_repository.dart';
@@ -24,10 +23,12 @@ class ProductFormArgs {
   const ProductFormArgs({
     required this.businessId,
     this.existing,
+    this.isStore = false,
   });
 
   final String businessId;
   final ProductModel? existing;
+  final bool isStore;
 }
 
 class ProductFormScreen extends ConsumerStatefulWidget {
@@ -49,6 +50,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   bool _initialized = false;
   bool _isStore = false;
   bool _isAvailable = true;
+  String? _error;
   String? _categoryId;
   String? _imageUrl;
   String? _localImagePath;
@@ -66,15 +68,16 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
 
   Future<void> _load() async {
     final existing = widget.args.existing;
-    final restaurant = await ref
-        .read(restaurantRepositoryProvider)
-        .fetchRestaurant(widget.args.businessId);
-    final categories = await ref
-        .read(categoriesRepositoryProvider)
-        .fetchForBusiness(widget.args.businessId);
-
-    _isStore = restaurant.isStore;
-    _categories = categories;
+    _isStore = widget.args.isStore;
+    try {
+      _categories = await ref
+          .read(categoriesRepositoryProvider)
+          .fetchForBusiness(widget.args.businessId);
+      _error = null;
+    } catch (e) {
+      _categories = [];
+      _error = ApiException.formatError(e);
+    }
 
     if (existing != null) {
       _name.text = existing.name;
@@ -172,6 +175,26 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
       body: SafeArea(
         child: !_initialized
             ? const Center(child: CircularProgressIndicator())
+            : _error != null
+            ? Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.xxl),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(_error!, textAlign: TextAlign.center),
+                      const SizedBox(height: AppSpacing.lg),
+                      FoodAppButton(
+                        label: AppStrings.retry,
+                        onPressed: () {
+                          setState(() => _initialized = false);
+                          _load();
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              )
             : SingleChildScrollView(
                 padding: scrollSafePadding(
                   context,

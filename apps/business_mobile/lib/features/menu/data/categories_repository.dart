@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/api_paths.dart';
 import '../../../core/network/dio_client.dart';
+import '../../../core/utils/json_parse.dart';
 import '../../../shared/models/category_model.dart';
 
 final categoriesRepositoryProvider = Provider<CategoriesRepository>((ref) {
@@ -15,13 +16,10 @@ class CategoriesRepository {
 
   /// Dish categories for restaurants, store categories when [businessId] is a shop.
   Future<List<CategoryModel>> fetchForBusiness(String businessId) async {
-    final res = await _dio.get<List<dynamic>>(
+    final res = await _dio.get<dynamic>(
       ApiPaths.categories,
       queryParameters: {'businessId': businessId},
     );
-    return (res.data ?? [])
-        .whereType<Map<String, dynamic>>()
-        .map(CategoryModel.fromJson)
-        .toList();
+    return parseListResponse(res.data).map(CategoryModel.fromJson).toList();
   }
 }
