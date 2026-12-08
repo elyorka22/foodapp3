@@ -121,6 +121,152 @@ class RestaurantRepository {
     return RestaurantStatsModel.fromJson(res.data!);
   }
 
+  Future<void> updatePlace({
+    required String id,
+    required String name,
+    String? phone,
+    String? description,
+    String? address,
+    String? logoUrl,
+  }) async {
+    await _dio.patch(ApiPaths.restaurant(id), data: {
+      'name': name,
+      if (phone != null && phone.isNotEmpty) 'phone': phone,
+      if (description != null) 'description': description,
+      if (address != null && address.isNotEmpty) 'branchAddress': address,
+      if (logoUrl != null && logoUrl.isNotEmpty) 'logoUrl': logoUrl,
+    });
+  }
+
+  Future<void> saveWeeklyHours(
+    String restaurantId, {
+    required String closedFrom,
+    required String closedUntil,
+    required bool closedSunday,
+  }) async {
+    final hours = buildWeeklyHours(
+      closedFrom: closedFrom,
+      closedUntil: closedUntil,
+      closedSunday: closedSunday,
+    );
+    await _dio.post(
+      ApiPaths.restaurantWorkingHours(restaurantId),
+      data: {'hours': hours.map((h) => h.toJson()).toList()},
+    );
+  }
+
+  Future<List<Map<String, dynamic>>> fetchHolidays(String restaurantId) async {
+    final res = await _dio.get<dynamic>(ApiPaths.restaurantHolidays(restaurantId));
+    return parseListResponse(res.data);
+  }
+
+  Future<void> addHoliday(String restaurantId, String date, String reason) async {
+    await _dio.post(ApiPaths.restaurantHolidays(restaurantId), data: {
+      'date': date,
+      if (reason.isNotEmpty) 'reason': reason,
+    });
+  }
+
+  Future<void> removeHoliday(String restaurantId, String holidayId) async {
+    await _dio.delete(ApiPaths.restaurantHoliday(restaurantId, holidayId));
+  }
+
+  Future<void> setPause(String restaurantId, int minutes) async {
+    await _dio.post(ApiPaths.restaurantPause(restaurantId), data: {'minutes': minutes});
+  }
+
+  Future<Map<String, dynamic>> fetchFinance(String restaurantId) async {
+    final res = await _dio.get<Map<String, dynamic>>(ApiPaths.restaurantFinance(restaurantId));
+    return res.data ?? {};
+  }
+
+  Future<List<Map<String, dynamic>>> fetchEarnings(String restaurantId) async {
+    final res = await _dio.get<dynamic>(ApiPaths.restaurantEarnings(restaurantId));
+    return parseListResponse(res.data);
+  }
+
+  Future<List<Map<String, dynamic>>> fetchStaff(String restaurantId) async {
+    final res = await _dio.get<dynamic>(ApiPaths.restaurantStaff(restaurantId));
+    return parseListResponse(res.data);
+  }
+
+  Future<void> addStaff({
+    required String restaurantId,
+    required String fullName,
+    required String phone,
+    required String password,
+  }) async {
+    await _dio.post(ApiPaths.restaurantStaff(restaurantId), data: {
+      'fullName': fullName,
+      'phone': phone,
+      'password': password,
+    });
+  }
+
+  Future<void> removeStaff(String restaurantId, String userId) async {
+    await _dio.delete(ApiPaths.restaurantStaffUser(restaurantId, userId));
+  }
+
+  Future<List<Map<String, dynamic>>> fetchReviews(String restaurantId) async {
+    final res = await _dio.get<dynamic>(ApiPaths.restaurantReviews(restaurantId));
+    return parseListResponse(res.data);
+  }
+
+  Future<void> replyToReview(String restaurantId, String reviewId, String reply) async {
+    await _dio.post(
+      ApiPaths.restaurantReviewReply(restaurantId, reviewId),
+      data: {'reply': reply},
+    );
+  }
+
+  Future<List<Map<String, dynamic>>> fetchBranches(String restaurantId) async {
+    final res = await _dio.get<dynamic>(ApiPaths.restaurantBranches(restaurantId));
+    return parseListResponse(res.data);
+  }
+
+  Future<void> addBranch({
+    required String restaurantId,
+    required String name,
+    required String address,
+  }) async {
+    final current = await _dio.get<Map<String, dynamic>>(ApiPaths.restaurant(restaurantId));
+    final json = current.data ?? {};
+    final cityId = json['cityId'] as String?;
+    if (cityId == null || cityId.isEmpty) {
+      throw Exception('Shahar topilmadi');
+    }
+    final branch = json['branch'] as Map<String, dynamic>?;
+    final lat = parseDouble(branch?['latitude'] ?? json['latitude']) ?? 41.311081;
+    final lng = parseDouble(branch?['longitude'] ?? json['longitude']) ?? 69.279737;
+    await _dio.post(ApiPaths.restaurantBranches(restaurantId), data: {
+      'name': name,
+      'address': address,
+      'cityId': cityId,
+      'latitude': lat,
+      'longitude': lng,
+    });
+  }
+
+  Future<void> enrollCatalog(String restaurantId) async {
+    await _dio.post(ApiPaths.enrollCatalog, data: {'businessId': restaurantId});
+  }
+
+  Future<List<Map<String, dynamic>>> fetchOffers(String restaurantId) async {
+    final res = await _dio.get<dynamic>(
+      ApiPaths.productOffers,
+      queryParameters: {'businessId': restaurantId},
+    );
+    return parseListResponse(res.data);
+  }
+
+  Future<void> updateOffer(String offerId, {num? price, bool? isAvailable, bool? isListed}) async {
+    await _dio.patch(ApiPaths.productOffer(offerId), data: {
+      if (price != null) 'price': price,
+      if (isAvailable != null) 'isAvailable': isAvailable,
+      if (isListed != null) 'isListed': isListed,
+    });
+  }
+
   Future<List<WorkingHourModel>> fetchWorkingHours(String restaurantId) async {
     final res = await _dio.get<List<dynamic>>(ApiPaths.restaurantWorkingHours(restaurantId));
     return (res.data ?? [])

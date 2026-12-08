@@ -822,6 +822,9 @@ export class RestaurantsService {
       data.city = { connect: { id: cityId } };
     }
     if (dto.commissionRate !== undefined) {
+      if (user.role === UserRole.BUSINESS) {
+        throw new ForbiddenException('Commission is set by the platform');
+      }
       data.commissionRate = dto.commissionRate;
     }
     if (slugInput !== undefined) {
@@ -1337,6 +1340,183 @@ export class RestaurantsService {
       entityId: id,
     });
     return deleted;
+  }
+
+  async setPause(id: string, minutes: number, user: JwtPayload) {
+    this.assertRestaurantAccess(id, user);
+    const pausedUntil =
+      minutes > 0 ? new Date(Date.now() + minutes * 60 * 1000) : null;
+    return this.prisma.business.update({
+      where: { id },
+      data: { pausedUntil },
+      select: { id: true, pausedUntil: true },
+    });
+  }
+
+  async listEarnings(id: string, user: JwtPayload) {
+    this.assertRestaurantAccess(id, user);
+    const rows = await this.prisma.order.findMany({
+      where: { businessId: id, deletedAt: null, status: OrderStatus.DELIVERED },
+      orderBy: { deliveredAt: 'desc' },
+      take: 50,
+      select: {
+        id: true,
+        orderNumber: true,
+        deliveredAt: true,
+        subtotal: true,
+        commissionAmount: true,
+      },
+    });
+    return rows.map((row) => {
+      const gross = Number(row.subtotal);
+      const commission = Number(row.commissionAmount);
+      return {
+        id: row.id,
+        orderNumber: row.orderNumber,
+        deliveredAt: row.deliveredAt,
+        gross,
+        commission,
+        net: gross - commission,
+      };
+    });
+  }
+
+  async listStaff(id: string, user: JwtPayload) {
+    this.assertRestaurantAccess(id, user);
+    const rows = await this.prisma.businessStaff.findMany({
+      where: { businessId: id, deletedAt: null },
+      include: {
+        user: { select: { id: true, fullName: true, phone: true, isActive: true } },
+      },
+      orderBy: { createdAt: 'asc' },
+    });
+    return rows.map((row) => ({
+      id: row.id,
+      userId: row.userId,
+      position: row.position,
+      fullName: row.user.fullName,
+      phone: row.user.phone,
+      isActive: row.user.isActive,
+    }));
+  }
+
+  async addStaff(
+    id: string,
+    input: { fullName: string; phone: string; password: string },
+    user: JwtPayload,
+  ) {
+    this.assertRestaurantAccess(id, user);
+    const phone = normalizePhone(input.phone);
+    const existing = await this.prisma.user.findFirst({
+      where: { deletedAt: null, phone },
+    });
+    if (existing) {
+      throw new ConflictException('User with this phone already exists');
+    }
+    const passwordHash = await this.auth.hashPassword(input.password);
+    const created = await this.prisma.user.create({
+      data: {
+        phone,
+        fullName: input.fullName.trim(),
+        role: UserRole.BUSINESS,
+        passwordHash,
+        businessStaff: {
+          create: { businessId: id, position: 'Xodim' },
+        },
+      },
+      select: { id: true, fullName: true, phone: true },
+    });
+    return created;
+  }
+
+  async removeStaff(id: string, staffUserId: string, user: JwtPayload) {
+    this.assertRestaurantAccess(id, user);
+    if (staffUserId === user.sub) {
+      throw new BadRequestException('You cannot remove your own login');
+    }
+    const row = await this.prisma.businessStaff.findFirst({
+      where: { businessId: id, userId: staffUserId, deletedAt: null },
+    });
+    if (!row) throw new NotFoundException('Staff member not found');
+    await this.prisma.businessStaff.update({
+      where: { id: row.id },
+      data: { deletedAt: new Date() },
+    });
+    await this.prisma.user.update({
+      where: { id: staffUserId },
+      data: { isActive: false },
+    });
+    return { ok: true };
+  }
+
+  async listReviews(id: string, user: JwtPayload) {
+    this.assertRestaurantAccess(id, user);
+    const rows = await this.prisma.review.findMany({
+      where: { businessId: id, deletedAt: null },
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+      include: { order: { select: { orderNumber: true } } },
+    });
+    return rows.map((row) => ({
+      id: row.id,
+      rating: row.rating,
+      comment: row.comment,
+      reply: row.reply,
+      repliedAt: row.repliedAt,
+      createdAt: row.createdAt,
+      orderNumber: row.order.orderNumber,
+    }));
+  }
+
+  async replyToReview(id: string, reviewId: string, reply: string, user: JwtPayload) {
+    this.assertRestaurantAccess(id, user);
+    const row = await this.prisma.review.findFirst({
+      where: { id: reviewId, businessId: id, deletedAt: null },
+    });
+    if (!row) throw new NotFoundException('Review not found');
+    return this.prisma.review.update({
+      where: { id: reviewId },
+      data: { reply: reply.trim(), repliedAt: new Date() },
+    });
+  }
+
+  async createReview(input: { trackingToken: string; rating: number; comment?: string }) {
+    const order = await this.prisma.order.findFirst({
+      where: { trackingToken: input.trackingToken, deletedAt: null },
+    });
+    if (!order) throw new NotFoundException('Order not found');
+    if (order.status !== OrderStatus.DELIVERED) {
+      throw new BadRequestException('You can review an order after it is delivered');
+    }
+    const existing = await this.prisma.review.findFirst({
+      where: { orderId: order.id, deletedAt: null },
+    });
+    if (existing) throw new ConflictException('This order already has a review');
+    const review = await this.prisma.review.create({
+      data: {
+        businessId: order.businessId,
+        orderId: order.id,
+        rating: input.rating,
+        comment: input.comment?.trim() || null,
+      },
+    });
+    await this.refreshRating(order.businessId);
+    return review;
+  }
+
+  private async refreshRating(businessId: string) {
+    const agg = await this.prisma.review.aggregate({
+      where: { businessId, deletedAt: null },
+      _avg: { rating: true },
+      _count: { _all: true },
+    });
+    await this.prisma.business.update({
+      where: { id: businessId },
+      data: {
+        averageRating: agg._avg.rating ?? 0,
+        reviewCount: agg._count._all,
+      },
+    });
   }
 
   assertAccess(businessId: string, user: JwtPayload) {

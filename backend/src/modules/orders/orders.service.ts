@@ -581,6 +581,9 @@ export class OrdersService {
     if (dto.status === OrderStatus.ACCEPTED) {
       updateData.acceptedAt = new Date();
     }
+    if (dto.estimatedMinutes != null) {
+      updateData.estimatedMinutes = dto.estimatedMinutes;
+    }
     if (dto.status === OrderStatus.DELIVERED) {
       updateData.deliveredAt = new Date();
     }
@@ -1214,6 +1217,7 @@ export class OrdersService {
         ? Number(order.customerLongitude)
         : null,
       createdAt: order.createdAt,
+      estimatedMinutes: order.estimatedMinutes ?? null,
       courierRequestedAt: order.courierRequestedAt ?? null,
       deliveredAt: order.deliveredAt,
       items: Array.isArray(order.items)

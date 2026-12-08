@@ -36,7 +36,12 @@ class RestaurantStatsScreen extends ConsumerWidget {
           children: [
             ScreenHeader(
               title: AppStrings.statistics,
-              subtitle: restaurant.valueOrNull?.name ?? AppStrings.statsSubtitle,
+              subtitle: stats.maybeWhen(
+                data: (s) => s == null
+                    ? AppStrings.statsSubtitle
+                    : 'Bugun ${formatSum(s.revenueToday)} · bu oy ${formatSum(s.revenueMonth)}',
+                orElse: () => restaurant.valueOrNull?.name ?? AppStrings.statsSubtitle,
+              ),
             ),
             stats.when(
               loading: () => const Padding(

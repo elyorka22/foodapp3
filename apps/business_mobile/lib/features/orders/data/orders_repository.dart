@@ -39,12 +39,18 @@ class OrdersRepository {
     return StaffOrderModel.fromJson(payload as Map<String, dynamic>);
   }
 
-  Future<void> updateStatus(String orderId, String status, {String? cancelReason}) async {
+  Future<void> updateStatus(
+    String orderId,
+    String status, {
+    String? cancelReason,
+    int? estimatedMinutes,
+  }) async {
     await _dio.patch(
       ApiPaths.orderStatus(orderId),
       data: {
         'status': status,
         if (cancelReason != null) 'cancelReason': cancelReason,
+        if (estimatedMinutes != null) 'estimatedMinutes': estimatedMinutes,
       },
     );
   }

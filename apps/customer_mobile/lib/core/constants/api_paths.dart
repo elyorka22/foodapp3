@@ -34,6 +34,7 @@ class ApiPaths {
   static const promoCodesValidate = '/promo-codes/validate';
 
   static String orderTrack(String token) => '/orders/track/$token';
+  static const restaurantReviews = '/restaurants/reviews';
 
   static String restaurantDetail(String slugOrId) => '/restaurants/$slugOrId';
   static String businessDetail(String idOrSlug) => '/businesses/$idOrSlug';

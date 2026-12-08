@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../core/utils/format_sum.dart';
 import '../models/order_model.dart';
+import 'food_app_button.dart';
 import 'status_badge.dart';
 
 class OpenOrderInProgressCard extends StatelessWidget {
@@ -20,93 +24,66 @@ class OpenOrderInProgressCard extends StatelessWidget {
   final bool useRestaurantAccent;
   final VoidCallback? onReady;
 
-  Color get _accent =>
-      useRestaurantAccent ? AppColors.restaurant : AppColors.primary;
-
   @override
   Widget build(BuildContext context) {
-    final border = useRestaurantAccent
-        ? AppColors.borderRestaurant
-        : AppColors.borderLight;
-    final muted = useRestaurantAccent
-        ? AppColors.textSecondaryRestaurant
-        : AppColors.textSecondary;
+    final called = order.courierRequestedAt != null;
+    final ownerCard = useRestaurantAccent;
+    final preview = order.items.isEmpty
+        ? (restaurantName ?? order.restaurantName ?? '')
+        : order.items.take(2).map((line) => '${line.quantity} × ${line.name}').join(', ');
 
     return Material(
       color: AppColors.surface,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: border),
+            borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+            border: Border.all(color: AppColors.line),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    '#${order.orderNumber}',
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
+                  Expanded(
+                    child: Text(
+                      ownerCard ? '№${order.orderNumber}' : '#${order.orderNumber}',
+                      style: AppTypography.screen.copyWith(fontSize: 28),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  StatusBadge(status: order.status),
-                  const Spacer(),
-                  Text(
-                    formatSum(order.itemsTotal),
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
+                  Text(formatSum(order.itemsTotal), style: AppTypography.title),
                 ],
               ),
-              if (order.items.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                ...order.items.take(3).map(
-                      (line) => Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
-                        child: Text(
-                          '${line.quantity}× ${line.name}',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                            color: muted,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ),
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: StatusBadge(status: order.status),
+              ),
+              if (preview.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(preview, style: AppTypography.body),
               ],
-              if (onReady != null) ...[
+              if (called) ...[
                 const SizedBox(height: 12),
-                SizedBox(
-                  height: 48,
-                  child: FilledButton(
-                    onPressed: onReady,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: _accent,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    child: const Text(
-                      'Tayyor',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: AppColors.tealTint,
+                    borderRadius: BorderRadius.circular(14),
                   ),
+                  child: Text(AppStrings.courierRequested, style: AppTypography.subtitle.copyWith(color: AppColors.tealInk)),
+                ),
+              ] else if (onReady != null) ...[
+                const SizedBox(height: 12),
+                FoodAppButton(
+                  label: AppStrings.requestCourier,
+                  variant: FoodAppButtonVariant.secondary,
+                  onPressed: onReady,
                 ),
               ],
             ],

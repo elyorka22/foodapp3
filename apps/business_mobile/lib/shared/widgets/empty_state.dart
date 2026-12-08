@@ -13,6 +13,7 @@ class EmptyState extends StatelessWidget {
     this.subtitle,
     this.actionLabel,
     this.onAction,
+    this.danger = false,
   });
 
   final IconData icon;
@@ -20,6 +21,7 @@ class EmptyState extends StatelessWidget {
   final String? subtitle;
   final String? actionLabel;
   final VoidCallback? onAction;
+  final bool danger;
 
   @override
   Widget build(BuildContext context) {
@@ -30,16 +32,16 @@ class EmptyState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 72,
-              height: 72,
+              width: 96,
+              height: 96,
               decoration: BoxDecoration(
-                color: AppColors.primarySoft,
-                borderRadius: BorderRadius.circular(20),
+                color: danger ? AppColors.dangerTint : AppColors.primaryTint,
+                shape: BoxShape.circle,
               ),
-              child: Icon(icon, size: 34, color: AppColors.primaryDark),
+              child: Icon(icon, size: 40, color: danger ? AppColors.danger : AppColors.primary),
             ),
             const SizedBox(height: AppSpacing.lg),
-            Text(title, style: AppTypography.subtitle, textAlign: TextAlign.center),
+            Text(title, style: AppTypography.title, textAlign: TextAlign.center),
             if (subtitle != null) ...[
               const SizedBox(height: AppSpacing.sm),
               Text(
@@ -71,8 +73,9 @@ class ErrorState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return EmptyState(
-      icon: Icons.cloud_off_outlined,
+      icon: Icons.error_outline,
       title: message,
+      danger: true,
       actionLabel: AppStrings.retry,
       onAction: onRetry,
     );

@@ -9,6 +9,7 @@ class PasswordTextField extends StatefulWidget {
     this.hintText,
     this.textInputAction,
     this.onSubmitted,
+    this.onChanged,
   });
 
   final TextEditingController controller;
@@ -16,6 +17,7 @@ class PasswordTextField extends StatefulWidget {
   final String? hintText;
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onSubmitted;
+  final ValueChanged<String>? onChanged;
 
   @override
   State<PasswordTextField> createState() => _PasswordTextFieldState();
@@ -31,6 +33,7 @@ class _PasswordTextFieldState extends State<PasswordTextField> {
       obscureText: _obscured,
       textInputAction: widget.textInputAction,
       onSubmitted: widget.onSubmitted,
+      onChanged: widget.onChanged,
       decoration: InputDecoration(
         labelText: widget.labelText,
         hintText: widget.hintText,

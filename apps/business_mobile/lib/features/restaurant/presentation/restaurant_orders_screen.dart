@@ -6,6 +6,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/safe_area_padding.dart';
 import '../../../shared/models/order_model.dart';
 import '../../../shared/widgets/empty_state.dart';
@@ -14,8 +15,6 @@ import '../../../shared/widgets/open_order_in_progress_card.dart';
 import '../../orders/data/orders_repository.dart';
 import '../../orders/providers/orders_provider.dart';
 import '../data/restaurant_repository.dart';
-
-enum _OrdersTab { neu, cooking, ready }
 
 class RestaurantOrdersScreen extends ConsumerStatefulWidget {
   const RestaurantOrdersScreen({super.key});
@@ -28,7 +27,6 @@ class RestaurantOrdersScreen extends ConsumerStatefulWidget {
 class _RestaurantOrdersScreenState
     extends ConsumerState<RestaurantOrdersScreen> {
   String? _actingOrderId;
-  _OrdersTab _tab = _OrdersTab.neu;
 
   @override
   Widget build(BuildContext context) {
@@ -53,44 +51,15 @@ class _RestaurantOrdersScreenState
             Row(
               children: [
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        name,
-                        style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.3,
-                          color: AppColors.textRestaurant,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      const Text(
-                        'Buyurtmalarni qabul qiling',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: AppColors.textSecondaryRestaurant,
-                        ),
-                      ),
-                    ],
-                  ),
+                  child: Text(name, style: AppTypography.screen),
                 ),
-                IconButton(
-                  onPressed: () => context.push(AppRoutes.notifications),
-                  style: IconButton.styleFrom(
-                    backgroundColor: AppColors.surface,
-                    side: const BorderSide(color: AppColors.borderRestaurant),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                  icon: const Icon(Icons.notifications_none_rounded),
-                ),
-                const SizedBox(width: 8),
-                TextButton(
+                TextButton.icon(
                   onPressed: () => context.push(AppRoutes.restaurantHistory),
-                  child: const Text(AppStrings.orderHistory),
+                  icon: const Icon(Icons.schedule, color: AppColors.primary),
+                  label: Text(
+                    AppStrings.orderHistory,
+                    style: AppTypography.bodySmall.copyWith(color: AppColors.primary, fontWeight: FontWeight.w600),
+                  ),
                 ),
               ],
             ),
@@ -121,63 +90,50 @@ class _RestaurantOrdersScreenState
                     .where((o) => o.courierRequestedAt != null)
                     .toList();
 
-                final visible = switch (_tab) {
-                  _OrdersTab.neu => neu,
-                  _OrdersTab.cooking => cooking,
-                  _OrdersTab.ready => ready,
-                };
+                if (neu.isEmpty && cooking.isEmpty && ready.isEmpty) {
+                  return const EmptyState(
+                    icon: Icons.soup_kitchen_outlined,
+                    title: AppStrings.noNewOrders,
+                    subtitle: 'Yangi buyurtmalar shu yerda o‘zlari paydo bo‘ladi',
+                  );
+                }
+
+                Widget card(StaffOrderModel order) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: order.isPending
+                        ? NewOrderIncomingCard(
+                            order: order,
+                            isLoading: _actingOrderId == order.id,
+                            onAccept: () => _acceptAndOpen(order.id),
+                            onDetails: () => context.push(
+                              AppRoutes.restaurantOrderDetail(order.id),
+                            ),
+                          )
+                        : OpenOrderInProgressCard(
+                            order: order,
+                            onTap: () => context.push(
+                              AppRoutes.restaurantOrderDetail(order.id),
+                            ),
+                            onReady: order.courierRequestedAt == null &&
+                                    (order.status == 'PREPARING' || order.status == 'ACCEPTED')
+                                ? () => _markReady(order)
+                                : null,
+                          ),
+                  );
+                }
 
                 return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _SegmentedTabs(
-                      tabs: [
-                        ('Yangi', neu.length),
-                        ('Tayyorlanmoqda', cooking.length),
-                        ('Tayyor', ready.length),
-                      ],
-                      selected: _tab.index,
-                      onSelect: (i) =>
-                          setState(() => _tab = _OrdersTab.values[i]),
+                    Text(
+                      '${neu.length} yangi · ${cooking.length} tayyorlanmoqda',
+                      style: AppTypography.bodySmall,
                     ),
                     const SizedBox(height: 14),
-                    if (visible.isEmpty)
-                      EmptyState(
-                        icon: Icons.notifications_active_outlined,
-                        title: switch (_tab) {
-                          _OrdersTab.neu => AppStrings.noNewOrders,
-                          _OrdersTab.cooking =>
-                            'Hozir tayyorlanayotgan buyurtma yo‘q.',
-                          _OrdersTab.ready =>
-                            'Kuryer kutayotgan buyurtma yo‘q.',
-                        },
-                      )
-                    else
-                      ...visible.map(
-                        (order) => Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: order.isPending
-                              ? NewOrderIncomingCard(
-                                  order: order,
-                                  isLoading: _actingOrderId == order.id,
-                                  useRestaurantAccent: true,
-                                  onAccept: () => _acceptAndOpen(order.id),
-                                  onDetails: () => context.push(
-                                    AppRoutes.restaurantOrderDetail(order.id),
-                                  ),
-                                )
-                              : OpenOrderInProgressCard(
-                                  order: order,
-                                  useRestaurantAccent: true,
-                                  onTap: () => context.push(
-                                    AppRoutes.restaurantOrderDetail(order.id),
-                                  ),
-                                  onReady: order.courierRequestedAt == null &&
-                                          order.status == 'PREPARING'
-                                      ? () => _markReady(order)
-                                      : null,
-                                ),
-                        ),
-                      ),
+                    ...neu.map(card),
+                    ...cooking.map(card),
+                    ...ready.map(card),
                   ],
                 );
               },
@@ -189,10 +145,61 @@ class _RestaurantOrdersScreenState
   }
 
   Future<void> _acceptAndOpen(String orderId) async {
+    final minutes = await showModalBottomSheet<int>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(AppStrings.prepTimeTitle, style: AppTypography.title),
+              const SizedBox(height: 16),
+              GridView.count(
+                crossAxisCount: 2,
+                shrinkWrap: true,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                childAspectRatio: 2.2,
+                physics: const NeverScrollableScrollPhysics(),
+                children: [
+                  for (final value in [15, 20, 30, 45])
+                    Material(
+                      color: AppColors.surface2,
+                      borderRadius: BorderRadius.circular(16),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(16),
+                        onTap: () => Navigator.pop(sheetContext, value),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text('$value', style: AppTypography.screen),
+                            Text('daqiqa', style: AppTypography.caption),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(sheetContext),
+                child: Text(AppStrings.cancel, style: AppTypography.subtitle.copyWith(color: AppColors.primary)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (minutes == null || !mounted) return;
     setState(() => _actingOrderId = orderId);
     try {
       final repo = ref.read(ordersRepositoryProvider);
-      await repo.updateStatus(orderId, 'ACCEPTED');
+      await repo.updateStatus(orderId, 'ACCEPTED', estimatedMinutes: minutes);
       await repo.updateStatus(orderId, 'PREPARING');
       ref.invalidate(restaurantAllOrdersPollingProvider);
       if (mounted) {
@@ -220,90 +227,6 @@ class _RestaurantOrdersScreenState
         );
       }
     }
-  }
-}
-
-class _SegmentedTabs extends StatelessWidget {
-  const _SegmentedTabs({
-    required this.tabs,
-    required this.selected,
-    required this.onSelect,
-  });
-
-  final List<(String, int)> tabs;
-  final int selected;
-  final ValueChanged<int> onSelect;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.borderRestaurant),
-      ),
-      child: Row(
-        children: [
-          for (var i = 0; i < tabs.length; i++)
-            Expanded(
-              child: GestureDetector(
-                onTap: () => onSelect(i),
-                child: Container(
-                  height: 44,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: selected == i
-                        ? AppColors.textRestaurant
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          tabs[i].$1,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: selected == i
-                                ? Colors.white
-                                : AppColors.textSecondaryRestaurant,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 5),
-                      Container(
-                        constraints: const BoxConstraints(minWidth: 20),
-                        height: 20,
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: selected == i
-                              ? Colors.white
-                              : AppColors.borderRestaurant,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Text(
-                          '${tabs[i].$2}',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textRestaurant,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
   }
 }
 

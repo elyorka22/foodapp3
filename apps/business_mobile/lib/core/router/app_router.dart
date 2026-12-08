@@ -14,6 +14,7 @@ import '../../features/menu/presentation/menu_screen.dart';
 import '../../features/menu/presentation/product_form_screen.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
+import '../../features/restaurant/presentation/owner_tools_screens.dart';
 import '../../features/restaurant/presentation/restaurant_order_detail_screen.dart';
 import '../../features/restaurant/presentation/restaurant_order_history_screen.dart';
 import '../../features/restaurant/presentation/restaurant_orders_screen.dart';
@@ -84,11 +85,24 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, __) => const ManagerCourierFormScreen(),
       ),
       GoRoute(
+        path: '/restaurant/orders/:id/receipt',
+        builder: (_, state) => KitchenReceiptScreen(
+          orderId: state.pathParameters['id']!,
+        ),
+      ),
+      GoRoute(
         path: '/restaurant/orders/:id',
         builder: (_, state) => RestaurantOrderDetailScreen(
           orderId: state.pathParameters['id']!,
         ),
       ),
+      GoRoute(path: AppRoutes.ownerPlace, builder: (_, __) => const OwnerPlaceScreen()),
+      GoRoute(path: AppRoutes.ownerSchedule, builder: (_, __) => const OwnerScheduleScreen()),
+      GoRoute(path: AppRoutes.ownerMoney, builder: (_, __) => const OwnerMoneyScreen()),
+      GoRoute(path: AppRoutes.ownerReviews, builder: (_, __) => const OwnerReviewsScreen()),
+      GoRoute(path: AppRoutes.ownerStaff, builder: (_, __) => const OwnerStaffScreen()),
+      GoRoute(path: AppRoutes.ownerBranches, builder: (_, __) => const OwnerBranchesScreen()),
+      GoRoute(path: AppRoutes.ownerOffers, builder: (_, __) => const OwnerOffersScreen()),
       GoRoute(
         path: AppRoutes.restaurantHistory,
         builder: (_, __) => const RestaurantOrderHistoryScreen(),

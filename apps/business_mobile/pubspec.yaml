@@ -24,6 +24,7 @@ dependencies:
   permission_handler: ^11.4.0
   image_picker: ^1.1.2
   cached_network_image: ^3.4.1
+  google_fonts: ^6.2.1
 
 # Pin Android implementation to avoid Pigeon/NoSuchMethodError getAll mismatches
 # seen on some release APKs (hangs on Flutter splash before runApp).

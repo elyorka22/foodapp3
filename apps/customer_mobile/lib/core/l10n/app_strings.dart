@@ -298,4 +298,7 @@ abstract final class AppStrings {
   static const bookingTypeHall = 'Zal';
   static const bookingTypeBoth = 'Stol va zal';
   static const bookingLoadError = 'Joylar yuklanmadi';
+  static const leaveReview = 'Sharh qoldirish';
+  static const reviewComment = 'Izoh';
+  static const reviewSent = 'Rahmat, sharh saqlandi';
 }

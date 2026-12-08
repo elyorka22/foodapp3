@@ -12,17 +12,31 @@ class StatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = _colorsFor(status);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      constraints: const BoxConstraints(minHeight: 28),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: colors.background,
         borderRadius: BorderRadius.circular(999),
       ),
-      child: Text(
-        AppStrings.orderStatusLabel(status),
-        style: AppTypography.caption.copyWith(
-          color: colors.foreground,
-          fontWeight: FontWeight.w700,
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(color: colors.dot, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              AppStrings.orderStatusLabel(status),
+              style: AppTypography.bodySmall.copyWith(
+                color: colors.foreground,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -30,27 +44,30 @@ class StatusBadge extends StatelessWidget {
   _BadgeColors _colorsFor(String status) {
     switch (status) {
       case 'PENDING':
-        return const _BadgeColors(AppColors.warningSoft, AppColors.warning);
+        return const _BadgeColors(AppColors.primary, AppColors.onPrimary, AppColors.onPrimary);
       case 'ACCEPTED':
+        return const _BadgeColors(AppColors.saffronTint, AppColors.saffronInk, AppColors.saffron);
       case 'PREPARING':
-        return const _BadgeColors(AppColors.infoSoft, AppColors.info);
+        return const _BadgeColors(AppColors.saffron, AppColors.ink, AppColors.ink);
       case 'COURIER_ASSIGNED':
       case 'ARRIVED_AT_RESTAURANT':
+        return const _BadgeColors(AppColors.tealTint, AppColors.tealInk, AppColors.teal);
       case 'PICKED_UP':
       case 'DELIVERING':
-        return const _BadgeColors(AppColors.primarySoft, AppColors.primary);
+        return const _BadgeColors(AppColors.teal, AppColors.onPrimary, AppColors.onPrimary);
       case 'DELIVERED':
-        return const _BadgeColors(AppColors.successSoft, AppColors.success);
+        return const _BadgeColors(AppColors.greenTint, AppColors.greenInk, AppColors.green);
       case 'CANCELLED':
-        return const _BadgeColors(AppColors.dangerSoft, AppColors.danger);
+        return const _BadgeColors(AppColors.mutedTint, AppColors.muted, AppColors.muted);
       default:
-        return const _BadgeColors(AppColors.surfaceMuted, AppColors.textSecondary);
+        return const _BadgeColors(AppColors.surface2, AppColors.ink2, AppColors.ink3);
     }
   }
 }
 
 class _BadgeColors {
-  const _BadgeColors(this.background, this.foreground);
+  const _BadgeColors(this.background, this.foreground, this.dot);
   final Color background;
   final Color foreground;
+  final Color dot;
 }

@@ -22,6 +22,12 @@ import { SetWorkingHoursDto } from './dto/set-working-hours.dto';
 import { SetupOwnerAccountDto } from './dto/setup-owner-account.dto';
 import { AddHolidayDto } from './dto/add-holiday.dto';
 import { ClearRestaurantTestDataDto } from './dto/clear-restaurant-test-data.dto';
+import {
+  CreateReviewDto,
+  CreateStaffDto,
+  ReplyReviewDto,
+  SetPauseDto,
+} from './dto/owner-tools.dto';
 import { PublicRestaurantsQueryDto } from './dto/public-restaurants-query.dto';
 import { CreateBranchDto } from './dto/create-branch.dto';
 import { UpdateBranchDto } from './dto/update-branch.dto';
@@ -66,6 +72,12 @@ export class RestaurantsController {
     return this.restaurants.clearTestData(dto.businessIds, user);
   }
 
+  @Post('reviews')
+  @ApiOperation({ summary: 'Guest review after delivery, matched by tracking token' })
+  createReview(@Body() dto: CreateReviewDto) {
+    return this.restaurants.createReview(dto);
+  }
+
   @Get(':id/finance')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @ApiBearerAuth()
@@ -77,6 +89,79 @@ export class RestaurantsController {
   @Get(':id/availability')
   async getAvailability(@Param('id') id: string) {
     return this.schedule.getAvailability(id);
+  }
+
+  @Post(':id/pause')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @ApiBearerAuth()
+  @Roles(UserRole.SUPER_ADMIN, UserRole.MANAGER, UserRole.BUSINESS)
+  setPause(
+    @Param('id') id: string,
+    @Body() dto: SetPauseDto,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.restaurants.setPause(id, dto.minutes, user);
+  }
+
+  @Get(':id/earnings')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @ApiBearerAuth()
+  @Roles(UserRole.SUPER_ADMIN, UserRole.MANAGER, UserRole.BUSINESS)
+  listEarnings(@Param('id') id: string, @CurrentUser() user: JwtPayload) {
+    return this.restaurants.listEarnings(id, user);
+  }
+
+  @Get(':id/staff')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @ApiBearerAuth()
+  @Roles(UserRole.SUPER_ADMIN, UserRole.MANAGER, UserRole.BUSINESS)
+  listStaff(@Param('id') id: string, @CurrentUser() user: JwtPayload) {
+    return this.restaurants.listStaff(id, user);
+  }
+
+  @Post(':id/staff')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @ApiBearerAuth()
+  @Roles(UserRole.SUPER_ADMIN, UserRole.MANAGER, UserRole.BUSINESS)
+  addStaff(
+    @Param('id') id: string,
+    @Body() dto: CreateStaffDto,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.restaurants.addStaff(id, dto, user);
+  }
+
+  @Delete(':id/staff/:userId')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @ApiBearerAuth()
+  @Roles(UserRole.SUPER_ADMIN, UserRole.MANAGER, UserRole.BUSINESS)
+  removeStaff(
+    @Param('id') id: string,
+    @Param('userId') userId: string,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.restaurants.removeStaff(id, userId, user);
+  }
+
+  @Get(':id/reviews')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @ApiBearerAuth()
+  @Roles(UserRole.SUPER_ADMIN, UserRole.MANAGER, UserRole.BUSINESS)
+  listReviews(@Param('id') id: string, @CurrentUser() user: JwtPayload) {
+    return this.restaurants.listReviews(id, user);
+  }
+
+  @Post(':id/reviews/:reviewId/reply')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @ApiBearerAuth()
+  @Roles(UserRole.SUPER_ADMIN, UserRole.MANAGER, UserRole.BUSINESS)
+  replyToReview(
+    @Param('id') id: string,
+    @Param('reviewId') reviewId: string,
+    @Body() dto: ReplyReviewDto,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.restaurants.replyToReview(id, reviewId, dto.reply, user);
   }
 
   @Get(':id/working-hours')

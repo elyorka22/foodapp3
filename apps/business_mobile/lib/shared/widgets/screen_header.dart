@@ -26,7 +26,7 @@ class ScreenHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: AppTypography.display),
+              Text(title, style: AppTypography.screen),
               if (subtitle != null && subtitle!.isNotEmpty) ...[
                 const SizedBox(height: 6),
                 Text(

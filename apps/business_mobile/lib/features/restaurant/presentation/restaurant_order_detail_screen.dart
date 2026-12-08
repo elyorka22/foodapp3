@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/router/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
@@ -190,6 +191,16 @@ class _OrderDetailBody extends StatelessWidget {
             ),
           ),
         ],
+        const SizedBox(height: AppSpacing.lg),
+        SizedBox(
+          width: double.infinity,
+          child: FoodAppButton(
+            label: AppStrings.kitchenReceipt,
+            variant: FoodAppButtonVariant.secondary,
+            compact: true,
+            onPressed: () => context.push(AppRoutes.restaurantReceipt(order.id)),
+          ),
+        ),
         if (onRequestCourier != null) ...[
           const SizedBox(height: AppSpacing.lg),
           SizedBox(

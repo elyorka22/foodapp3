@@ -27,6 +27,22 @@ abstract final class ApiPaths {
   static String restaurant(String id) => '/restaurants/$id';
   static String restaurantOwnerAccount(String id) => '/restaurants/$id/owner-account';
   static String restaurantWorkingHours(String id) => '/restaurants/$id/working-hours';
+  static String restaurantHolidays(String id) => '/restaurants/$id/holidays';
+  static String restaurantHoliday(String id, String holidayId) =>
+      '/restaurants/$id/holidays/$holidayId';
+  static String restaurantPause(String id) => '/restaurants/$id/pause';
+  static String restaurantFinance(String id) => '/restaurants/$id/finance';
+  static String restaurantEarnings(String id) => '/restaurants/$id/earnings';
+  static String restaurantStaff(String id) => '/restaurants/$id/staff';
+  static String restaurantStaffUser(String id, String userId) =>
+      '/restaurants/$id/staff/$userId';
+  static String restaurantReviews(String id) => '/restaurants/$id/reviews';
+  static String restaurantReviewReply(String id, String reviewId) =>
+      '/restaurants/$id/reviews/$reviewId/reply';
+  static String restaurantBranches(String id) => '/restaurants/$id/branches';
+  static const productOffers = '/products/offers';
+  static const enrollCatalog = '/products/enroll-catalog';
+  static String productOffer(String id) => '/products/offers/$id';
   static String restaurantStats(String id) => '/analytics/restaurant/$id';
   static String product(String id) => '/products/$id';
   static String productImage(String id) => '/products/$id/image';

@@ -195,7 +195,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                   else
                     DropdownButtonFormField<String>(
                       key: ValueKey(_categoryId ?? 'none'),
-                      initialValue: _categoryId,
+                      value: _categoryId,
                       decoration: InputDecoration(
                         labelText: _isStore
                             ? AppStrings.selectStoreCategory

@@ -164,6 +164,37 @@ abstract final class AppStrings {
   static const courierName = 'Ism familiya';
   static const vehicleType = 'Transport turi';
 
+  static const placeCard = 'Kartochka';
+  static const schedule = 'Ish vaqti';
+  static const money = 'Pul';
+  static const reviews = 'Sharhlar';
+  static const staff = 'Xodimlar';
+  static const branches = 'Nuqtalar';
+  static const sharedCatalog = 'Umumiy katalog';
+  static const pauseHour = '1 soatga yopish';
+  static const resumePlace = 'Qayta ochish';
+  static const prepTimeTitle = 'Tayyor bo\'lish vaqti';
+  static const kitchenReceipt = 'Oshxona cheki';
+  static const commission = 'Komissiya';
+  static const netRevenue = 'Sof tushum';
+  static const grossRevenue = 'Aylanma';
+  static const noReviews = 'Sharhlar yo\'q';
+  static const reply = 'Javob';
+  static const sendReply = 'Javob yuborish';
+  static const addStaff = 'Xodim qo\'shish';
+  static const staffName = 'Ism';
+  static const removeStaff = 'O\'chirish';
+  static const addBranch = 'Nuqta qo\'shish';
+  static const branchName = 'Nuqta nomi';
+  static const address = 'Manzil';
+  static const description = 'Tavsif';
+  static const enrollCatalog = 'Katalogni ulash';
+  static const noOffers = 'Ulashilgan mahsulot yo\'q';
+  static const holiday = 'Dam olish kuni';
+  static const addHoliday = 'Qo\'shish';
+  static const placeName = 'Nomi';
+  static String prepMinutes(int minutes) => '$minutes daqiqa';
+
   static String orderStatusLabel(String status) {
     switch (status) {
       case 'PENDING':

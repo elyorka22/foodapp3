@@ -117,6 +117,18 @@ class OrdersRepository {
     );
   }
 
+  Future<void> submitReview({
+    required String trackingToken,
+    required int rating,
+    String? comment,
+  }) async {
+    await _dio.post(ApiPaths.restaurantReviews, data: {
+      'trackingToken': trackingToken,
+      'rating': rating,
+      if (comment != null && comment.isNotEmpty) 'comment': comment,
+    });
+  }
+
   Future<OrderTrackModel> trackOrder(String trackingToken) async {
     final res = await _dio.get<Map<String, dynamic>>(
       ApiPaths.orderTrack(trackingToken),

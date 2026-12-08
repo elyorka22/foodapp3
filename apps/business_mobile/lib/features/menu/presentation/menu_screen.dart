@@ -12,6 +12,7 @@ import '../../../core/utils/safe_area_padding.dart';
 import '../../../core/utils/image_url.dart';
 import '../../../shared/models/product_model.dart';
 import '../../../shared/widgets/app_card.dart';
+import '../../../shared/widgets/food_app_button.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/screen_header.dart';
 import '../../restaurant/data/restaurant_repository.dart';
@@ -62,6 +63,15 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
               const ScreenHeader(
                 title: AppStrings.menu,
                 subtitle: AppStrings.menuSubtitle,
+              ),
+            if (businessId != null && (businessKind.valueOrNull ?? false))
+              Padding(
+                padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.md),
+                child: FoodAppButton(
+                  label: AppStrings.sharedCatalog,
+                  variant: FoodAppButtonVariant.secondary,
+                  onPressed: () => context.push(AppRoutes.ownerOffers),
+                ),
               ),
             if (businessId == null)
               const EmptyState(
@@ -270,7 +280,7 @@ class _ProductTile extends StatelessWidget {
               value: product.isAvailable,
               onChanged: (_) => onToggle(),
               activeTrackColor: AppColors.primarySoft,
-              activeThumbColor: AppColors.primary,
+              activeColor: AppColors.primary,
             ),
             IconButton(
               onPressed: onDelete,

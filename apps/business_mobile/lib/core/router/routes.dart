@@ -9,6 +9,14 @@ abstract final class AppRoutes {
   static const restaurantStats = '/restaurant/stats';
   static const restaurantProfile = '/restaurant/profile';
   static String restaurantOrderDetail(String id) => '/restaurant/orders/$id';
+  static String restaurantReceipt(String id) => '/restaurant/orders/$id/receipt';
+  static const ownerPlace = '/restaurant/place';
+  static const ownerSchedule = '/restaurant/schedule';
+  static const ownerMoney = '/restaurant/money';
+  static const ownerReviews = '/restaurant/reviews';
+  static const ownerStaff = '/restaurant/staff';
+  static const ownerBranches = '/restaurant/branches';
+  static const ownerOffers = '/restaurant/offers';
 
   static const managerHome = '/manager';
   static const managerHistory = '/manager/history';

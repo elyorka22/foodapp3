@@ -47,12 +47,16 @@ export class RestaurantScheduleService {
 
     const todayKey = getLocalDateKey(new Date(), getAppTimezone());
 
-    const [allHours, allHolidays] = await Promise.all([
+    const [allHours, allHolidays, pauses] = await Promise.all([
       this.prisma.businessWorkingHours.findMany({
         where: { businessId: { in: businessIds } },
       }),
       this.prisma.businessHoliday.findMany({
         where: { businessId: { in: businessIds } },
+      }),
+      this.prisma.business.findMany({
+        where: { id: { in: businessIds } },
+        select: { id: true, pausedUntil: true },
       }),
     ]);
 
@@ -71,7 +75,20 @@ export class RestaurantScheduleService {
       holidaysByBusiness.set(row.businessId, list);
     }
 
+    const pausedByBusiness = new Map(pauses.map((row) => [row.id, row.pausedUntil]));
+    const now = new Date();
+
     for (const id of businessIds) {
+      const pausedUntil = pausedByBusiness.get(id);
+      if (pausedUntil && pausedUntil.getTime() > now.getTime()) {
+        result.set(id, {
+          isOpen: false,
+          closesAt: null,
+          closingSoon: false,
+          minutesUntilClose: null,
+        });
+        continue;
+      }
       result.set(
         id,
         resolveRestaurantAvailability(
