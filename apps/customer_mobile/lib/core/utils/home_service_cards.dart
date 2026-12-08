@@ -8,6 +8,8 @@ enum HomeServiceCardKey {
   pharmacy,
   restaurants,
   products,
+  moreTop,
+  moreBottom,
 }
 
 class HomeServiceCardLayout {
@@ -70,9 +72,31 @@ const defaultHomeServiceCards = <HomeServiceCardKey, HomeServiceCardLayout>{
     bottom: -38,
     rotate: -1,
   ),
+  HomeServiceCardKey.moreTop: HomeServiceCardLayout(
+    imageUrl: '',
+    widthPercent: 64,
+    right: 26,
+    bottom: 6,
+    rotate: -8,
+  ),
+  HomeServiceCardKey.moreBottom: HomeServiceCardLayout(
+    imageUrl: '',
+    widthPercent: 64,
+    right: -8,
+    bottom: -8,
+    rotate: 7,
+  ),
 };
 
 double _clamp(double n, double min, double max) => n.clamp(min, max).toDouble();
+
+bool _isPreviousStackedDefault(Map<String, dynamic> layout) {
+  final width = (layout['widthPercent'] as num?)?.toDouble() ?? 100;
+  final right = (layout['right'] as num?)?.toDouble() ?? 0;
+  final bottom = (layout['bottom'] as num?)?.toDouble() ?? 0;
+  final rotate = (layout['rotate'] as num?)?.toDouble() ?? 0;
+  return width == 100 && right == 0 && bottom == 0 && rotate == 0;
+}
 
 HomeServiceCardLayout mergeHomeServiceCard(
   HomeServiceCardKey key, [
@@ -80,6 +104,19 @@ HomeServiceCardLayout mergeHomeServiceCard(
 ]) {
   final base = defaultHomeServiceCards[key]!;
   if (override == null || override.isEmpty) return base;
+
+  if ((key == HomeServiceCardKey.moreTop ||
+          key == HomeServiceCardKey.moreBottom) &&
+      _isPreviousStackedDefault(override)) {
+    final kept = (override['imageUrl'] as String?)?.trim() ?? '';
+    return HomeServiceCardLayout(
+      imageUrl: kept.isEmpty ? base.imageUrl : (resolveImageUrl(kept) ?? kept),
+      widthPercent: base.widthPercent,
+      right: base.right,
+      bottom: base.bottom,
+      rotate: base.rotate,
+    );
+  }
 
   var imageUrl = (override['imageUrl'] as String?)?.trim();
   if (imageUrl == null || imageUrl.isEmpty) {

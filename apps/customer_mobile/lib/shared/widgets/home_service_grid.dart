@@ -14,28 +14,12 @@ import '../../features/stores/providers/stores_provider.dart';
 import '../models/business_model.dart';
 
 
-/// Home category grid: restaurants + grocery, then flowers, perfume, all categories.
+/// Home bento: tall restaurants, flowers, and the overlapping more-services card.
 class HomeServiceGrid extends ConsumerWidget {
   const HomeServiceGrid({super.key});
 
-  static const _tileHeight = 112.0;
-
-  String _routeFor(BusinessTypeModel type) {
-    if (type.isRestaurantType) return AppRoutes.allRestaurants;
-    return '/stores/${type.slug}';
-  }
-
-  IconData _iconFor(BusinessTypeModel type) {
-    final slug = type.slug.toLowerCase();
-    if (type.isRestaurantType) return Icons.restaurant_outlined;
-    if (slug == 'flowers') return Icons.local_florist_outlined;
-    if (slug == 'perfume' || slug == 'cosmetics') return Icons.spa_outlined;
-    if (slug == 'pharmacy') return Icons.medical_services_outlined;
-    if (slug == 'grocery' || slug == 'products') {
-      return Icons.shopping_bag_outlined;
-    }
-    return Icons.storefront_outlined;
-  }
+  static const _gridHeight = 228.0;
+  static const _gap = 10.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -44,130 +28,201 @@ class HomeServiceGrid extends ConsumerWidget {
     final typesAsync = ref.watch(businessTypesProvider);
     final types = typesAsync.valueOrNull ?? const <BusinessTypeModel>[];
 
-    BusinessTypeModel? find(bool Function(BusinessTypeModel) test) {
-      for (final type in types) {
-        if (test(type)) return type;
+    BusinessTypeModel? restaurant;
+    BusinessTypeModel? flowers;
+    for (final type in types) {
+      if (restaurant == null && type.isRestaurantType) restaurant = type;
+      if (flowers == null && type.slug.toLowerCase() == 'flowers') {
+        flowers = type;
       }
-      return null;
     }
-
-    final restaurant = find((type) => type.isRestaurantType);
-    final grocery = find((type) {
-      final slug = type.slug.toLowerCase();
-      return slug == 'grocery' || slug == 'products';
-    });
-    final flowers = find((type) => type.slug.toLowerCase() == 'flowers');
-    final perfume = find((type) {
-      final slug = type.slug.toLowerCase();
-      return slug == 'perfume' || slug == 'cosmetics';
-    });
 
     if (typesAsync.isLoading && types.isEmpty) {
-      return const SizedBox(height: _tileHeight);
+      return const _GridSkeleton();
     }
 
-    String etaFor(BusinessTypeModel type, String fallback) {
-      final text = type.description?.trim();
+    String etaFor(BusinessTypeModel? type, String fallback) {
+      final text = type?.description?.trim();
       if (text != null && text.isNotEmpty) return text;
       return fallback;
     }
 
-    Widget tile(BusinessTypeModel type, {String? badge}) {
-      return _ServiceTile(
-        title: type.name,
-        eta: etaFor(
-          type,
-          type.isRestaurantType
-              ? AppStrings.homeServiceRestaurantsEta
-              : AppStrings.homeServiceProductsEta,
-        ),
-        slug: type.slug,
-        route: _routeFor(type),
-        iconData: _iconFor(type),
-        badge: badge,
-        layout: layoutForBusinessTypeSlug(
-          slug: type.slug,
-          imageUrl: type.imageUrl,
-          overrides: overrides,
-        ),
-      );
-    }
+    final back = mergeHomeServiceCard(
+      HomeServiceCardKey.moreTop,
+      overrides?[HomeServiceCardKey.moreTop],
+    );
+    final front = mergeHomeServiceCard(
+      HomeServiceCardKey.moreBottom,
+      overrides?[HomeServiceCardKey.moreBottom],
+    );
 
-    return Column(
-      children: [
-        if (restaurant != null || grocery != null)
-          SizedBox(
-            height: _tileHeight,
-            child: Row(
+    return SizedBox(
+      height: _gridHeight,
+      child: Row(
+        children: [
+          Expanded(
+            child: _ServiceTile(
+              title: restaurant?.name.trim().isNotEmpty == true
+                  ? restaurant!.name.trim()
+                  : AppStrings.homeServiceRestaurants,
+              eta: etaFor(restaurant, AppStrings.homeServiceRestaurantsEta),
+              slug: restaurant?.slug ?? 'restaurant',
+              route: AppRoutes.allRestaurants,
+              iconData: Icons.restaurant_outlined,
+              badge: AppStrings.homeServiceDeliveryBadge,
+              tall: true,
+              layout: layoutForBusinessTypeSlug(
+                slug: restaurant?.slug ?? 'restaurants',
+                imageUrl: restaurant?.imageUrl,
+                overrides: overrides,
+              ),
+            ),
+          ),
+          const SizedBox(width: _gap),
+          Expanded(
+            child: Column(
               children: [
-                if (restaurant != null)
-                  Expanded(
-                    child: tile(
-                      restaurant,
-                      badge: AppStrings.homeServiceDeliveryBadge,
+                Expanded(
+                  child: _ServiceTile(
+                    title: flowers?.name.trim().isNotEmpty == true
+                        ? flowers!.name.trim()
+                        : AppStrings.homeServiceFlowers,
+                    eta: etaFor(flowers, AppStrings.homeServiceFlowersEta),
+                    slug: flowers?.slug ?? 'flowers',
+                    route: '/stores/${flowers?.slug ?? 'flowers'}',
+                    iconData: Icons.local_florist_outlined,
+                    layout: layoutForBusinessTypeSlug(
+                      slug: flowers?.slug ?? 'flowers',
+                      imageUrl: flowers?.imageUrl,
+                      overrides: overrides,
                     ),
                   ),
-                if (restaurant != null && grocery != null)
-                  const SizedBox(width: 10),
-                if (grocery != null) Expanded(child: tile(grocery)),
+                ),
+                const SizedBox(height: _gap),
+                Expanded(
+                  child: _MoreServicesCard(back: back, front: front),
+                ),
               ],
             ),
           ),
-        const SizedBox(height: 10),
-        SizedBox(
-          height: _tileHeight,
-          child: Row(
-            children: [
-              if (flowers != null) Expanded(child: tile(flowers)),
-              if (flowers != null) const SizedBox(width: 10),
-              if (perfume != null) Expanded(child: tile(perfume)),
-              if (perfume != null) const SizedBox(width: 10),
-              const Expanded(child: _AllCategoriesTile()),
-            ],
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
 
-class _AllCategoriesTile extends StatelessWidget {
-  const _AllCategoriesTile();
+class _GridSkeleton extends StatelessWidget {
+  const _GridSkeleton();
 
   @override
   Widget build(BuildContext context) {
+    final color = AppColors.background;
+    final radius = BorderRadius.circular(22);
+    return SizedBox(
+      height: HomeServiceGrid._gridHeight,
+      child: Row(
+        children: [
+          Expanded(child: DecoratedBox(decoration: BoxDecoration(color: color, borderRadius: radius))),
+          const SizedBox(width: HomeServiceGrid._gap),
+          Expanded(
+            child: Column(
+              children: [
+                Expanded(child: DecoratedBox(decoration: BoxDecoration(color: color, borderRadius: radius))),
+                const SizedBox(height: HomeServiceGrid._gap),
+                Expanded(child: DecoratedBox(decoration: BoxDecoration(color: color, borderRadius: radius))),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MoreServicesCard extends StatelessWidget {
+  const _MoreServicesCard({required this.back, required this.front});
+
+  final HomeServiceCardLayout back;
+  final HomeServiceCardLayout front;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(22);
     return Material(
       color: AppColors.background,
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: radius,
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => context.push(AppRoutes.homeCategories),
-        borderRadius: BorderRadius.circular(22),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                AppStrings.storeAllCategories,
-                style: AppTypography.subtitle.copyWith(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  height: 1.15,
-                  color: AppColors.textPrimary,
+        borderRadius: radius,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return Stack(
+              clipBehavior: Clip.hardEdge,
+              children: [
+                _FanImage(layout: back, tileWidth: constraints.maxWidth),
+                _FanImage(layout: front, tileWidth: constraints.maxWidth),
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        AppStrings.homeMoreServices,
+                        style: AppTypography.subtitle.copyWith(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          height: 1.15,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const Spacer(),
+                      Container(
+                        width: 32,
+                        height: 32,
+                        decoration: const BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(Icons.arrow_forward, size: 16),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const Spacer(),
-              Container(
-                width: 32,
-                height: 32,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(Icons.arrow_forward, size: 16),
-              ),
-            ],
-          ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _FanImage extends StatelessWidget {
+  const _FanImage({required this.layout, required this.tileWidth});
+
+  final HomeServiceCardLayout layout;
+  final double tileWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final url = layout.imageUrl.trim();
+    if (url.isEmpty) return const SizedBox.shrink();
+    final imageW = tileWidth * layout.widthPercent / 100;
+    return Positioned(
+      right: layout.right,
+      bottom: layout.bottom,
+      child: Transform.rotate(
+        angle: layout.rotateRadians,
+        alignment: Alignment.center,
+        child: CachedNetworkImage(
+          imageUrl: url,
+          width: imageW,
+          fit: BoxFit.fitWidth,
+          fadeInDuration: Duration.zero,
+          fadeOutDuration: Duration.zero,
+          placeholder: (_, __) => SizedBox(width: imageW, height: imageW * 0.75),
+          errorWidget: (_, __, ___) => const SizedBox.shrink(),
         ),
       ),
     );
@@ -183,6 +238,7 @@ class _ServiceTile extends ConsumerWidget {
     required this.iconData,
     required this.layout,
     this.badge,
+    this.tall = false,
   });
 
   final String title;
@@ -192,6 +248,7 @@ class _ServiceTile extends ConsumerWidget {
   final IconData iconData;
   final HomeServiceCardLayout layout;
   final String? badge;
+  final bool tall;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -260,14 +317,14 @@ class _ServiceTile extends ConsumerWidget {
                       child: _FallbackIcon(iconData: iconData),
                     ),
                   Padding(
-                    padding: const EdgeInsets.all(12),
+                    padding: EdgeInsets.all(tall ? 16 : 12),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           title,
                           style: AppTypography.subtitle.copyWith(
-                            fontSize: 13,
+                            fontSize: tall ? 18 : 13,
                             fontWeight: FontWeight.w700,
                             height: 1.15,
                             color: AppColors.textPrimary,

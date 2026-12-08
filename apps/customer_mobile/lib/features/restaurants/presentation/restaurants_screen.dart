@@ -6,14 +6,21 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../shared/widgets/home_headline.dart';
+import '../../../shared/widgets/home_partner_carousel.dart';
 import '../../../shared/widgets/home_promo_banners.dart';
 import '../../../shared/widgets/home_restaurants_carousel.dart';
 import '../../../shared/widgets/home_service_grid.dart';
-import '../../../shared/widgets/home_shops_carousel.dart';
 import '../../../shared/models/business_model.dart';
 import '../../cities/providers/city_services_provider.dart';
 import '../../stores/providers/stores_provider.dart';
 import '../providers/restaurants_provider.dart';
+
+BusinessTypeModel? _typeBySlugs(List<BusinessTypeModel> types, List<String> slugs) {
+  for (final type in types) {
+    if (slugs.contains(type.slug.toLowerCase())) return type;
+  }
+  return null;
+}
 
 /// Home tab — same island as the web home.
 class RestaurantsScreen extends ConsumerWidget {
@@ -32,9 +39,16 @@ class RestaurantsScreen extends ConsumerWidget {
       }
     }
     final restaurantClosed = ref.watch(cityServiceClosedProvider(restaurantSlug));
+    final flowerType = _typeBySlugs(types, const ['flowers', 'flower']);
+    final giftType = _typeBySlugs(types, const ['gift', 'gifts', 'present', 'presents']);
+    final flowerSlug = flowerType?.slug ?? 'flowers';
+    final giftSlug = giftType?.slug ?? 'gift';
+    final flowerClosed = ref.watch(cityServiceClosedProvider(flowerSlug));
+    final giftClosed = ref.watch(cityServiceClosedProvider(giftSlug));
     final banners = ref.watch(bannersProvider);
-    final featuredStores = ref.watch(homeFeaturedStoresProvider);
     final restaurants = ref.watch(restaurantsListProvider(null));
+    final flowerStores = ref.watch(storesListProvider(StoresQuery(typeSlug: flowerSlug)));
+    final giftStores = ref.watch(storesListProvider(StoresQuery(typeSlug: giftSlug)));
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -42,47 +56,62 @@ class RestaurantsScreen extends ConsumerWidget {
         onRefresh: () async {
           ref.invalidate(publicSettingsProvider);
           ref.invalidate(bannersProvider);
-          ref.invalidate(homeFeaturedStoresProvider);
           ref.invalidate(restaurantsListProvider);
+          ref.invalidate(storesListProvider);
         },
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const HomeServiceGrid(),
-            const SizedBox(height: 20),
             HomePromoBanners(
               banners: banners.valueOrNull ?? const [],
               isLoading: banners.isLoading,
             ),
-            const SizedBox(height: 24),
-            if (!restaurantClosed)
-            HomeRestaurantsCarousel(
-              restaurants: restaurants.valueOrNull ?? const [],
-              isLoading: restaurants.isLoading,
-              total: restaurants.valueOrNull?.length,
-              title: restaurantTitle,
-            ),
-            const SizedBox(height: 24),
-            HomeShopsCarousel(
-              stores: featuredStores.valueOrNull ?? const [],
-              isLoading: featuredStores.isLoading,
-              total: featuredStores.valueOrNull?.length,
-            ),
+            if (!restaurantClosed &&
+                (restaurants.isLoading ||
+                    (restaurants.valueOrNull?.isNotEmpty ?? false)))
+              Padding(
+                padding: const EdgeInsets.only(top: 24),
+                child: HomeRestaurantsCarousel(
+                  restaurants: restaurants.valueOrNull ?? const [],
+                  isLoading: restaurants.isLoading,
+                  total: restaurants.valueOrNull?.length,
+                  title: restaurantTitle,
+                ),
+              ),
+            if (!flowerClosed &&
+                (flowerStores.isLoading ||
+                    (flowerStores.valueOrNull?.isNotEmpty ?? false)))
+              Padding(
+                padding: const EdgeInsets.only(top: 24),
+                child: HomePartnerCarousel(
+                  title: flowerType?.name.trim().isNotEmpty == true
+                      ? flowerType!.name.trim()
+                      : AppStrings.homeServiceFlowers,
+                  seeAllRoute: '/stores/$flowerSlug',
+                  stores: flowerStores.valueOrNull ?? const [],
+                  isLoading: flowerStores.isLoading,
+                ),
+              ),
+            if (!giftClosed &&
+                (giftStores.isLoading ||
+                    (giftStores.valueOrNull?.isNotEmpty ?? false)))
+              Padding(
+                padding: const EdgeInsets.only(top: 24),
+                child: HomePartnerCarousel(
+                  title: giftType?.name.trim().isNotEmpty == true
+                      ? giftType!.name.trim()
+                      : AppStrings.homeServiceGifts,
+                  seeAllRoute: '/stores/$giftSlug',
+                  stores: giftStores.valueOrNull ?? const [],
+                  isLoading: giftStores.isLoading,
+                ),
+              ),
             if (restaurants.hasError) ...[
               const SizedBox(height: 16),
               Text(
                 ApiException.formatError(restaurants.error!),
-                style: AppTypography.bodySmall,
-                textAlign: TextAlign.center,
-              ),
-            ],
-            if (!restaurants.isLoading &&
-                !restaurants.hasError &&
-                (restaurants.valueOrNull?.isEmpty ?? false)) ...[
-              const SizedBox(height: 16),
-              Text(
-                AppStrings.restaurantsComingSoon,
                 style: AppTypography.bodySmall,
                 textAlign: TextAlign.center,
               ),

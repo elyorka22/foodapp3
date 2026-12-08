@@ -505,6 +505,7 @@ enum BannerPlacement {
   HOME_MAIN
   HOME_SIDE_TOP
   HOME_SIDE_BOTTOM
+  DISH_PICKS
 }
 
 model Banner {

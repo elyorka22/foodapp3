@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { resolveImageUrl } from '@/lib/image-url';
 import { CoverFramedImage } from '@/components/ui/cover-framed-image';
@@ -30,8 +31,45 @@ function promoList(banners: HomeBanner[]): HomeBanner[] {
 const slideClass =
   'relative aspect-[7/2] w-full min-w-full shrink-0 snap-center overflow-hidden rounded-[24px] bg-zinc-200';
 
+const AUTO_MS = 5000;
+
 export function HomePromoBanners({ banners, isLoading }: Props) {
   const slides = promoList(banners);
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const indexRef = useRef(0);
+  const pausedRef = useRef(false);
+
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el || slides.length < 2) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    indexRef.current = 0;
+    let settleTimer = 0;
+    const onScroll = () => {
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(() => {
+        if (el.clientWidth <= 0) return;
+        indexRef.current = Math.round(el.scrollLeft / el.clientWidth);
+      }, 120);
+    };
+    el.addEventListener('scroll', onScroll, { passive: true });
+
+    const timer = window.setInterval(() => {
+      if (pausedRef.current) return;
+      const next = (indexRef.current + 1) % slides.length;
+      indexRef.current = next;
+      const child = el.children[next] as HTMLElement | undefined;
+      if (!child) return;
+      el.scrollTo({ left: child.offsetLeft, behavior: 'smooth' });
+    }, AUTO_MS);
+
+    return () => {
+      window.clearInterval(timer);
+      window.clearTimeout(settleTimer);
+      el.removeEventListener('scroll', onScroll);
+    };
+  }, [isLoading, slides.length]);
 
   if (isLoading) {
     return (
@@ -45,7 +83,22 @@ export function HomePromoBanners({ banners, isLoading }: Props) {
 
   return (
     <section className="mt-5" aria-label={uz.specialOffers}>
-      <div className="flex snap-x snap-mandatory overflow-x-auto scrollbar-hide">
+      <div
+        ref={scrollerRef}
+        className="relative flex snap-x snap-mandatory overflow-x-auto scrollbar-hide"
+        onPointerDown={() => {
+          pausedRef.current = true;
+        }}
+        onPointerUp={() => {
+          pausedRef.current = false;
+        }}
+        onPointerCancel={() => {
+          pausedRef.current = false;
+        }}
+        onPointerLeave={() => {
+          pausedRef.current = false;
+        }}
+      >
         {slides.map((banner, index) => {
           const src = resolveImageUrl(banner.imageUrl)!;
           const href = banner.linkUrl?.trim() || '';

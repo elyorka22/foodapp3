@@ -42,7 +42,13 @@ export type HomeBanner = {
   description?: string | null;
   imageUrl: string;
   linkUrl?: string | null;
-  placement?: 'HERO' | 'PROMO' | 'HOME_MAIN' | 'HOME_SIDE_TOP' | 'HOME_SIDE_BOTTOM';
+  placement?:
+    | 'HERO'
+    | 'PROMO'
+    | 'HOME_MAIN'
+    | 'HOME_SIDE_TOP'
+    | 'HOME_SIDE_BOTTOM'
+    | 'DISH_PICKS';
   restaurantId?: string | null;
   sortOrder?: number;
   imageScale?: number;

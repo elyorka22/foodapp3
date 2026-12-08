@@ -100,11 +100,13 @@ abstract final class AppStrings {
       'Kategoriyani o‘chirishni tasdiqlaysizmi?';
   static const bannerEmptyHint =
       'Hali banner yo‘q. Sahifani tanlab rasm qo‘shing.';
-  static const bannersHomeHint =
-      'Bosh sahifa va restoranlar ro‘yxatidagi polosa.';
+  static const bannersHomeHint = 'Faqat bosh sahifadagi keng polosa.';
+  static const bannersPicksHint =
+      'Tayyor taomlar sahifasidagi «Chegirmalar va to‘plamlar». Bosh sahifada chiqmaydi.';
   static const bannersMenuHint = 'Shu biznes menyusidagi banner.';
   static const bannerPageLabel = 'Sahifa';
   static const bannerPageHome = 'Bosh sahifa';
+  static const bannerPagePicks = 'Chegirmalar va to‘plamlar';
   static const bannerPageMenu = 'Biznes menyusi';
   static const bannerPickBusiness = 'Biznesni tanlang';
   static const bannerSurfaceHomeOffers = 'Bosh sahifa banneri';

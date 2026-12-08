@@ -69,6 +69,10 @@ abstract final class AppStrings {
   static const storesComingSoon = "Tez orada do'konlar";
   static const restaurantsComingSoon = 'Tez orada restoranlar';
 
+  static const homeMoreServices = "Ko'proq xizmatlar";
+  static const homeServiceGifts = "Sovg'alar";
+  static const homeServiceGiftsEta = '40 daq';
+  static const discountsAndPicks = 'Chegirmalar va to‘plamlar';
   static const homeServiceFlowers = 'Gullar';
   static const homeServiceFlowersEta = '40 daq';
   static const homeServiceCosmetics = 'Kosmetika';

@@ -14,6 +14,7 @@ import '../../../shared/models/business_model.dart';
 import '../../../shared/models/dish_category_model.dart';
 import '../../../shared/models/restaurant_model.dart';
 import '../../stores/providers/stores_provider.dart';
+import '../../../shared/widgets/home_promo_banners.dart';
 import '../../../shared/widgets/restaurant_list_card.dart';
 import '../providers/dish_categories_provider.dart';
 import '../providers/restaurants_provider.dart';
@@ -61,6 +62,7 @@ class _AllRestaurantsScreenState extends ConsumerState<AllRestaurantsScreen> {
     final restaurants = ref.watch(
       restaurantsListProvider(search.isEmpty ? null : search),
     );
+    final banners = ref.watch(bannersProvider);
     final categories = ref.watch(dishCategoriesProvider);
     final city = ref.watch(selectedCityProvider);
     final types = ref.watch(businessTypesProvider).valueOrNull ?? const <BusinessTypeModel>[];
@@ -81,6 +83,7 @@ class _AllRestaurantsScreenState extends ConsumerState<AllRestaurantsScreen> {
           onRefresh: () async {
             ref.invalidate(restaurantsListProvider);
             ref.invalidate(dishCategoriesProvider);
+            ref.invalidate(bannersProvider);
           },
           child: CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -117,6 +120,11 @@ class _AllRestaurantsScreenState extends ConsumerState<AllRestaurantsScreen> {
                   data: (list) => _cuisineRow(list),
                   loading: () => const SizedBox(height: 8),
                   error: (_, __) => const SizedBox.shrink(),
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: DishPicksStrip(
+                  banners: banners.valueOrNull ?? const [],
                 ),
               ),
               restaurants.when(

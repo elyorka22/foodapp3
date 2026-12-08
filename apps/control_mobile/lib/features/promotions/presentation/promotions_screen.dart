@@ -233,7 +233,21 @@ class _BannersBody extends ConsumerWidget {
       for (final b in businesses) b.id: b.name,
     };
 
-    final home = visible.where((b) => (b.businessId ?? '').isEmpty).toList()
+    final home = visible
+        .where(
+          (b) =>
+              (b.businessId ?? '').trim().isEmpty &&
+              b.placement.toUpperCase() != BannerPlacement.dishPicks,
+        )
+        .toList()
+      ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+    final picks = visible
+        .where(
+          (b) =>
+              (b.businessId ?? '').trim().isEmpty &&
+              b.placement.toUpperCase() == BannerPlacement.dishPicks,
+        )
+        .toList()
       ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
     final menuIds = <String>[];
     final menu = <String, List<ControlBanner>>{};
@@ -274,6 +288,14 @@ class _BannersBody extends ConsumerWidget {
               ? AppStrings.bannerEmptyHint
               : AppStrings.bannersHomeHint,
           banners: home,
+        ),
+        const SizedBox(height: 16),
+        _BannerGroup(
+          title: AppStrings.bannerPagePicks,
+          subtitle: picks.isEmpty
+              ? AppStrings.bannerEmptyHint
+              : AppStrings.bannersPicksHint,
+          banners: picks,
         ),
         for (final id in menuIds) ...[
           const SizedBox(height: 16),
@@ -996,7 +1018,7 @@ class _BannerFormSheetState extends ConsumerState<_BannerFormSheet> {
   late final TextEditingController _sortOrder;
   bool _isActive = true;
   bool _busy = false;
-  bool _onMenu = false;
+  String _surface = 'home';
   String? _businessId;
   String? _cityId;
   String? _linkBusinessId;
@@ -1012,7 +1034,14 @@ class _BannerFormSheetState extends ConsumerState<_BannerFormSheet> {
     _link = TextEditingController(text: b?.linkUrl ?? '');
     _sortOrder = TextEditingController(text: '${b?.sortOrder ?? 0}');
     _isActive = b?.isActive ?? true;
-    _onMenu = (b?.businessId ?? '').trim().isNotEmpty;
+    final hasBusiness = (b?.businessId ?? '').trim().isNotEmpty;
+    if (hasBusiness) {
+      _surface = 'menu';
+    } else if ((b?.placement ?? '').toUpperCase() == BannerPlacement.dishPicks) {
+      _surface = 'picks';
+    } else {
+      _surface = 'home';
+    }
     _businessId = b?.businessId;
     _cityId = b?.cityId ?? widget.initialCityId;
     _framing = b?.framing ?? const ImageFramingValues();
@@ -1039,8 +1068,8 @@ class _BannerFormSheetState extends ConsumerState<_BannerFormSheet> {
       final repo = ref.read(promotionsRepositoryProvider);
       final sortOrder = int.tryParse(_sortOrder.text.trim()) ?? 0;
       final desc = _description.text.trim();
-      final businessId = _onMenu ? (_businessId ?? '').trim() : '';
-      if (_onMenu && businessId.isEmpty) {
+      final businessId = _surface == 'menu' ? (_businessId ?? '').trim() : '';
+      if (_surface == 'menu' && businessId.isEmpty) {
         showActionSnackBar(
           context,
           AppStrings.bannerPickBusiness,
@@ -1055,9 +1084,11 @@ class _BannerFormSheetState extends ConsumerState<_BannerFormSheet> {
         setState(() => _busy = false);
         return;
       }
-      final placement = _onMenu
+      final placement = _surface == 'menu'
           ? BannerPlacement.businessMenu
-          : BannerPlacement.canonicalHome;
+          : _surface == 'picks'
+              ? BannerPlacement.dishPicks
+              : BannerPlacement.canonicalHome;
       if (widget.banner == null) {
         await repo.createBanner(
           imageUrl: imageUrl,
@@ -1169,7 +1200,8 @@ class _BannerFormSheetState extends ConsumerState<_BannerFormSheet> {
   }
 
   ImageFramingPreviewKind _previewKind() {
-    if (!_onMenu) return ImageFramingPreviewKind.homeBanner;
+    if (_surface == 'picks') return ImageFramingPreviewKind.dishPicks;
+    if (_surface != 'menu') return ImageFramingPreviewKind.homeBanner;
     final businesses =
         ref.watch(_bannerBusinessesProvider).valueOrNull ?? const [];
     for (final business in businesses) {
@@ -1220,24 +1252,28 @@ class _BannerFormSheetState extends ConsumerState<_BannerFormSheet> {
           onFramingChanged: (v) => setState(() => _framing = v),
         ),
         const SizedBox(height: 12),
-        DropdownButtonFormField<bool>(
-          value: _onMenu,
+        DropdownButtonFormField<String>(
+          value: _surface,
           decoration: const InputDecoration(labelText: AppStrings.bannerPageLabel),
           items: const [
             DropdownMenuItem(
-              value: false,
+              value: 'home',
               child: Text(AppStrings.bannerPageHome),
             ),
             DropdownMenuItem(
-              value: true,
+              value: 'picks',
+              child: Text(AppStrings.bannerPagePicks),
+            ),
+            DropdownMenuItem(
+              value: 'menu',
               child: Text(AppStrings.bannerPageMenu),
             ),
           ],
           onChanged: _busy
               ? null
-              : (v) => setState(() => _onMenu = v ?? false),
+              : (v) => setState(() => _surface = v ?? 'home'),
         ),
-        if (_onMenu) ...[
+        if (_surface == 'menu') ...[
           const SizedBox(height: 8),
           _BusinessPicker(
             businessId: _businessId,

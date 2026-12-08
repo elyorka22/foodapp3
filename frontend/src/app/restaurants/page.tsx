@@ -47,10 +47,7 @@ export default function RestaurantsPage() {
   const promoBanners = useMemo(
     () =>
       (bannersQuery.data ?? [])
-        .filter((b) => {
-          const p = b.placement ?? 'PROMO';
-          return p === 'PROMO' || p === 'HERO';
-        })
+        .filter((b) => b.placement === 'DISH_PICKS')
         .filter((b) => Boolean(resolveImageUrl(b.imageUrl)))
         .slice()
         .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
