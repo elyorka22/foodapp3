@@ -52,6 +52,36 @@ class ControlRestaurant {
 
   bool get usesSharedCatalog => businessTypeMenuMode == 'SHARED_CATALOG';
 
+  ControlRestaurant withApproval({
+    required String approvalStatus,
+    required bool isActive,
+  }) {
+    return ControlRestaurant(
+      id: id,
+      name: name,
+      slug: slug,
+      isActive: isActive,
+      approvalStatus: approvalStatus,
+      description: description,
+      logoUrl: logoUrl,
+      coverUrl: coverUrl,
+      phone: phone,
+      commissionRate: commissionRate,
+      ordersCount: ordersCount,
+      revenue: revenue,
+      productsCount: productsCount,
+      branchAddress: branchAddress,
+      cityId: cityId,
+      cityName: cityName,
+      businessTypeId: businessTypeId,
+      businessTypeName: businessTypeName,
+      businessTypeMenuMode: businessTypeMenuMode,
+      latitude: latitude,
+      longitude: longitude,
+      createdAt: createdAt,
+    );
+  }
+
   factory ControlRestaurant.fromJson(Map<String, dynamic> json) {
     final city = json['city'] as Map<String, dynamic>?;
     final businessType = json['businessType'] as Map<String, dynamic>?;

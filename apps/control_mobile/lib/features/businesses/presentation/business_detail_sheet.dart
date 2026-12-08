@@ -81,6 +81,28 @@ class _BusinessDetailSheetState extends ConsumerState<BusinessDetailSheet> {
     });
   }
 
+  Future<void> _setApproval(String status) async {
+    await _run(() async {
+      await ref.read(businessesRepositoryProvider).updateApproval(
+            _restaurant.id,
+            status: status,
+          );
+      final active = status == 'APPROVED'
+          ? true
+          : status == 'REJECTED'
+              ? false
+              : _restaurant.isActive;
+      if (mounted) {
+        setState(() {
+          _restaurant = _restaurant.withApproval(
+            approvalStatus: status,
+            isActive: active,
+          );
+        });
+      }
+    });
+  }
+
   Future<void> _setActive(bool active) async {
     await _run(() async {
       final updated = await ref.read(businessesRepositoryProvider).updateRestaurant(
@@ -161,7 +183,41 @@ class _BusinessDetailSheetState extends ConsumerState<BusinessDetailSheet> {
             ),
           ],
         ),
+        const SizedBox(height: 16),
+        Text(AppStrings.approvalStatus, style: AppTypography.subtitle),
         const SizedBox(height: 8),
+        MutationButton(
+          label: AppStrings.approve,
+          loading: _busy,
+          onPressed: _restaurant.approvalStatus == 'APPROVED'
+              ? null
+              : () => _setApproval('APPROVED'),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            MutationButton(
+              label: AppStrings.suspend,
+              filled: false,
+              loading: _busy,
+              onPressed: _restaurant.approvalStatus == 'SUSPENDED'
+                  ? null
+                  : () => _setApproval('SUSPENDED'),
+            ),
+            MutationButton(
+              label: AppStrings.reject,
+              filled: false,
+              destructive: true,
+              loading: _busy,
+              onPressed: _restaurant.approvalStatus == 'REJECTED'
+                  ? null
+                  : () => _setApproval('REJECTED'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
         Text(
           [
             '${_restaurant.ordersCount} buyurtma',
