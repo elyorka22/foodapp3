@@ -59,6 +59,7 @@ class HomeServiceGrid extends ConsumerWidget {
     return SizedBox(
       height: _gridHeight,
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
             child: _ServiceTile(
@@ -84,6 +85,7 @@ class HomeServiceGrid extends ConsumerWidget {
           const SizedBox(width: _gap),
           Expanded(
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(
                   child: _ServiceTile(
@@ -124,11 +126,13 @@ class _GridSkeleton extends StatelessWidget {
     return SizedBox(
       height: HomeServiceGrid._gridHeight,
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(child: DecoratedBox(decoration: BoxDecoration(color: color, borderRadius: radius))),
           const SizedBox(width: HomeServiceGrid._gap),
           Expanded(
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(child: DecoratedBox(decoration: BoxDecoration(color: color, borderRadius: radius))),
                 const SizedBox(height: HomeServiceGrid._gap),
@@ -151,7 +155,8 @@ class _MoreServicesCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(22);
-    return Material(
+    return SizedBox.expand(
+      child: Material(
       color: AppColors.background,
       borderRadius: radius,
       clipBehavior: Clip.antiAlias,
@@ -200,6 +205,7 @@ class _MoreServicesCard extends StatelessWidget {
             );
           },
         ),
+      ),
       ),
     );
   }
@@ -262,7 +268,8 @@ class _ServiceTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final radius = BorderRadius.circular(22);
 
-    return Material(
+    return SizedBox.expand(
+      child: Material(
       color: AppColors.background,
       borderRadius: radius,
       clipBehavior: Clip.antiAlias,
@@ -387,6 +394,7 @@ class _ServiceTile extends ConsumerWidget {
             },
           ),
         ),
+      ),
       ),
     );
   }
