@@ -86,6 +86,11 @@ class _UzPhoneDisplayFormatter extends TextInputFormatter {
   const _UzPhoneDisplayFormatter();
   @override
   TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
+    final rawNew = newValue.text.replaceAll(RegExp(r'\D'), '');
+    final rawOld = oldValue.text.replaceAll(RegExp(r'\D'), '');
+    if (!newValue.text.contains('+') && rawOld.length >= 9 && rawNew.length == rawOld.length + 1) {
+      return oldValue;
+    }
     final digits = extractUzLocalDigits(newValue.text);
     final formatted = formatUzLocalDigits(digits);
     return TextEditingValue(

@@ -33,6 +33,15 @@ export function PhoneInput({
   const display = formatUzLocalDigits(localDigits);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const nextDigits = e.target.value.replace(/\D/g, '');
+    const currentDigits = display.replace(/\D/g, '');
+    if (
+      !e.target.value.includes('+') &&
+      currentDigits.length >= 9 &&
+      nextDigits.length === currentDigits.length + 1
+    ) {
+      return;
+    }
     onChange(toUzPhone(e.target.value));
   };
 

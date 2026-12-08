@@ -5,9 +5,9 @@ String extractUzLocalDigits(String phone) {
   final trimmed = phone.trim();
   var digits = trimmed.replaceAll(RegExp(r'\D'), '');
   final hasCountryPrefix = trimmed.startsWith('+');
-  // A local number may start with 998 (the user typed 99, then 8).
-  // Drop 998 only when it is the country code: "+998…" or a pasted full number.
-  if ((hasCountryPrefix || digits.length > 9) && digits.startsWith('998')) {
+  // A local number may start with 998. One extra typed digit makes 10 digits
+  // and must not be treated as the country code. 998 + 9 digits is 12.
+  if ((hasCountryPrefix || digits.length >= 12) && digits.startsWith('998')) {
     digits = digits.substring(3);
   } else if (digits.length == 10 && digits.startsWith('8')) {
     digits = digits.substring(1);
