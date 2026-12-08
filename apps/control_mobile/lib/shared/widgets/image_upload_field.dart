@@ -128,24 +128,34 @@ class _ImageUploadFieldState extends ConsumerState<ImageUploadField> {
         Row(
           children: [
             Expanded(
-              child: FilledButton.icon(
+              child: FilledButton(
                 onPressed: locked ? null : _pickAndUpload,
-                icon: _uploading
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
-                    : const Icon(Icons.add_photo_alternate_outlined),
-                label: Text(
-                  _uploading
-                      ? AppStrings.bannerUploading
-                      : (hasImage
-                          ? AppStrings.bannerChangeImage
-                          : AppStrings.bannerPickImage),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _uploading
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Icon(Icons.add_photo_alternate_outlined),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        _uploading
+                            ? AppStrings.bannerUploading
+                            : (hasImage
+                                ? AppStrings.bannerChangeImage
+                                : AppStrings.bannerPickImage),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),

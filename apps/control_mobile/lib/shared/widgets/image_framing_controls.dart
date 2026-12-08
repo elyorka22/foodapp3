@@ -333,16 +333,11 @@ class _LivePreview extends StatelessWidget {
         : screen;
     return LayoutBuilder(
       builder: (context, constraints) {
-        // Step out of this card's 12px inset so the frame can use the same
-        // width as the customer page inside its own 16px padding.
-        const bleed = 12.0;
-        final slot = constraints.maxWidth + bleed * 2;
-        final frame = _frameFor(kind, slot, page);
-        return OverflowBox(
+        // The sheet scrolls, so this box must have a real height. An
+        // OverflowBox here asks for infinite height and breaks the form.
+        final frame = _frameFor(kind, constraints.maxWidth, page);
+        return Align(
           alignment: Alignment.center,
-          minWidth: 0,
-          maxWidth: frame.width,
-          maxHeight: frame.height,
           child: Container(
             width: frame.width,
             height: frame.height,
