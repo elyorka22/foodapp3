@@ -3,13 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/providers/auth_provider.dart';
-import '../../features/manager/presentation/manager_courier_form_screen.dart';
-import '../../features/manager/presentation/manager_couriers_screen.dart';
-import '../../features/manager/presentation/manager_order_detail_screen.dart';
-import '../../features/manager/presentation/manager_order_history_screen.dart';
-import '../../features/manager/presentation/manager_orders_screen.dart';
-import '../../features/manager/presentation/manager_restaurant_form_screen.dart';
-import '../../features/manager/presentation/manager_restaurants_screen.dart' show ManagerRestaurantsScreen, ManagerStoresScreen;
 import '../../features/menu/presentation/menu_screen.dart';
 import '../../features/menu/presentation/product_form_screen.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
@@ -19,7 +12,6 @@ import '../../features/restaurant/presentation/restaurant_order_detail_screen.da
 import '../../features/restaurant/presentation/restaurant_order_history_screen.dart';
 import '../../features/restaurant/presentation/restaurant_orders_screen.dart';
 import '../../features/restaurant/presentation/restaurant_stats_screen.dart';
-import '../../features/shell/manager_shell_screen.dart';
 import '../../features/shell/restaurant_shell_screen.dart';
 import '../../features/splash/presentation/splash_screen.dart';
 import 'routes.dart';
@@ -37,10 +29,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       final onSplash = location == AppRoutes.splash;
 
       if (user != null) {
-        final home = user.homeRoute;
-        if (onLogin || onSplash) return home;
-        if (user.isRestaurant && location.startsWith('/manager')) return home;
-        if (user.isManager && location.startsWith('/restaurant')) return home;
+        if (onLogin || onSplash) return AppRoutes.restaurantHome;
         return null;
       }
 
@@ -65,26 +54,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         },
       ),
       GoRoute(
-        path: AppRoutes.managerRestaurantNew,
-        builder: (_, __) => const ManagerRestaurantFormScreen(),
-      ),
-      GoRoute(
-        path: '/manager/restaurants/:id/edit',
-        builder: (_, state) => ManagerRestaurantFormScreen(
-          restaurantId: state.pathParameters['id'],
-        ),
-      ),
-      GoRoute(
-        path: '/manager/restaurants/:id/menu',
-        builder: (_, state) => MenuScreen(
-          restaurantId: state.pathParameters['id'],
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.managerCourierNew,
-        builder: (_, __) => const ManagerCourierFormScreen(),
-      ),
-      GoRoute(
         path: '/restaurant/orders/:id/receipt',
         builder: (_, state) => KitchenReceiptScreen(
           orderId: state.pathParameters['id']!,
@@ -106,16 +75,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.restaurantHistory,
         builder: (_, __) => const RestaurantOrderHistoryScreen(),
-      ),
-      GoRoute(
-        path: '/manager/orders/:id',
-        builder: (_, state) => ManagerOrderDetailScreen(
-          orderId: state.pathParameters['id']!,
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.managerHistory,
-        builder: (_, __) => const ManagerOrderHistoryScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (_, __, navigationShell) =>
@@ -149,52 +108,6 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.restaurantProfile,
-                builder: (_, __) => const ProfileScreen(),
-              ),
-            ],
-          ),
-        ],
-      ),
-      StatefulShellRoute.indexedStack(
-        builder: (_, __, navigationShell) =>
-            ManagerShellScreen(navigationShell: navigationShell),
-        branches: [
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: AppRoutes.managerHome,
-                builder: (_, __) => const ManagerOrdersScreen(),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: AppRoutes.managerRestaurants,
-                builder: (_, __) => const ManagerRestaurantsScreen(),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: AppRoutes.managerStores,
-                builder: (_, __) => const ManagerStoresScreen(),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: AppRoutes.managerCouriers,
-                builder: (_, __) => const ManagerCouriersScreen(),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: AppRoutes.managerProfile,
                 builder: (_, __) => const ProfileScreen(),
               ),
             ],

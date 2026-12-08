@@ -1,0 +1,102 @@
+name: Manager Mobile APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/manager_mobile/**'
+      - '.github/workflows/manager-mobile-apk.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: manager-mobile-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/manager_mobile
+
+    env:
+      API_BASE_URL: ${{ secrets.API_BASE_URL }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate build environment
+        run: chmod +x scripts/validate_build_env.sh && ./scripts/validate_build_env.sh
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+          cache-key: flutter-${{ runner.os }}-${{ hashFiles('apps/manager_mobile/pubspec.yaml') }}
+
+      - name: Create Android platform project
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON_MANAGER }}
+          GOOGLE_SERVICES_JSON_B64: ${{ secrets.GOOGLE_SERVICES_JSON_MANAGER_B64 }}
+        run: |
+          flutter create . --org com.foodapp --project-name manager_mobile --platforms=android --no-overwrite
+          chmod +x scripts/patch_android_permissions.sh scripts/patch_android_app_name.sh scripts/setup_firebase_android.sh
+          ./scripts/patch_android_permissions.sh
+          ./scripts/patch_android_app_name.sh
+          ./scripts/setup_firebase_android.sh
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Configure Android release signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: chmod +x scripts/configure_android_signing.sh && ./scripts/configure_android_signing.sh
+
+      - name: Print configured release keystore fingerprints
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: chmod +x scripts/print_android_signing_sha1.sh && ./scripts/print_android_signing_sha1.sh
+
+      - name: Apply launcher icons
+        run: chmod +x scripts/apply_app_icons.sh && ./scripts/apply_app_icons.sh
+
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos
+
+      - name: Test
+        run: flutter test
+
+      - name: Build release APK and App Bundle (Play Store)
+        run: |
+          API_URL="$(printf '%s' "${API_BASE_URL}" | tr -d '[:space:]')"
+          flutter build apk --release \
+            --dart-define=API_BASE_URL="${API_URL}" \
+            --dart-define=ENABLE_FCM=true
+          flutter build appbundle --release \
+            --dart-define=API_BASE_URL="${API_URL}" \
+            --dart-define=ENABLE_FCM=true
+
+      - name: Print signed AAB fingerprints
+        run: chmod +x scripts/print_android_signing_sha1.sh && ./scripts/print_android_signing_sha1.sh build/app/outputs/bundle/release/app-release.aab
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: foodapp-manager-apk
+          path: apps/manager_mobile/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload App Bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: foodapp-manager-aab
+          path: apps/manager_mobile/build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 30

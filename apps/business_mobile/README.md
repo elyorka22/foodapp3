@@ -1,13 +1,12 @@
 # FoodApp Business Mobile
 
-Flutter app for restaurant staff (`BUSINESS`) and platform managers (`MANAGER`, `SUPER_ADMIN`).
+Flutter app for venue owners (`BUSINESS`) and their staff.
 
 ## Features
 
 - Phone or email + password login (same `/auth/login` API as web staff panel)
-- Role-based routing after login
-- **Restaurant panel:** orders, status updates, request courier, shift stats
-- **Manager panel:** all orders, assign courier, couriers list
+- Orders, menu, statistics, and the venue cabinet
+- Platform managers use `apps/manager_mobile`
 
 ## Run locally
 
@@ -30,4 +29,3 @@ flutter build apk --release \
 Use staff accounts from backend seed (`Admin123!`):
 
 - Restaurant: `owner@foodapp.local` or `+998900000003`
-- Manager: `manager@foodapp.local` or `+998900000002`

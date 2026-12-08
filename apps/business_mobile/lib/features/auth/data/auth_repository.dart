@@ -31,7 +31,7 @@ class AuthRepository {
       data: _buildLoginPayload(loginId, password),
     );
     final auth = AuthResponseModel.fromJson(res.data!);
-    if (!auth.user.isRestaurant && !auth.user.isManager) {
+    if (!auth.user.isRestaurant) {
       throw Exception(AppStrings.wrongRole);
     }
     await _persist(auth);
@@ -42,7 +42,7 @@ class AuthRepository {
     final json = await _storage.getUserJson();
     if (json == null) return null;
     final user = AuthUserModel.fromJson(jsonDecode(json) as Map<String, dynamic>);
-    if (!user.isRestaurant && !user.isManager) {
+    if (!user.isRestaurant) {
       await _storage.clear();
       return null;
     }

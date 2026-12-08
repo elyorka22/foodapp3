@@ -20,14 +20,7 @@ void main() {
       fullName: 'Owner',
       role: 'BUSINESS',
     );
-    const manager = AuthUserModel(
-      id: '2',
-      fullName: 'Manager',
-      role: 'MANAGER',
-    );
     expect(restaurant.isRestaurant, true);
-    expect(manager.isManager, true);
     expect(restaurant.homeRoute, '/restaurant');
-    expect(manager.homeRoute, '/manager');
   });
 }

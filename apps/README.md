@@ -5,7 +5,8 @@ Monorepo layout for client apps (isolated from `frontend/`, `backend/`).
 ```
 apps/
   customer_mobile/   # Flutter — customer app
-  business_mobile/   # Flutter — BUSINESS + MANAGER
+  business_mobile/   # Flutter — BUSINESS (venue owner)
+  manager_mobile/    # Flutter — MANAGER
   courier_mobile/    # Flutter — couriers
   control_mobile/    # Flutter — FoodApp Control (SUPER_ADMIN, Android + Web)
 ```

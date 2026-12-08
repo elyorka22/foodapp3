@@ -14,7 +14,7 @@ abstract final class AppStrings {
   static const logout = 'Chiqish';
   static const loginFailed = 'Kirish amalga oshmadi';
   static const wrongRole =
-      'Faqat restoran yoki menejer hisobi bilan kirish mumkin';
+      'Faqat restoran hisobi bilan kirish mumkin';
 
   static const restaurantPanel = 'Restoran';
   static const managerPanel = 'Menejer';

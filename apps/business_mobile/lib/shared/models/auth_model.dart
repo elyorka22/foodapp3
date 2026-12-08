@@ -17,10 +17,7 @@ class AuthUserModel {
 
   bool get isRestaurant => role == 'BUSINESS';
 
-  bool get isManager => role == 'MANAGER' || role == 'SUPER_ADMIN';
-
-  String get homeRoute =>
-      isRestaurant ? AppRoutes.restaurantHome : AppRoutes.managerHome;
+  String get homeRoute => AppRoutes.restaurantHome;
 
   factory AuthUserModel.fromJson(Map<String, dynamic> json) {
     return AuthUserModel(
