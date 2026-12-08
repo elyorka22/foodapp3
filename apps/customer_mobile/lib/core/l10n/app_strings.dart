@@ -267,6 +267,8 @@ abstract final class AppStrings {
   static const orderNumber = 'Buyurtma';
   static const orderCancelled = 'Buyurtma bekor qilindi';
   static const liveUpdatesHint = 'Holat avtomatik yangilanadi';
+  static const trackingDelivery = 'Yetkazib berish';
+  static const trackingDistance = 'Masofa';
   static const backToRestaurants = 'Restoranlarga qaytish';
 
   static const notificationsTitle = 'Bildirishnomalar';

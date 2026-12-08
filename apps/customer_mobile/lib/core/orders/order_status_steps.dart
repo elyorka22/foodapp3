@@ -35,6 +35,21 @@ abstract final class OrderStatusSteps {
     return 0;
   }
 
+  static String headline(String status) {
+    return switch (status) {
+      'PENDING' => 'Kutilmoqda',
+      'ACCEPTED' => 'Tasdiqlandi',
+      'PREPARING' => 'Tayyorlanmoqda',
+      'COURIER_ASSIGNED' => 'Kuryer yo‘lda',
+      'ARRIVED_AT_RESTAURANT' => 'Kuryer restoranda',
+      'PICKED_UP' => 'Olib ketildi',
+      'DELIVERING' => 'Yetkazilmoqda',
+      'DELIVERED' => 'Yetkazildi',
+      'CANCELLED' => 'Bekor qilindi',
+      _ => status,
+    };
+  }
+
   static String? statusHint(String status) {
     return switch (status) {
       'PENDING' => 'Buyurtma qabul qilindi',

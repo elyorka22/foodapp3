@@ -7,10 +7,11 @@ import '../../../core/orders/order_status_steps.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/utils/format_sum.dart';
 import '../../../core/utils/order_error.dart';
 import '../../../core/utils/safe_area_padding.dart';
 import '../../../shared/models/order_track_model.dart';
-import '../../../shared/widgets/food_app_button.dart' show FoodAppButton, FoodAppButtonVariant;
+import '../../../shared/widgets/food_app_button.dart' show FoodAppButton;
 import '../../../shared/widgets/food_app_card.dart';
 import '../../checkout/data/orders_repository.dart';
 import '../providers/active_order_provider.dart';
@@ -45,7 +46,11 @@ class OrderTrackingScreen extends ConsumerWidget {
     });
 
     return Scaffold(
+      backgroundColor: _TrackingColors.page,
       appBar: AppBar(
+        backgroundColor: _TrackingColors.page,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
         title: Text(AppStrings.orderTracking, style: AppTypography.title),
       ),
       body: track.when(
@@ -76,6 +81,13 @@ class OrderTrackingScreen extends ConsumerWidget {
   }
 }
 
+class _TrackingColors {
+  static const page = Color(0xFFF6F1EA);
+  static const teal = Color(0xFF1F6B73);
+  static const line = Color(0xFFE7E0D6);
+  static const muted = Color(0xFF8C8378);
+}
+
 class _TrackingBody extends StatelessWidget {
   const _TrackingBody({
     required this.order,
@@ -91,121 +103,199 @@ class _TrackingBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final progressIdx = OrderStatusSteps.activeIndex(order.status);
     final isCancelled = order.status == 'CANCELLED';
-    final statusHint = OrderStatusSteps.statusHint(order.status);
+    final headline = OrderStatusSteps.headline(order.status);
 
     return ListView(
       padding: scrollSafePadding(
         context,
-        base: const EdgeInsets.all(AppSpacing.lg),
+        base: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       ),
       children: [
         if (isStale)
           Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.md),
-            child: Material(
-              color: AppColors.primarySoft,
-              borderRadius: BorderRadius.circular(12),
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                child: Text(
-                  AppStrings.orderTrackingStale,
-                  style: AppTypography.bodySmall,
-                ),
-              ),
-            ),
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(AppStrings.orderTrackingStale, style: AppTypography.bodySmall),
           ),
-        Text(
-          '${AppStrings.orderNumber}: ${order.orderNumber}',
-          style: AppTypography.title,
+        _StatusCard(
+          headline: headline,
+          cancelled: isCancelled,
+          progressIndex: progressIdx,
+          showLive: !OrderStatusSteps.isTerminal(order.status),
         ),
-        if (order.restaurantName != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Text(order.restaurantName!, style: AppTypography.bodySmall),
-          ),
-        const SizedBox(height: AppSpacing.lg),
-        FoodAppCard(
-          child: isCancelled
-              ? Text(
-                  AppStrings.orderCancelled,
-                  style: AppTypography.subtitle.copyWith(color: AppColors.danger),
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (statusHint != null) ...[
-                      Text(
-                        statusHint,
-                        style: AppTypography.subtitle.copyWith(color: AppColors.primary),
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: AppSpacing.lg),
-                    ],
-                    _SimpleProgressBar(progressIndex: progressIdx),
-                  ],
-                ),
-        ),
+        const SizedBox(height: 12),
+        _PlaceCard(order: order),
+        const SizedBox(height: 12),
+        _MoneyCard(order: order),
         if (order.status == 'DELIVERED') ...[
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: 12),
           _ReviewBox(trackingToken: trackingToken),
         ],
-        const SizedBox(height: AppSpacing.lg),
-        if (order.courierName != null || order.deliveryFee != null || order.distanceKm != null)
-          FoodAppCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+        const SizedBox(height: 20),
+        OutlinedButton(
+          onPressed: () => context.go('/restaurants'),
+          style: OutlinedButton.styleFrom(
+            backgroundColor: Colors.white,
+            foregroundColor: AppColors.textPrimary,
+            side: const BorderSide(color: _TrackingColors.line),
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          ),
+          child: Text(
+            '‹  ${AppStrings.backToRestaurants}',
+            style: AppTypography.subtitle,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _StatusCard extends StatelessWidget {
+  const _StatusCard({
+    required this.headline,
+    required this.cancelled,
+    required this.progressIndex,
+    required this.showLive,
+  });
+
+  final String headline;
+  final bool cancelled;
+  final int progressIndex;
+  final bool showLive;
+
+  @override
+  Widget build(BuildContext context) {
+    return FoodAppCard(
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (showLive)
+            Row(
               children: [
-                if (order.courierName != null) ...[
-                  Text(AppStrings.assignedCourier, style: AppTypography.bodySmall),
-                  Text(order.courierName!, style: AppTypography.subtitle),
-                  const SizedBox(height: AppSpacing.sm),
-                ],
-                if (order.courierPhone != null) ...[
-                  Text(AppStrings.courierPhone, style: AppTypography.bodySmall),
-                  Text(order.courierPhone!, style: AppTypography.body),
-                  const SizedBox(height: AppSpacing.sm),
-                ],
-                if (order.deliveryFee != null)
-                  Text(
-                    '${AppStrings.deliveryFee}: ${order.deliveryFee} UZS',
-                    style: AppTypography.body,
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: const BoxDecoration(
+                    color: _TrackingColors.teal,
+                    shape: BoxShape.circle,
                   ),
-                if (order.distanceKm != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Text(
-                      AppStrings.distanceKm(order.distanceKm!),
-                      style: AppTypography.bodySmall,
-                    ),
-                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  AppStrings.liveUpdatesHint,
+                  style: AppTypography.bodySmall.copyWith(color: _TrackingColors.teal),
+                ),
               ],
             ),
+          if (showLive) const SizedBox(height: 10),
+          Text(
+            cancelled ? AppStrings.orderCancelled : headline,
+            style: AppTypography.display.copyWith(
+              fontSize: 28,
+              color: cancelled ? AppColors.danger : _TrackingColors.teal,
+            ),
           ),
-        if (order.courierName != null || order.deliveryFee != null || order.distanceKm != null)
-          const SizedBox(height: AppSpacing.lg),
-        FoodAppCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(AppStrings.total, style: AppTypography.subtitle),
-              Text(
-                '${order.total} UZS',
-                style: AppTypography.title.copyWith(color: AppColors.primary),
-              ),
-              if (!OrderStatusSteps.isTerminal(order.status))
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(AppStrings.liveUpdatesHint, style: AppTypography.caption),
-                ),
-            ],
+          if (!cancelled) ...[
+            const SizedBox(height: 18),
+            _SimpleProgressBar(progressIndex: progressIndex),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _PlaceCard extends StatelessWidget {
+  const _PlaceCard({required this.order});
+
+  final OrderTrackModel order;
+
+  @override
+  Widget build(BuildContext context) {
+    return FoodAppCard(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (order.restaurantName != null)
+            Text(order.restaurantName!, style: AppTypography.subtitle),
+          const SizedBox(height: 4),
+          Text(
+            '${AppStrings.orderNumber} · ${order.orderNumber}',
+            style: AppTypography.bodySmall,
           ),
-        ),
-        const SizedBox(height: AppSpacing.xxl),
-        FoodAppButton(
-          label: AppStrings.backToRestaurants,
-          variant: FoodAppButtonVariant.secondary,
-          onPressed: () => context.go('/restaurants'),
-        ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MoneyCard extends StatelessWidget {
+  const _MoneyCard({required this.order});
+
+  final OrderTrackModel order;
+
+  @override
+  Widget build(BuildContext context) {
+    return FoodAppCard(
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+      child: Column(
+        children: [
+          if (order.deliveryFee != null)
+            _MoneyRow(
+              label: AppStrings.trackingDelivery,
+              value: formatSum(order.deliveryFee),
+            ),
+          if (order.distanceKm != null) ...[
+            const SizedBox(height: 10),
+            _MoneyRow(
+              label: AppStrings.trackingDistance,
+              value: _km(order.distanceKm!),
+            ),
+          ],
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 12),
+            child: Divider(height: 1, color: _TrackingColors.line),
+          ),
+          _MoneyRow(
+            label: AppStrings.total,
+            value: formatSum(order.total),
+            strong: true,
+          ),
+        ],
+      ),
+    );
+  }
+
+  static String _km(num km) {
+    final text = km == km.roundToDouble()
+        ? km.round().toString()
+        : km.toStringAsFixed(1).replaceAll('.', ',');
+    return '$text km';
+  }
+}
+
+class _MoneyRow extends StatelessWidget {
+  const _MoneyRow({
+    required this.label,
+    required this.value,
+    this.strong = false,
+  });
+
+  final String label;
+  final String value;
+  final bool strong;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = strong
+        ? AppTypography.title
+        : AppTypography.body.copyWith(color: AppColors.textSecondary);
+    return Row(
+      children: [
+        Expanded(child: Text(label, style: style)),
+        Text(value, style: strong ? AppTypography.title : AppTypography.subtitle),
       ],
     );
   }
@@ -220,77 +310,114 @@ class _SimpleProgressBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final steps = OrderStatusSteps.steps;
 
-    return Row(
-      children: [
-        for (var i = 0; i < steps.length; i++) ...[
-          if (i > 0) Expanded(child: _ConnectorLine(filled: i <= progressIndex)),
-          _StageNode(
-            step: steps[i],
-            state: i < progressIndex
-                ? _StageState.done
-                : i == progressIndex
-                    ? _StageState.active
-                    : _StageState.pending,
-          ),
-        ],
-      ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final segment = constraints.maxWidth / steps.length;
+        return Column(
+          children: [
+            SizedBox(
+              height: 22,
+              child: Stack(
+                children: [
+                  Positioned(
+                    left: segment / 2,
+                    right: segment / 2,
+                    top: 9,
+                    child: Row(
+                      children: [
+                        for (var i = 0; i < steps.length - 1; i++)
+                          Expanded(child: _ConnectorLine(filled: progressIndex > i)),
+                      ],
+                    ),
+                  ),
+                  Row(
+                    children: [
+                      for (var i = 0; i < steps.length; i++)
+                        Expanded(
+                          child: Center(
+                            child: _StageDot(
+                              state: i < progressIndex
+                                  ? _StageState.done
+                                  : i == progressIndex
+                                      ? _StageState.active
+                                      : _StageState.pending,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                for (final step in steps)
+                  Expanded(
+                    child: Text(
+                      step.label,
+                      textAlign: TextAlign.center,
+                      style: AppTypography.caption.copyWith(color: _TrackingColors.muted),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        );
+      },
     );
   }
 }
 
 enum _StageState { done, active, pending }
 
-class _StageNode extends StatelessWidget {
-  const _StageNode({required this.step, required this.state});
+class _StageDot extends StatelessWidget {
+  const _StageDot({required this.state});
 
-  final OrderStep step;
   final _StageState state;
-
-  IconData get _icon => switch (step.iconName) {
-        'store' => Icons.storefront_outlined,
-        'delivery' => Icons.delivery_dining_outlined,
-        _ => Icons.home_outlined,
-      };
 
   @override
   Widget build(BuildContext context) {
-    final color = switch (state) {
-      _StageState.done => AppColors.success,
-      _StageState.active => AppColors.primary,
-      _StageState.pending => AppColors.textMuted,
-    };
+    if (state == _StageState.done) {
+      return Container(
+        width: 22,
+        height: 22,
+        decoration: const BoxDecoration(
+          color: _TrackingColors.teal,
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(Icons.check, color: Colors.white, size: 14),
+      );
+    }
 
-    return SizedBox(
-      width: 72,
-      child: Column(
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
+    if (state == _StageState.active) {
+      return Container(
+        width: 22,
+        height: 22,
+        decoration: BoxDecoration(
+          color: _TrackingColors.teal.withValues(alpha: 0.18),
+          shape: BoxShape.circle,
+        ),
+        child: Center(
+          child: Container(
+            width: 12,
+            height: 12,
+            decoration: const BoxDecoration(
+              color: _TrackingColors.teal,
               shape: BoxShape.circle,
-              color: state == _StageState.pending
-                  ? AppColors.border.withValues(alpha: 0.5)
-                  : color.withValues(alpha: 0.12),
-              border: Border.all(color: color, width: 2),
-            ),
-            child: Icon(
-              state == _StageState.done ? Icons.check : _icon,
-              color: color,
-              size: 22,
             ),
           ),
-          const SizedBox(height: 8),
-          Text(
-            step.label,
-            style: AppTypography.caption.copyWith(
-              color: state == _StageState.pending ? AppColors.textMuted : AppColors.textPrimary,
-              fontWeight: state == _StageState.active ? FontWeight.w700 : FontWeight.w500,
-            ),
-            textAlign: TextAlign.center,
-            maxLines: 2,
-          ),
-        ],
+        ),
+      );
+    }
+
+    return Container(
+      width: 22,
+      height: 22,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        shape: BoxShape.circle,
+        border: Border.all(color: const Color(0xFFD9D1C6), width: 2),
       ),
     );
   }
@@ -375,9 +502,8 @@ class _ConnectorLine extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       height: 3,
-      margin: const EdgeInsets.only(bottom: 28),
       decoration: BoxDecoration(
-        color: filled ? AppColors.primary : AppColors.border,
+        color: filled ? _TrackingColors.teal : const Color(0xFFE4DDD4),
         borderRadius: BorderRadius.circular(2),
       ),
     );
