@@ -43,12 +43,10 @@ class CheckoutState {
 
   bool get isPickup => fulfillment == FulfillmentMethod.pickup;
 
-  bool get deliveryCalculating =>
-      !isPickup && (sendingLocation || deliveryLoading);
+  bool get deliveryCalculating => sendingLocation || deliveryLoading;
 
-  bool get deliveryQuoted => isPickup
-      ? true
-      : deliveryFee != null && !deliveryCalculating && deliveryError == null;
+  bool get deliveryQuoted =>
+      deliveryFee != null && !deliveryCalculating && deliveryError == null;
 
   CheckoutState copyWith({
     String? phone,

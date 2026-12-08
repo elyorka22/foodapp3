@@ -35,6 +35,10 @@ class _CheckoutDeliveryScreenState extends ConsumerState<CheckoutDeliveryScreen>
         context.go(AppRoutes.checkout);
         return;
       }
+      final checkout = ref.read(checkoutProvider);
+      if (checkout.isPickup) {
+        ref.read(checkoutProvider.notifier).setFulfillment(FulfillmentMethod.delivery);
+      }
       ref.read(checkoutProvider.notifier).refreshOffers();
     });
   }
@@ -55,7 +59,6 @@ class _CheckoutDeliveryScreenState extends ConsumerState<CheckoutDeliveryScreen>
     final checkout = ref.watch(checkoutProvider);
     final subtotal = ref.watch(cartProvider.notifier).total;
     final busy = checkout.deliveryCalculating || checkout.placingOrder;
-    final pickup = checkout.isPickup;
 
     if (cart.isEmpty) {
       return CustomerPage(
@@ -77,69 +80,22 @@ class _CheckoutDeliveryScreenState extends ConsumerState<CheckoutDeliveryScreen>
     }
 
     final discount = checkout.promoDiscount + checkout.offerDiscount;
-    final shownFee = pickup
-        ? 0
-        : checkout.freeDelivery
-            ? 0
-            : checkout.deliveryFee;
-    final grandTotal = pickup
-        ? subtotal - discount
-        : checkout.deliveryQuoted
-            ? subtotal - discount + (shownFee ?? 0)
-            : null;
+    final shownFee = checkout.freeDelivery ? 0 : checkout.deliveryFee;
+    final grandTotal = checkout.deliveryQuoted
+        ? subtotal - discount + (shownFee ?? 0)
+        : null;
 
-    final primaryLabel = pickup
-        ? (grandTotal != null
-            ? AppStrings.checkoutPlaceOrderWithTotal(formatSum(grandTotal))
-            : AppStrings.placePickupOrder)
-        : checkout.deliveryQuoted && grandTotal != null
-            ? AppStrings.checkoutPlaceOrderWithTotal(formatSum(grandTotal))
-            : AppStrings.calculateDeliveryPrice;
+    final primaryLabel = checkout.deliveryQuoted && grandTotal != null
+        ? AppStrings.checkoutPlaceOrderWithTotal(formatSum(grandTotal))
+        : AppStrings.calculateDeliveryPrice;
 
     return CustomerPage(
       title: AppStrings.checkoutStepDelivery,
-      subtitle: pickup
-          ? AppStrings.fulfillmentPickupHint
-          : AppStrings.deliveryPriceHint,
+      subtitle: AppStrings.deliveryPriceHint,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _FulfillmentPicker(
-            value: checkout.fulfillment,
-            onChanged: (v) =>
-                ref.read(checkoutProvider.notifier).setFulfillment(v),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          if (pickup)
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: const Color(0xFFECFDF5),
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: const Color(0xFFA7F3D0)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    AppStrings.pickupReady,
-                    style: AppTypography.subtitle.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: const Color(0xFF065F46),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    AppStrings.fulfillmentPickupHint,
-                    style: AppTypography.bodySmall.copyWith(
-                      color: const Color(0xFF047857),
-                    ),
-                  ),
-                ],
-              ),
-            )
-          else
-            DeliveryLocationField(
+          DeliveryLocationField(
               quoted: checkout.deliveryQuoted,
               busy: busy,
               onRecalculate: checkout.deliveryQuoted
@@ -157,9 +113,7 @@ class _CheckoutDeliveryScreenState extends ConsumerState<CheckoutDeliveryScreen>
               ),
             ),
           ],
-          if (!pickup &&
-              checkout.deliveryError != null &&
-              !checkout.deliveryQuoted) ...[
+          if (checkout.deliveryError != null && !checkout.deliveryQuoted) ...[
             const SizedBox(height: AppSpacing.sm),
             Text(
               checkout.deliveryError!,
@@ -174,7 +128,7 @@ class _CheckoutDeliveryScreenState extends ConsumerState<CheckoutDeliveryScreen>
             ),
           ],
           const SizedBox(height: AppSpacing.xxl),
-          if (pickup || checkout.deliveryQuoted)
+          if (checkout.deliveryQuoted)
             FoodAppButton(
               label:
                   checkout.placingOrder ? AppStrings.placingOrder : primaryLabel,
@@ -191,146 +145,6 @@ class _CheckoutDeliveryScreenState extends ConsumerState<CheckoutDeliveryScreen>
                       ref.read(checkoutProvider.notifier).requestDeliveryQuote(),
             ),
         ],
-      ),
-    );
-  }
-}
-
-class _FulfillmentPicker extends StatelessWidget {
-  const _FulfillmentPicker({
-    required this.value,
-    required this.onChanged,
-  });
-
-  final FulfillmentMethod value;
-  final ValueChanged<FulfillmentMethod> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: const Color(0xFFE4E4E7)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            AppStrings.fulfillmentTitle,
-            style: AppTypography.subtitle.copyWith(fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: _Option(
-                  title: AppStrings.deliveryLabel,
-                  subtitle: AppStrings.fulfillmentDeliveryHint,
-                  selected: value == FulfillmentMethod.delivery,
-                  onTap: () => onChanged(FulfillmentMethod.delivery),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _Option(
-                  title: AppStrings.pickupLabel,
-                  subtitle: AppStrings.fulfillmentPickupHint,
-                  selected: value == FulfillmentMethod.pickup,
-                  badge: AppStrings.freeBadge,
-                  onTap: () => onChanged(FulfillmentMethod.pickup),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Option extends StatelessWidget {
-  const _Option({
-    required this.title,
-    required this.subtitle,
-    required this.selected,
-    required this.onTap,
-    this.badge,
-  });
-
-  final String title;
-  final String subtitle;
-  final bool selected;
-  final VoidCallback onTap;
-  final String? badge;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: selected ? AppColors.textPrimary : const Color(0xFFFAFAFA),
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: selected ? AppColors.textPrimary : const Color(0xFFE4E4E7),
-            ),
-          ),
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: AppTypography.caption.copyWith(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 14,
-                      color: selected ? Colors.white : AppColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle,
-                    style: AppTypography.caption.copyWith(
-                      fontSize: 11,
-                      height: 1.25,
-                      color: selected
-                          ? Colors.white.withOpacity(0.8)
-                          : AppColors.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-              if (badge != null)
-                Positioned(
-                  right: -4,
-                  top: -10,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: AppColors.success,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      badge!.toUpperCase(),
-                      style: AppTypography.caption.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w900,
-                        fontSize: 9,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
       ),
     );
   }
