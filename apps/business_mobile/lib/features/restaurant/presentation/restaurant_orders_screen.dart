@@ -43,6 +43,7 @@ class _RestaurantOrdersScreenState
           ref.invalidate(_restaurantProvider);
         },
         child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: scrollSafePadding(
             context,
             base: const EdgeInsets.fromLTRB(20, 20, 20, AppSpacing.xxl),
