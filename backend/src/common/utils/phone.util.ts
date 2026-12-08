@@ -1,3 +1,10 @@
+/** Owner panel login: +998 and exactly 9 digits, or null. */
+export function ownerLoginPhone(login: string): string | null {
+  const phone = normalizePhone(login);
+  if (!/^\+998\d{9}$/.test(phone)) return null;
+  return phone;
+}
+
 /** Canonical Uzbekistan mobile: +998XXXXXXXXX (9 digits after 998). */
 export function normalizePhone(phone: string): string {
   let digits = phone.replace(/[\s\-()+]/g, '').trim();

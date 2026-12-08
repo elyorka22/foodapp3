@@ -22,6 +22,7 @@ import { MerchantCityField } from '@/components/admin/merchant-city-field';
 import {
   MerchantOwnerAccountFields,
   MerchantOwnerCredentials,
+  canonicalOwnerLogin,
 } from '@/components/admin/merchant-owner-credentials';
 import { adminI18n as t } from '@/lib/admin-i18n';
 import { resolveFormSlug } from '@/lib/slugify';
@@ -216,12 +217,18 @@ export default function AdminRestaurantsPage() {
         businessTypeId: restaurantTypeId,
         slug: resolveFormSlug(form.name),
       };
-      if (isSuperAdmin && payload.ownerLogin?.trim() && !payload.ownerPassword?.trim()) {
+      const ownerPhone = canonicalOwnerLogin(payload.ownerLogin);
+      if (isSuperAdmin && payload.ownerLogin?.trim() && !ownerPhone) {
+        toast.error('+998 dan keyin 9 ta raqam kiriting');
+        return;
+      }
+      payload.ownerLogin = ownerPhone;
+      if (isSuperAdmin && payload.ownerLogin && !payload.ownerPassword?.trim()) {
         toast.error('Owner parolini kiriting');
         return;
       }
-      if (isSuperAdmin && payload.ownerPassword?.trim() && !payload.ownerLogin?.trim()) {
-        toast.error('Owner login (telefon yoki email) kiriting');
+      if (isSuperAdmin && payload.ownerPassword?.trim() && !payload.ownerLogin) {
+        toast.error('+998 dan keyin 9 ta raqam kiriting');
         return;
       }
       const created = await create.mutateAsync(payload);
@@ -248,8 +255,14 @@ export default function AdminRestaurantsPage() {
         delete body.ownerLogin;
         delete body.ownerPassword;
         delete body.ownerFullName;
-      } else if (!body.ownerPassword?.trim()) {
-        delete body.ownerPassword;
+      } else {
+        const ownerPhone = canonicalOwnerLogin(body.ownerLogin);
+        if (body.ownerLogin?.trim() && !ownerPhone) {
+          toast.error('+998 dan keyin 9 ta raqam kiriting');
+          return;
+        }
+        body.ownerLogin = ownerPhone || undefined;
+        if (!body.ownerPassword?.trim()) delete body.ownerPassword;
       }
       await update.mutateAsync({
         id: editRow.id,
@@ -315,7 +328,7 @@ export default function AdminRestaurantsPage() {
       branchAddress: row.branchAddress ?? '',
       latitude: row.latitude ?? undefined,
       longitude: row.longitude ?? undefined,
-      ownerLogin: row.ownerLogin ?? '',
+      ownerLogin: canonicalOwnerLogin(row.ownerLogin),
       ownerFullName: row.ownerFullName ?? '',
       ownerPassword: '',
     });

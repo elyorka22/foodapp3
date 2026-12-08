@@ -14,6 +14,13 @@ type Props = {
   compact?: boolean;
 };
 
+export function canonicalOwnerLogin(value?: string | null) {
+  const digits = String(value ?? '').replace(/\D/g, '');
+  const local = digits.startsWith('998') ? digits.slice(3) : digits;
+  if (local.length !== 9) return '';
+  return `+998${local}`;
+}
+
 function copyValue(label: string, value: string) {
   void navigator.clipboard.writeText(value);
   toast.success(`${label} ${t.merchant.copied}`);
@@ -107,11 +114,21 @@ export function MerchantOwnerAccountFields({
         value={form.ownerFullName ?? ''}
         onChange={(e) => setForm({ ...form, ownerFullName: e.target.value })}
       />
-      <Input
-        placeholder={t.merchant.ownerLogin}
-        value={form.ownerLogin ?? ''}
-        onChange={(e) => setForm({ ...form, ownerLogin: e.target.value })}
-      />
+      <div className="flex min-h-[52px] items-center rounded-2xl border border-zinc-200 bg-white px-4 dark:border-white/20 dark:bg-zinc-900">
+        <span className="text-base text-zinc-500">+998</span>
+        <input
+          inputMode="numeric"
+          maxLength={9}
+          placeholder="901234567"
+          aria-label={t.merchant.ownerLogin}
+          className="w-full bg-transparent px-2 py-3 text-base outline-none"
+          value={(form.ownerLogin ?? '').replace(/\D/g, '').replace(/^998/, '').slice(0, 9)}
+          onChange={(e) => {
+            const digits = e.target.value.replace(/\D/g, '').slice(0, 9);
+            setForm({ ...form, ownerLogin: digits ? `+998${digits}` : '' });
+          }}
+        />
+      </div>
       <PasswordInput
         placeholder={t.merchant.ownerPasswordNew}
         value={form.ownerPassword ?? ''}

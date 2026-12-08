@@ -143,8 +143,8 @@ export const adminI18n = {
       'Login ko‘rinadi. Mavjud parolni o‘qib bo‘lmaydi — yangi parol faqat reset orqali o‘rnatiladi.',
     ownerAccountSection: 'Business panel hisobi',
     ownerAccountSectionHint:
-      'Telefon yoki email va yangi parol — restoran business ilovasiga kiradi. Parol faqat hash sifatida saqlanadi.',
-    ownerLogin: 'Login (telefon yoki email)',
+      'Kirish: +998 va undan keyin 9 ta raqam. Parol faqat hash sifatida saqlanadi.',
+    ownerLogin: 'Telefon (+998)',
     ownerPassword: 'Parol',
     ownerPasswordNew: 'Parol (kamida 6 belgi)',
     ownerFullName: 'Egasi ismi',

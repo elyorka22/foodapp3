@@ -159,7 +159,9 @@ abstract final class AppStrings {
   static const setActive = 'Faollashtirish';
   static const setInactive = 'O‘chirish (nofaol)';
   static const ownerAccount = 'Egasi hisobi';
-  static const ownerLogin = 'Kirish nomi';
+  static const ownerLogin = 'Kirish telefoni';
+  static const ownerPhoneHint = '901234567';
+  static const ownerPhoneInvalid = '+998 dan keyin roppa-rosa 9 ta raqam kiriting';
   static const ownerPassword = 'Parol';
   static const ownerFullName = 'To‘liq ism';
   static const createOwnerAccount = 'Egasi hisobini yaratish';

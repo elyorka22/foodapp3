@@ -5,6 +5,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../shared/widgets/action_feedback.dart';
+import '../../../shared/widgets/owner_phone_field.dart';
 import '../../../shared/widgets/image_upload_field.dart';
 import '../../../shared/widgets/mutation_button.dart';
 import '../../business_types/data/business_types_repository.dart';
@@ -80,15 +81,16 @@ class _BusinessCreateSheetState extends ConsumerState<BusinessCreateSheet> {
       return;
     }
 
-    final ownerLogin = _ownerLogin.text.trim();
+    final ownerDigits = _ownerLogin.text.replaceAll(RegExp(r'\D'), '');
+    final ownerLogin = ownerPhoneFromDigits(_ownerLogin.text);
     final ownerPassword = _ownerPassword.text.trim();
-    if (ownerLogin.isNotEmpty || ownerPassword.isNotEmpty) {
-      if (ownerLogin.isEmpty || ownerPassword.length < 6) {
-        showActionSnackBar(
-          context,
-          'Egasi: login va parol (min 6) kerak',
-          error: true,
-        );
+    if (ownerDigits.isNotEmpty || ownerPassword.isNotEmpty) {
+      if (ownerLogin == null) {
+        showActionSnackBar(context, AppStrings.ownerPhoneInvalid, error: true);
+        return;
+      }
+      if (ownerPassword.length < 6) {
+        showActionSnackBar(context, 'Parol kamida 6 belgi', error: true);
         return;
       }
     }
@@ -107,7 +109,7 @@ class _BusinessCreateSheetState extends ConsumerState<BusinessCreateSheet> {
             logoUrl: _logoUrl.text.trim(),
             commissionRate: num.tryParse(_commission.text.trim()),
             isActive: _isActive,
-            ownerLogin: ownerLogin.isEmpty ? null : ownerLogin,
+            ownerLogin: ownerLogin,
             ownerPassword: ownerPassword.isEmpty ? null : ownerPassword,
             ownerFullName: _ownerFullName.text.trim(),
           );
@@ -262,11 +264,7 @@ class _BusinessCreateSheetState extends ConsumerState<BusinessCreateSheet> {
           style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(height: 8),
-        TextField(
-          controller: _ownerLogin,
-          enabled: !_busy,
-          decoration: const InputDecoration(labelText: AppStrings.ownerLogin),
-        ),
+        OwnerPhoneField(controller: _ownerLogin, enabled: !_busy),
         const SizedBox(height: 8),
         TextField(
           controller: _ownerPassword,

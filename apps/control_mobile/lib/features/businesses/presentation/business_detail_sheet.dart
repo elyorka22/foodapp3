@@ -6,6 +6,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/format_uz.dart';
 import '../../../shared/widgets/action_feedback.dart';
+import '../../../shared/widgets/owner_phone_field.dart';
 import '../../../shared/widgets/mutation_button.dart';
 import '../../../shared/widgets/status_chip.dart';
 import '../../catalog/data/catalog_repository.dart';
@@ -114,14 +115,14 @@ class _BusinessDetailSheetState extends ConsumerState<BusinessDetailSheet> {
   }
 
   Future<void> _createOwner() async {
-    final login = _ownerLogin.text.trim();
+    final login = ownerPhoneFromDigits(_ownerLogin.text);
     final password = _ownerPassword.text.trim();
-    if (login.isEmpty || password.length < 6) {
-      showActionSnackBar(
-        context,
-        'Kirish nomi va parol (kamida 6 belgi) majburiy',
-        error: true,
-      );
+    if (login == null) {
+      showActionSnackBar(context, AppStrings.ownerPhoneInvalid, error: true);
+      return;
+    }
+    if (password.length < 6) {
+      showActionSnackBar(context, 'Parol kamida 6 belgi', error: true);
       return;
     }
     await _run(() async {
@@ -252,10 +253,7 @@ class _BusinessDetailSheetState extends ConsumerState<BusinessDetailSheet> {
         const SizedBox(height: 24),
         Text(AppStrings.ownerAccount, style: AppTypography.subtitle),
         const SizedBox(height: 8),
-        TextField(
-          controller: _ownerLogin,
-          decoration: const InputDecoration(labelText: AppStrings.ownerLogin),
-        ),
+        OwnerPhoneField(controller: _ownerLogin, enabled: !_busy),
         const SizedBox(height: 8),
         TextField(
           controller: _ownerPassword,

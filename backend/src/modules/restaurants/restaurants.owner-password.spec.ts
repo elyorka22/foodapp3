@@ -113,7 +113,7 @@ describe('RestaurantsService owner password hardening', () => {
       }) => Promise<unknown>;
     }).createBusinessOwner({
       businessId: 'biz-1',
-      login: 'newowner@test.local',
+      login: '+998901112233',
       password: plain,
       fullName: 'New Owner',
     });
@@ -121,6 +121,8 @@ describe('RestaurantsService owner password hardening', () => {
     assert.ok(userCreateData);
     assert.equal(Object.prototype.hasOwnProperty.call(userCreateData, 'adminPasswordNote'), false);
     assert.equal(userCreateData!.passwordHash, fakeHash(plain));
+    assert.equal(userCreateData!.phone, '+998901112233');
+    assert.equal(userCreateData!.email, null);
     assert.notEqual(userCreateData!.passwordHash, plain);
   });
 

@@ -24,6 +24,7 @@ import { BusinessImageUpload } from '@/components/admin/business-image-upload';
 import {
   MerchantOwnerAccountFields,
   MerchantOwnerCredentials,
+  canonicalOwnerLogin,
 } from '@/components/admin/merchant-owner-credentials';
 import { resolveFormSlug } from '@/lib/slugify';
 import { useAdminCities } from '@/hooks/use-admin-cities';
@@ -120,12 +121,18 @@ export function AdminStoresPage({ typeSlug, typeName }: Props) {
         slug: resolveFormSlug(form.name),
         phone: form.phone?.trim() || undefined,
       };
-      if (isSuperAdmin && payload.ownerLogin?.trim() && !payload.ownerPassword?.trim()) {
+      const ownerPhone = canonicalOwnerLogin(payload.ownerLogin);
+      if (isSuperAdmin && payload.ownerLogin?.trim() && !ownerPhone) {
+        toast.error('+998 dan keyin 9 ta raqam kiriting');
+        return;
+      }
+      payload.ownerLogin = ownerPhone;
+      if (isSuperAdmin && payload.ownerLogin && !payload.ownerPassword?.trim()) {
         toast.error('Owner parolini kiriting');
         return;
       }
-      if (isSuperAdmin && payload.ownerPassword?.trim() && !payload.ownerLogin?.trim()) {
-        toast.error('Owner login (telefon yoki email) kiriting');
+      if (isSuperAdmin && payload.ownerPassword?.trim() && !payload.ownerLogin) {
+        toast.error('+998 dan keyin 9 ta raqam kiriting');
         return;
       }
       await create.mutateAsync(payload);
@@ -153,8 +160,14 @@ export function AdminStoresPage({ typeSlug, typeName }: Props) {
         delete body.ownerLogin;
         delete body.ownerPassword;
         delete body.ownerFullName;
-      } else if (!body.ownerPassword?.trim()) {
-        delete body.ownerPassword;
+      } else {
+        const ownerPhone = canonicalOwnerLogin(body.ownerLogin);
+        if (body.ownerLogin?.trim() && !ownerPhone) {
+          toast.error('+998 dan keyin 9 ta raqam kiriting');
+          return;
+        }
+        body.ownerLogin = ownerPhone || undefined;
+        if (!body.ownerPassword?.trim()) delete body.ownerPassword;
       }
       await update.mutateAsync({
         id: String(editRow.id),
@@ -188,7 +201,7 @@ export function AdminStoresPage({ typeSlug, typeName }: Props) {
       branchAddress: String(row.branchAddress ?? ''),
       latitude: row.latitude != null ? Number(row.latitude) : undefined,
       longitude: row.longitude != null ? Number(row.longitude) : undefined,
-      ownerLogin: String(row.ownerLogin ?? ''),
+      ownerLogin: canonicalOwnerLogin(String(row.ownerLogin ?? '')),
       ownerFullName: String(row.ownerFullName ?? ''),
       ownerPassword: '',
     });

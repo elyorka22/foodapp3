@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/l10n/app_strings.dart';
@@ -73,8 +74,8 @@ class _ManagerRestaurantFormScreenState extends ConsumerState<ManagerRestaurantF
       _phone.text = restaurant.phone ?? '';
       _address.text = restaurant.branchAddress ?? '';
       _isActive = restaurant.isActive;
-      _ownerLogin.text = restaurant.ownerLogin ?? '';
-      _originalOwnerLogin = restaurant.ownerLogin ?? '';
+      _ownerLogin.text = _ownerDigits(restaurant.ownerLogin);
+      _originalOwnerLogin = _ownerPhone(restaurant.ownerLogin) ?? '';
       _ownerFullName.text = restaurant.ownerFullName ?? '';
       // Never prefill passwords — API no longer returns recoverable passwords.
       _ownerPassword.clear();
@@ -227,11 +228,16 @@ class _ManagerRestaurantFormScreenState extends ConsumerState<ManagerRestaurantF
                   const SizedBox(height: AppSpacing.md),
                   TextField(
                     controller: _ownerLogin,
-                    keyboardType: TextInputType.emailAddress,
-                    autocorrect: false,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(9),
+                    ],
                     decoration: const InputDecoration(
                       labelText: AppStrings.ownerLogin,
+                      prefixText: '+998 ',
                       hintText: AppStrings.ownerLoginHint,
+                      counterText: '',
                     ),
                   ),
                   const SizedBox(height: AppSpacing.md),
@@ -279,8 +285,23 @@ class _ManagerRestaurantFormScreenState extends ConsumerState<ManagerRestaurantF
     );
   }
 
+  String _ownerDigits(String? login) {
+    final digits = (login ?? '').replaceAll(RegExp(r'\D'), '');
+    if (digits.startsWith('998') && digits.length >= 12) {
+      return digits.substring(3, 12);
+    }
+    if (digits.length == 9) return digits;
+    return '';
+  }
+
+  String? _ownerPhone(String? raw) {
+    final digits = _ownerDigits(raw);
+    if (digits.length != 9) return null;
+    return '+998$digits';
+  }
+
   ({String? login, String? password, String? fullName}) _ownerPayload() {
-    final login = _ownerLogin.text.trim();
+    final login = _ownerPhone(_ownerLogin.text) ?? '';
     final password = _ownerPassword.text;
     final fullName = _ownerFullName.text.trim().isNotEmpty
         ? _ownerFullName.text.trim()
@@ -317,15 +338,20 @@ class _ManagerRestaurantFormScreenState extends ConsumerState<ManagerRestaurantF
   Future<void> _save() async {
     if (_name.text.trim().isEmpty) return;
 
-    final login = _ownerLogin.text.trim();
+    final digits = _ownerLogin.text.replaceAll(RegExp(r'\D'), '');
+    final login = _ownerPhone(_ownerLogin.text);
     final password = _ownerPassword.text;
+    if (digits.isNotEmpty && login == null) {
+      _showAccountError();
+      return;
+    }
 
     if (!_isEdit) {
-      if (login.isEmpty || password.length < 6) {
+      if (login == null || password.length < 6) {
         _showAccountError();
         return;
       }
-    } else if (!_hasOwnerAccount && login.isNotEmpty && password.length < 6) {
+    } else if (!_hasOwnerAccount && (login != null || password.isNotEmpty) && (login == null || password.length < 6)) {
       _showAccountError();
       return;
     } else if (_hasOwnerAccount && password.isNotEmpty && password.length < 6) {
@@ -420,7 +446,7 @@ class _ManagerRestaurantFormScreenState extends ConsumerState<ManagerRestaurantF
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Kirish va parol (kamida 6 belgi) kerak'),
+        content: Text('+998 dan keyin 9 ta raqam va parol (kamida 6 belgi) kerak'),
       ),
     );
   }

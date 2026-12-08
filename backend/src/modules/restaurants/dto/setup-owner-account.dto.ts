@@ -2,7 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsOptional, IsString, MinLength } from 'class-validator';
 
 export class SetupOwnerAccountDto {
-  @ApiProperty({ description: 'Owner login — phone or email for business panel' })
+  @ApiProperty({ description: 'Owner login phone, +998 and 9 digits' })
   @IsString()
   @MinLength(3)
   login: string;

@@ -110,8 +110,8 @@ abstract final class AppStrings {
   static const ownerAccountSectionCreate = 'Biznes paneli uchun hisob';
   static const noOwnerAccountHint =
       'Hisob hali yaratilmagan. Kirish va parol kiriting.';
-  static const ownerLogin = 'Kirish (telefon yoki email)';
-  static const ownerLoginHint = '+998901234567 yoki owner@example.com';
+  static const ownerLogin = 'Kirish telefoni';
+  static const ownerLoginHint = '901234567';
   static const ownerFullName = 'Egasi ismi';
   static const ownerFullNameHint = 'Biznes panelida ko\'rinadigan ism';
   static const ownerPassword = 'Parol';

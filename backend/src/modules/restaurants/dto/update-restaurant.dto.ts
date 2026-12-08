@@ -111,7 +111,7 @@ export class UpdateRestaurantDto {
   @Max(180)
   longitude?: number;
 
-  @ApiPropertyOptional({ description: 'Business owner login (phone or email)' })
+  @ApiPropertyOptional({ description: 'Business owner login phone, +998 and 9 digits' })
   @IsOptional()
   @IsString()
   ownerLogin?: string;

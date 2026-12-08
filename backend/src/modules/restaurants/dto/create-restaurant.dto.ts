@@ -117,7 +117,7 @@ export class CreateRestaurantDto {
   /** @deprecated Ignored — kind is derived from BusinessType.menuMode */
   kind?: 'RESTAURANT' | 'STORE';
 
-  @ApiPropertyOptional({ description: 'Owner login — email or phone for business panel' })
+  @ApiPropertyOptional({ description: 'Owner login phone, +998 and 9 digits' })
   @IsOptional()
   @IsString()
   @MinLength(3)

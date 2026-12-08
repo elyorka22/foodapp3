@@ -32,7 +32,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { AuthService } from '../auth/auth.service';
 import { AdminNotificationsService } from '../admin-notifications/admin-notifications.service';
-import { normalizePhone } from '../../common/utils/phone.util';
+import { normalizePhone, ownerLoginPhone } from '../../common/utils/phone.util';
 import { paginate, paginatedResponse } from '../../common/dto/pagination.dto';
 import { JwtPayload } from '../../common/decorators/current-user.decorator';
 import { CreateRestaurantDto } from './dto/create-restaurant.dto';
@@ -935,9 +935,11 @@ export class RestaurantsService {
     const trimmed = login.trim();
     if (!trimmed) return;
 
-    const isEmail = trimmed.includes('@');
-    const email = isEmail ? trimmed.toLowerCase() : null;
-    const phone = !isEmail ? normalizePhone(trimmed) : null;
+    const phone = ownerLoginPhone(trimmed);
+    if (!phone) {
+      throw new BadRequestException('Owner login must be +998 and 9 digits');
+    }
+    const email = null;
 
     const conflict = await this.prisma.user.findFirst({
       where: {
@@ -1013,10 +1015,11 @@ export class RestaurantsService {
     password: string;
     fullName?: string;
   }) {
-    const login = params.login.trim();
-    const isEmail = login.includes('@');
-    const email = isEmail ? login.toLowerCase() : null;
-    const phone = !isEmail ? normalizePhone(login) : null;
+    const phone = ownerLoginPhone(params.login);
+    if (!phone) {
+      throw new BadRequestException('Owner login must be +998 and 9 digits');
+    }
+    const email = null;
 
     const existing = await this.prisma.user.findFirst({
       where: {
