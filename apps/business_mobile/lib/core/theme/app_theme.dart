@@ -23,6 +23,7 @@ abstract final class AppTheme {
         onSurface: AppColors.textPrimary,
         outline: AppColors.border,
         error: AppColors.danger,
+        surfaceTint: Colors.transparent,
       ),
       appBarTheme: AppBarTheme(
         elevation: 0,

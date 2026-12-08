@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 /// Warm kitchen palette from the venue design brief.
 abstract final class AppColors {
-  static const Color bg = Color(0xFFFBF6EF);
+  static const Color bg = Color(0xFFFFFFFF);
   static const Color surface = Color(0xFFFFFFFF);
   static const Color surface2 = Color(0xFFF3EADF);
   static const Color line = Color(0xFFE9DDCF);
