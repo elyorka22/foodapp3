@@ -46,9 +46,9 @@ class OrderTrackingScreen extends ConsumerWidget {
     });
 
     return Scaffold(
-      backgroundColor: _TrackingColors.page,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: _TrackingColors.page,
+        backgroundColor: AppColors.background,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         title: Text(AppStrings.orderTracking, style: AppTypography.title),
@@ -82,7 +82,6 @@ class OrderTrackingScreen extends ConsumerWidget {
 }
 
 class _TrackingColors {
-  static const page = Color(0xFFF6F1EA);
   static const teal = Color(0xFF1F6B73);
   static const line = Color(0xFFE7E0D6);
   static const muted = Color(0xFF8C8378);

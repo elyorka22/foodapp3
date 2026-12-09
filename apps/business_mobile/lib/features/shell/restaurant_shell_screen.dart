@@ -29,22 +29,27 @@ class RestaurantShellScreen extends ConsumerWidget {
           children: [
             if (index != 0 && newest != null)
               Material(
-                color: AppColors.primaryTint,
+                color: AppColors.bg,
                 child: InkWell(
                   onTap: () => navigationShell.goBranch(0),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.notifications_active_outlined, color: AppColors.primary),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'Yangi buyurtma №${newest.orderNumber} · ${formatSum(newest.itemsTotal)}',
-                            style: AppTypography.subtitle.copyWith(color: AppColors.primary),
+                  child: DecoratedBox(
+                    decoration: const BoxDecoration(
+                      border: Border(bottom: BorderSide(color: AppColors.line)),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.notifications_active_outlined, color: AppColors.primary),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Yangi buyurtma №${newest.orderNumber} · ${formatSum(newest.itemsTotal)}',
+                              style: AppTypography.subtitle.copyWith(color: AppColors.primary),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),

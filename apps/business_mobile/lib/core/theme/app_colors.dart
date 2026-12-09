@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 abstract final class AppColors {
   static const Color bg = Color(0xFFFFFFFF);
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color surface2 = Color(0xFFF3EADF);
-  static const Color line = Color(0xFFE9DDCF);
+  static const Color surface2 = Color(0xFFF5F5F7);
+  static const Color line = Color(0xFFE8E8EC);
   static const Color ink = Color(0xFF2B1E15);
   static const Color ink2 = Color(0xFF6F5E50);
   static const Color ink3 = Color(0xFFA08F80);
@@ -30,7 +30,7 @@ abstract final class AppColors {
   static const Color dangerTint = Color(0xFFFBE2DF);
 
   static const Color muted = Color(0xFF8C7F73);
-  static const Color mutedTint = Color(0xFFEEE8E1);
+  static const Color mutedTint = Color(0xFFF5F5F7);
 
   static const Color onPrimary = Color(0xFFFFFFFF);
   static const Color shadow = Color(0xFF4A2810);
