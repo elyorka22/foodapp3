@@ -94,11 +94,9 @@ jobs:
           props="android/gradle.properties"
           touch "$props"
           if ! grep -q 'org.gradle.internal.repository.max.tentatives' "$props"; then
-            cat >> "$props" <<'EOF'
-
-org.gradle.internal.repository.max.tentatives=10
-org.gradle.internal.repository.initial.backoff=8000
-EOF
+            printf '\n%s\n%s\n' \
+              'org.gradle.internal.repository.max.tentatives=10' \
+              'org.gradle.internal.repository.initial.backoff=8000' >> "$props"
           fi
           attempt=1
           max_attempts=4
