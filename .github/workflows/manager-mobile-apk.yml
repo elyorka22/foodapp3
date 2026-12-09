@@ -26,6 +26,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Route Maven Central through Google's mirror
+        working-directory: .
+        run: |
+          mkdir -p "${HOME}/.gradle/init.d"
+          cp .github/gradle/maven_central_mirror.gradle "${HOME}/.gradle/init.d/"
+
       - name: Validate build environment
         run: chmod +x scripts/validate_build_env.sh && ./scripts/validate_build_env.sh
 

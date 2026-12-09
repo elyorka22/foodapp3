@@ -108,6 +108,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Route Maven Central through Google's mirror
+        working-directory: .
+        run: |
+          mkdir -p "${HOME}/.gradle/init.d"
+          cp .github/gradle/maven_central_mirror.gradle "${HOME}/.gradle/init.d/"
+
       - name: Require and probe CONTROL_API_BASE_URL
         env:
           CONTROL_API_BASE_URL: ${{ vars.CONTROL_API_BASE_URL }}
