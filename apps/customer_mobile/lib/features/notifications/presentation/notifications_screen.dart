@@ -23,19 +23,6 @@ class NotificationsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(AppStrings.notificationsTitle, style: AppTypography.title),
-        actions: [
-          TextButton(
-            onPressed: () async {
-              await LocalNotificationStore.markAllRead();
-              if (user != null) {
-                await ref.read(notificationsRepositoryProvider).markAllRead();
-              }
-              ref.invalidate(notificationsListProvider);
-              ref.invalidate(notificationsUnreadProvider);
-            },
-            child: const Text(AppStrings.notificationsMarkAll),
-          ),
-        ],
       ),
       body: RefreshIndicator(
         onRefresh: () async {

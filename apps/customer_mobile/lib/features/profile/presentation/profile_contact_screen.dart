@@ -7,8 +7,11 @@ import '../../../core/l10n/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/utils/phone_util.dart';
 import '../../../shared/widgets/customer_page.dart';
 import '../../../shared/widgets/food_app_button.dart';
+import '../../../shared/widgets/uz_phone_field.dart';
+import '../data/help_request_repository.dart';
 
 enum ProfileContactKind { help, partnership }
 
@@ -24,11 +27,14 @@ class ProfileContactScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(publicSettingsProvider);
 
+    if (kind == ProfileContactKind.help) {
+      return const _HelpRequestPage();
+    }
+
     return settings.when(
       data: (data) {
-        final isHelp = kind == ProfileContactKind.help;
-        final title = isHelp ? AppStrings.help : AppStrings.partnership;
-        final phone = (isHelp ? data.supportPhone : data.partnershipPhone).trim();
+        final title = AppStrings.partnership;
+        final phone = data.partnershipPhone.trim();
 
         return CustomerPage(
           child: Column(
@@ -110,6 +116,108 @@ class ProfileContactScreen extends ConsumerWidget {
         SnackBar(content: Text(url)),
       );
     }
+  }
+}
+
+class _HelpRequestPage extends ConsumerStatefulWidget {
+  const _HelpRequestPage();
+
+  @override
+  ConsumerState<_HelpRequestPage> createState() => _HelpRequestPageState();
+}
+
+class _HelpRequestPageState extends ConsumerState<_HelpRequestPage> {
+  final _phone = TextEditingController();
+  var _sending = false;
+
+  @override
+  void dispose() {
+    _phone.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    final phone = normalizePhone(_phone.text);
+    if (!isValidUzPhone(phone)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text(AppStrings.phoneInvalid)),
+      );
+      return;
+    }
+    setState(() => _sending = true);
+    try {
+      await ref.read(helpRequestRepositoryProvider).send(phone);
+      if (!mounted) return;
+      _phone.clear();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text(AppStrings.helpRequestSent)),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text(AppStrings.errorGeneric)),
+      );
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomerPage(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              IconButton(
+                onPressed: () => context.pop(),
+                icon: const Icon(Icons.arrow_back),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  AppStrings.help,
+                  style: AppTypography.subtitle.copyWith(fontWeight: FontWeight.w700),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          CustomerCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  AppStrings.helpLeavePhone,
+                  style: AppTypography.body.copyWith(fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  AppStrings.helpWeWillCall,
+                  style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                UzPhoneField(controller: _phone),
+                const SizedBox(height: AppSpacing.md),
+                FoodAppButton(
+                  label: AppStrings.helpSend,
+                  onPressed: _sending ? null : _send,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          FoodAppButton(
+            label: AppStrings.back,
+            variant: FoodAppButtonVariant.secondary,
+            onPressed: () => context.pop(),
+          ),
+        ],
+      ),
+    );
   }
 }
 

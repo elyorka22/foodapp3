@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/providers/auth_provider.dart';
 import '../../features/manager/presentation/manager_courier_form_screen.dart';
+import '../../features/manager/presentation/help_requests_screen.dart';
 import '../../features/manager/presentation/manager_couriers_screen.dart';
 import '../../features/manager/presentation/manager_order_detail_screen.dart';
 import '../../features/manager/presentation/manager_order_history_screen.dart';
@@ -120,6 +121,14 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.managerCouriers,
                 builder: (_, __) => const ManagerCouriersScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.managerHelp,
+                builder: (_, __) => const HelpRequestsScreen(),
               ),
             ],
           ),

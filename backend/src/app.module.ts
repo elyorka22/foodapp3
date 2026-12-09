@@ -35,6 +35,7 @@ import { AccountDeletionModule } from './modules/account-deletion/account-deleti
 import { BookingVenuesModule } from './modules/booking-venues/booking-venues.module';
 import { CitiesModule } from './modules/cities/cities.module';
 import { DeliveryZonesModule } from './modules/delivery-zones/delivery-zones.module';
+import { HelpRequestsModule } from './modules/help-requests/help-requests.module';
 
 @Module({
   imports: [
@@ -77,6 +78,7 @@ import { DeliveryZonesModule } from './modules/delivery-zones/delivery-zones.mod
     BookingVenuesModule,
     CitiesModule,
     DeliveryZonesModule,
+    HelpRequestsModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerBehindProxyGuard }],
 })

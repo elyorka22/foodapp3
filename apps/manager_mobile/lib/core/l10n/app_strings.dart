@@ -29,6 +29,10 @@ abstract final class AppStrings {
   static const statistics = 'Statistika';
   static const couriers = 'Kuryerlar';
   static const profile = 'Profil';
+  static const helpRequests = 'Yordam';
+  static const helpRequestsEmpty = 'Hali so‘rov yo‘q';
+  static const helpMarkDone = 'Bog‘landik';
+  static const helpDone = 'Bog‘lanildi';
   static const notifications = 'Bildirishnomalar';
   static const noRestaurantLinked = 'Restoran bog\'lanmagan';
   static const noNotifications = 'Bildirishnomalar yo\'q';

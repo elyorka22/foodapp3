@@ -15,6 +15,7 @@ import '../../features/dashboard/presentation/dashboard_screen.dart';
 import '../../features/delivery_zones/presentation/delivery_zones_screen.dart';
 import '../../features/diagnostics/presentation/diagnostics_screen.dart';
 import '../../features/employees/presentation/employees_screen.dart';
+import '../../features/help_requests/presentation/help_requests_screen.dart';
 import '../../features/orders/presentation/orders_screen.dart';
 import '../../features/promotions/presentation/promotions_screen.dart';
 import '../../features/push/presentation/push_screen.dart';
@@ -111,6 +112,9 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           StatefulShellBranch(
             routes: [_branch(AppRoutes.audit, const AuditScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [_branch(AppRoutes.helpRequests, const HelpRequestsScreen())],
           ),
         ],
       ),

@@ -25,6 +25,7 @@ abstract final class AppRoutes {
   static const managerStores = '/manager/stores';
   static const managerCouriers = '/manager/couriers';
   static const managerProfile = '/manager/profile';
+  static const managerHelp = '/manager/help';
 
   static const managerRestaurantNew = '/manager/restaurants/new';
   static String managerRestaurantEdit(String id) => '/manager/restaurants/$id/edit';

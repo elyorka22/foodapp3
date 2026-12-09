@@ -201,6 +201,11 @@ abstract final class AppStrings {
   static const help = 'Yordam';
   static const partnership = 'Hamkorlik';
   static const contactViaPhone = "Telefon orqali bog'laning";
+  static const helpLeavePhone = 'Telefon raqamingizni qoldiring';
+  static const helpWeWillCall = 'Siz bilan bog‘lanamiz';
+  static const helpSend = 'Yuborish';
+  static const helpRequestSent =
+      'Raqamingiz qabul qilindi. Tez orada siz bilan bog‘lanamiz.';
   static const contactNotConfigured =
       "Hozircha bog'lanish ma'lumotlari sozlanmagan.";
   static const instagram = 'Instagram';
@@ -281,7 +286,6 @@ abstract final class AppStrings {
   static const notificationsAccountHistory =
       'Boshqa telefonlardagi tarix uchun kiring';
   static const notificationsEmpty = "Hozircha yangi bildirishnomalar yo'q.";
-  static const notificationsMarkAll = "Hammasini o'qilgan";
 
   static const promotionsTitle = 'Aksiyalar';
   static const specialOffers = 'Maxsus takliflar';

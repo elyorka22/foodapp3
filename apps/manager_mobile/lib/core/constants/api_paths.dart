@@ -17,6 +17,8 @@ abstract final class ApiPaths {
   static String notificationStaffRead(String id) => '/notifications/staff/$id/read';
 
   static const users = '/users';
+  static const helpRequests = '/help-requests';
+  static String helpRequestDone(String id) => '/help-requests/$id/done';
 
   static String order(String id) => '/orders/$id';
   static String orderStatus(String id) => '/orders/$id/status';

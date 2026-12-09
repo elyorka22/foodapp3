@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,7 +9,6 @@ import '../../../core/utils/image_url.dart';
 import '../../../shared/models/banner_model.dart';
 import '../../../shared/models/restaurant_model.dart';
 import '../../../shared/widgets/banner_slot_carousel.dart';
-import '../../../shared/widgets/business_availability_badge.dart';
 import '../../../shared/widgets/circle_icon_button.dart';
 import '../../../shared/widgets/menu_product_card.dart';
 import '../../../shared/widgets/restaurant_category_tabs.dart';
@@ -130,7 +128,6 @@ class _RestaurantDetailBodyState extends ConsumerState<_RestaurantDetailBody> {
     final closed = restaurant.isOpen == false;
     final restaurantBanners =
         _restaurantBanners(bannersAsync.valueOrNull ?? const []);
-    final logoUrl = resolveImageUrl(restaurant.logoUrl);
     final emptyLabel =
         _search.trim().isNotEmpty ? AppStrings.searchNoResults : AppStrings.menuEmpty;
 
@@ -159,12 +156,11 @@ class _RestaurantDetailBodyState extends ConsumerState<_RestaurantDetailBody> {
                         ),
                         const SizedBox(width: AppSpacing.md),
                         Expanded(
-                          child: _RestaurantBrandHeader(
-                            name: restaurant.name,
-                            logoUrl: logoUrl,
-                            isOpen: restaurant.isOpen,
-                            closesAt: restaurant.closesAt,
-                            closingSoon: restaurant.closingSoon ?? false,
+                          child: Text(
+                            restaurant.name,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.title.copyWith(fontSize: 22),
                           ),
                         ),
                         CircleIconButton(
@@ -356,69 +352,6 @@ class _RestaurantDetailBodyState extends ConsumerState<_RestaurantDetailBody> {
           businessId: widget.restaurant.id,
           businessName: widget.restaurant.name,
         );
-  }
-}
-
-class _RestaurantBrandHeader extends StatelessWidget {
-  const _RestaurantBrandHeader({
-    required this.name,
-    required this.logoUrl,
-    required this.isOpen,
-    required this.closesAt,
-    required this.closingSoon,
-  });
-
-  final String name;
-  final String? logoUrl;
-  final bool? isOpen;
-  final String? closesAt;
-  final bool closingSoon;
-
-  @override
-  Widget build(BuildContext context) {
-    final logo = logoUrl != null && logoUrl!.isNotEmpty;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        if (logo)
-          ClipRRect(
-            borderRadius: BorderRadius.circular(14),
-            child: CachedNetworkImage(
-              imageUrl: logoUrl!,
-              height: 76,
-              width: 148,
-              fit: BoxFit.contain,
-              alignment: Alignment.centerLeft,
-              errorWidget: (_, __, ___) => Text(
-                name,
-                style: AppTypography.title.copyWith(fontSize: 22),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          )
-        else
-          Flexible(
-            child: Text(
-              name,
-              style: AppTypography.title.copyWith(fontSize: 22),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        if (isOpen != null) ...[
-          const SizedBox(width: 10),
-          Flexible(
-            child: BusinessAvailabilityBadge(
-              isOpen: isOpen,
-              closesAt: closesAt,
-              closingSoon: closingSoon,
-              compact: true,
-            ),
-          ),
-        ],
-      ],
-    );
   }
 }
 

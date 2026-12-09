@@ -618,6 +618,23 @@ model CustomerFavorite {
   @@map("customer_favorites")
 }
 
+enum HelpRequestStatus {
+  NEW
+  DONE
+}
+
+/// A phone left on the customer Help page so staff can call back.
+model HelpRequest {
+  id        String            @id @default(uuid()) @db.Uuid
+  phone     String
+  status    HelpRequestStatus @default(NEW)
+  createdAt DateTime          @default(now()) @map("created_at")
+  handledAt DateTime?         @map("handled_at")
+
+  @@index([status, createdAt])
+  @@map("help_requests")
+}
+
 model GuestOrder {
   id              String   @id @default(uuid()) @db.Uuid
   customerId      String?  @map("customer_id") @db.Uuid

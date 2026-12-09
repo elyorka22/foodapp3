@@ -7,4 +7,5 @@ export const THROTTLE = {
   TRACK_ORDER: { limit: 120, ttl: 60_000 },
   GUEST_DEVICE: { limit: 60, ttl: 3_600_000 },
   ACCOUNT_DELETION: { limit: 5, ttl: 3_600_000 },
+  HELP_REQUEST: { limit: 8, ttl: 3_600_000 },
 } as const;

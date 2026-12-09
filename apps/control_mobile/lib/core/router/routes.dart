@@ -10,6 +10,7 @@ abstract final class AppRoutes {
   static const promotions = '/promotions';
   static const settings = '/settings';
   static const audit = '/audit';
+  static const helpRequests = '/help-requests';
   static const push = '/push';
   static const cities = '/cities';
   static const deliveryZones = '/delivery-zones';

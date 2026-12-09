@@ -20,6 +20,7 @@ abstract final class ControlBranches {
   static const booking = 12;
   static const settings = 13;
   static const audit = 14;
+  static const helpRequests = 15;
 }
 
 class ControlNavEntry {
@@ -85,6 +86,13 @@ const controlMobileNavEntries = <ControlNavEntry>[
     icon: Icons.category_outlined,
     branchIndex: ControlBranches.catalog,
     catalogIntent: CatalogNavIntent.dishCategories,
+    mobile: true,
+  ),
+  ControlNavEntry(
+    id: 'mobile-help',
+    label: AppStrings.navHelpRequests,
+    icon: Icons.support_agent_outlined,
+    branchIndex: ControlBranches.helpRequests,
     mobile: true,
   ),
 ];
@@ -234,6 +242,13 @@ List<ControlNavSection> buildControlNavSections(
           label: AppStrings.navBooking,
           icon: Icons.event_seat_outlined,
           branch: ControlBranches.booking,
+        ),
+        _entry(
+          id: 'help-requests',
+          label: AppStrings.navHelpRequests,
+          icon: Icons.support_agent_outlined,
+          branch: ControlBranches.helpRequests,
+          mobile: true,
         ),
       ],
     ),

@@ -36,6 +36,7 @@ class SettingsScreen extends ConsumerStatefulWidget {
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final _appName = TextEditingController();
   final _supportPhone = TextEditingController();
+  final _partnershipPhone = TextEditingController();
   final _supportEmail = TextEditingController();
   final _minOrder = TextEditingController();
   final _deliveryFee = TextEditingController();
@@ -55,6 +56,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   void dispose() {
     _appName.dispose();
     _supportPhone.dispose();
+    _partnershipPhone.dispose();
     _supportEmail.dispose();
     _minOrder.dispose();
     _deliveryFee.dispose();
@@ -70,6 +72,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   void _fill(AdminSettings s) {
     _appName.text = s.appName;
     _supportPhone.text = s.supportPhone;
+    _partnershipPhone.text = s.partnershipPhone;
     _supportEmail.text = s.supportEmail;
     _minOrder.text = s.minOrderAmount.toString();
     _deliveryFee.text = s.defaultDeliveryFee.toString();
@@ -99,7 +102,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         homeRestaurantsBannerImageUrl: current.homeRestaurantsBannerImageUrl,
         homeRestaurantsBannerTitle: current.homeRestaurantsBannerTitle,
         supportPhone: _supportPhone.text.trim(),
-        partnershipPhone: current.partnershipPhone,
+        partnershipPhone: _partnershipPhone.text.trim(),
         socialInstagramUrl: current.socialInstagramUrl,
         socialYoutubeUrl: current.socialYoutubeUrl,
         supportEmail: _supportEmail.text.trim(),
@@ -301,6 +304,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   controller: _supportPhone,
                   decoration: const InputDecoration(
                     labelText: AppStrings.settingsSupportPhone,
+                  ),
+                  keyboardType: TextInputType.phone,
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _partnershipPhone,
+                  decoration: const InputDecoration(
+                    labelText: AppStrings.settingsPartnershipPhone,
+                    hintText: '+998901234567',
                   ),
                   keyboardType: TextInputType.phone,
                 ),

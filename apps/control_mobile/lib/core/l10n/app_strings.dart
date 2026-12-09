@@ -8,6 +8,10 @@ abstract final class AppStrings {
   static const navGroupRestaurants = 'Restoranlar';
   static const navGroupOpsOrders = 'Buyurtmalar (operatsiya)';
   static const navGroupOps = 'Operatsiyalar';
+  static const navHelpRequests = 'Yordam';
+  static const helpRequestsEmpty = 'Hali so‘rov yo‘q';
+  static const helpMarkDone = 'Bog‘landik';
+  static const helpDone = 'Bog‘lanildi';
   static const navGroupGrowth = 'Reklama';
   static const navGroupPlatform = 'Platforma';
   static const navGroupSystem = 'Tizim';
@@ -338,6 +342,7 @@ abstract final class AppStrings {
 
   static const settingsAppName = 'Ilova nomi';
   static const settingsSupportPhone = 'Qo‘llab-quvvatlash telefoni';
+  static const settingsPartnershipPhone = 'Hamkorlik telefoni';
   static const settingsSupportEmail = 'Qo‘llab-quvvatlash pochtasi';
   static const settingsMinOrder = 'Minimal buyurtma (so‘m)';
   static const settingsDeliveryFee = 'Yetkazib berish narxi';

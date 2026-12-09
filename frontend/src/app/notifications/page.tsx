@@ -1,6 +1,5 @@
 'use client';
 
-import { CheckCheck } from 'lucide-react';
 import { clsx } from 'clsx';
 import { EmptyState } from '@/components/ui/empty-state';
 import { useCustomerNotifications } from '@/hooks/use-customer-notifications';
@@ -23,27 +22,15 @@ function formatTime(iso: string) {
 
 export default function NotificationsPage() {
   const loggedIn = isCustomerLoggedIn();
-  const { list, unread, markRead, markAllRead, token } = useCustomerNotifications();
+  const { list, markRead, token } = useCustomerNotifications();
   useNotificationsSocket(!!token);
 
-  const unreadCount = unread.data?.count ?? 0;
   const items = list.data ?? [];
 
   return (
     <main className="mx-auto min-h-screen max-w-lg bg-background px-4 pb-8 pt-[calc(env(safe-area-inset-top,0px)+12px)]">
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-4">
         <h1 className="text-xl font-bold text-foreground">{uz.notificationsTitle}</h1>
-        {loggedIn && unreadCount > 0 && (
-          <button
-            type="button"
-            onClick={() => markAllRead.mutate()}
-            disabled={markAllRead.isPending}
-            className="flex items-center gap-1 text-sm font-medium text-[#E85D04]"
-          >
-            <CheckCheck size={16} />
-            {uz.notificationsMarkAllRead}
-          </button>
-        )}
       </div>
 
       {!loggedIn && (

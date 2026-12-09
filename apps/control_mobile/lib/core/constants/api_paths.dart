@@ -92,4 +92,7 @@ abstract final class ApiPaths {
 
 
   static const uploadImage = '/upload/image';
+
+  static const helpRequests = '/help-requests';
+  static String helpRequestDone(String id) => '/help-requests/$id/done';
 }
