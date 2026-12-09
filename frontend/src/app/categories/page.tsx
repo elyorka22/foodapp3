@@ -72,9 +72,11 @@ function CategoryCard({
 }
 
 export default function CategoriesPage() {
-  const { data: settings } = usePublicSettings();
+  const settingsQuery = usePublicSettings();
+  const { data: settings } = settingsQuery;
   const { data: types = [], isLoading, isError, error, refetch } = useBusinessTypes();
   const cards = settings?.home_service_cards;
+  const settingsReady = settingsQuery.isSuccess || settingsQuery.isError;
   const sorted = [...types].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
 
   return (
@@ -94,7 +96,7 @@ export default function CategoriesPage() {
         </div>
       </header>
 
-      {isLoading ? (
+      {isLoading || !settingsReady ? (
         <div className="mt-2 grid grid-cols-3 gap-2.5">
           {Array.from({ length: 6 }, (_, index) => (
             <Skeleton key={index} className="aspect-square w-full rounded-[22px] shadow-none" />

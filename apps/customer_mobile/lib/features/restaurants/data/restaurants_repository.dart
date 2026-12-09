@@ -2,18 +2,28 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/api_paths.dart';
 import '../../../core/network/dio_client.dart';
+import '../../../core/storage/json_cache.dart';
+import '../../../core/storage/storage_providers.dart';
 import '../../../shared/models/banner_model.dart';
 import '../../../shared/models/paginated_response.dart';
 import '../../../shared/models/restaurant_model.dart';
 
 final restaurantsRepositoryProvider = Provider<RestaurantsRepository>((ref) {
-  return RestaurantsRepository(ref.watch(dioProvider));
+  return RestaurantsRepository(
+    ref.watch(dioProvider),
+    JsonCache(ref.watch(sharedPreferencesProvider)),
+  );
 });
 
 class RestaurantsRepository {
-  RestaurantsRepository(this._dio);
+  RestaurantsRepository(this._dio, this._cache);
 
   final Dio _dio;
+  final JsonCache _cache;
+
+  List<BannerModel>? cachedBanners({String? citySlug}) {
+    return _cache.readList('banners.${citySlug ?? ''}', BannerModel.fromJson);
+  }
 
   Future<List<BannerModel>> fetchBanners({String? citySlug}) async {
     final res = await _dio.get<List<dynamic>>(
@@ -22,10 +32,28 @@ class RestaurantsRepository {
         if (citySlug != null && citySlug.isNotEmpty) 'city': citySlug,
       },
     );
+    await _cache.write('banners.${citySlug ?? ''}', res.data ?? []);
     return (res.data ?? [])
         .whereType<Map>()
         .map((e) => BannerModel.fromJson(Map<String, dynamic>.from(e)))
         .toList();
+  }
+
+  String _restaurantsKey({String? search, String? citySlug}) {
+    return 'restaurants.${citySlug ?? ''}.${search ?? ''}';
+  }
+
+  List<RestaurantModel>? cachedRestaurants({String? search, String? citySlug}) {
+    final raw = _cache.read(_restaurantsKey(search: search, citySlug: citySlug));
+    if (raw is! Map) return null;
+    try {
+      return PaginatedResponse.fromJson(
+        Map<String, dynamic>.from(raw),
+        RestaurantModel.fromJson,
+      ).data;
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<List<RestaurantModel>> fetchRestaurants({
@@ -41,6 +69,7 @@ class RestaurantsRepository {
         if (citySlug != null && citySlug.isNotEmpty) 'city': citySlug,
       },
     );
+    await _cache.write(_restaurantsKey(search: search, citySlug: citySlug), res.data);
     return PaginatedResponse.fromJson(
       res.data!,
       RestaurantModel.fromJson,

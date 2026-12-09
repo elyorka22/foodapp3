@@ -13,8 +13,12 @@ export class HelpRequestsService {
     if (!/^\+998\d{9}$/.test(phone)) {
       throw new BadRequestException('Telefon raqam noto‘g‘ri');
     }
+    const message = dto.message.trim();
+    if (message.length < 3 || message.length > 300) {
+      throw new BadRequestException('Muammoni qisqacha yozing');
+    }
     const saved = await this.prisma.helpRequest.create({
-      data: { phone },
+      data: { phone, message },
     });
     return { id: saved.id, ok: true };
   }
@@ -28,6 +32,7 @@ export class HelpRequestsService {
       items: rows.map((row) => ({
         id: row.id,
         phone: row.phone,
+        message: row.message,
         status: row.status,
         createdAt: row.createdAt,
         handledAt: row.handledAt,
@@ -48,6 +53,7 @@ export class HelpRequestsService {
     return {
       id: saved.id,
       phone: saved.phone,
+      message: saved.message,
       status: saved.status,
       createdAt: saved.createdAt,
       handledAt: saved.handledAt,

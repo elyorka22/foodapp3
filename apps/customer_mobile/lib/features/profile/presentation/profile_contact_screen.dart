@@ -128,27 +128,37 @@ class _HelpRequestPage extends ConsumerStatefulWidget {
 
 class _HelpRequestPageState extends ConsumerState<_HelpRequestPage> {
   final _phone = TextEditingController();
+  final _problem = TextEditingController();
   var _sending = false;
 
   @override
   void dispose() {
     _phone.dispose();
+    _problem.dispose();
     super.dispose();
   }
 
   Future<void> _send() async {
     final phone = normalizePhone(_phone.text);
+    final problem = _problem.text.trim();
     if (!isValidUzPhone(phone)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text(AppStrings.phoneInvalid)),
       );
       return;
     }
+    if (problem.length < 3) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text(AppStrings.helpProblem)),
+      );
+      return;
+    }
     setState(() => _sending = true);
     try {
-      await ref.read(helpRequestRepositoryProvider).send(phone);
+      await ref.read(helpRequestRepositoryProvider).send(phone, problem);
       if (!mounted) return;
       _phone.clear();
+      _problem.clear();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text(AppStrings.helpRequestSent)),
       );
@@ -201,6 +211,14 @@ class _HelpRequestPageState extends ConsumerState<_HelpRequestPage> {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 UzPhoneField(controller: _phone),
+                const SizedBox(height: AppSpacing.md),
+                CustomerTextField(
+                  controller: _problem,
+                  placeholder: AppStrings.helpProblem,
+                  maxLines: 3,
+                  maxLength: 300,
+                  textCapitalization: TextCapitalization.sentences,
+                ),
                 const SizedBox(height: AppSpacing.md),
                 FoodAppButton(
                   label: AppStrings.helpSend,

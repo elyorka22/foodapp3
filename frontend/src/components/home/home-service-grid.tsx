@@ -237,11 +237,13 @@ function MoreServicesCard({
 }
 
 export function HomeServiceGrid() {
-  const { data: settings } = usePublicSettings();
+  const settingsQuery = usePublicSettings();
+  const { data: settings } = settingsQuery;
   const { data: types = [], isLoading } = useBusinessTypes();
   const cards = settings?.home_service_cards;
+  const settingsReady = settingsQuery.isSuccess || settingsQuery.isError;
 
-  if (isLoading && types.length === 0) {
+  if ((isLoading && types.length === 0) || !settingsReady) {
     return (
       <section className="grid h-[228px] grid-cols-2 gap-2.5" aria-label={uz.categories}>
         <Skeleton className="h-full rounded-[22px] shadow-none" />

@@ -93,9 +93,6 @@ class _RestaurantCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final imageUrl = resolveImageUrl(restaurant.coverUrl ?? restaurant.logoUrl);
     final delivery = restaurantDeliveryLabel(restaurant);
-    final ratingLabel = restaurant.averageRating
-        ?.toStringAsFixed(1)
-        .replaceAll('.', ',');
     final minOrder = restaurant.minOrderAmount;
     String? minLabel;
     if (minOrder != null && minOrder >= 0) {
@@ -131,41 +128,16 @@ class _RestaurantCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Text(
-                    restaurant.name.toUpperCase(),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.subtitle.copyWith(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.2,
-                      height: 1.15,
-                    ),
-                  ),
-                ),
-                if (ratingLabel != null) ...[
-                  const SizedBox(width: 6),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.star_rounded, size: 14, color: AppColors.star),
-                      const SizedBox(width: 2),
-                      Text(
-                        ratingLabel,
-                        style: AppTypography.caption.copyWith(
-                          color: AppColors.textPrimary,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ],
+            Text(
+              restaurant.name.toUpperCase(),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.subtitle.copyWith(
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.2,
+                height: 1.15,
+              ),
             ),
             const SizedBox(height: 4),
             Row(

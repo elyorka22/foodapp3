@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { PersonStanding, Star } from 'lucide-react';
+import { PersonStanding } from 'lucide-react';
 import { clsx } from 'clsx';
 import { resolveImageUrl } from '@/lib/image-url';
 import { restaurantDeliveryLabel } from '@/lib/restaurant-card-meta';
@@ -44,10 +44,6 @@ export function ShopListRow({
   const imageUrl = resolveImageUrl(store.logoUrl ?? store.coverUrl);
   const href = shopPublicPath(store, { fromType });
   const delivery = restaurantDeliveryLabel(store);
-  const rating =
-    store.averageRating != null && !Number.isNaN(Number(store.averageRating))
-      ? Number(store.averageRating).toFixed(1).replace('.', ',')
-      : null;
   const minOrder = minOrderLabel(store.minOrderAmount);
 
   return (
@@ -75,17 +71,9 @@ export function ShopListRow({
       </div>
 
       <div className="min-w-0 flex-1">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="truncate text-[16px] font-extrabold tracking-tight text-zinc-900">
-            {store.name}
-          </h3>
-          {rating ? (
-            <span className="inline-flex shrink-0 items-center gap-0.5 pt-0.5 text-[13px] font-semibold text-zinc-800">
-              <Star size={13} className="fill-amber-400 text-amber-400" strokeWidth={0} />
-              {rating}
-            </span>
-          ) : null}
-        </div>
+        <h3 className="truncate text-[16px] font-extrabold tracking-tight text-zinc-900">
+          {store.name}
+        </h3>
 
         <p className="mt-1 flex items-center gap-1 text-[13px] font-medium text-zinc-500">
           <PersonStanding size={15} className="shrink-0 text-zinc-400" aria-hidden />

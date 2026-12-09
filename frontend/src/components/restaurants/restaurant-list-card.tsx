@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Bolt, Star } from 'lucide-react';
+import { Bolt } from 'lucide-react';
 import { clsx } from 'clsx';
 import { resolveImageUrl } from '@/lib/image-url';
 import { formatSum } from '@/lib/format-sum';
@@ -35,10 +35,6 @@ export function RestaurantListCard({ restaurant }: Props) {
   const imageUrl = resolveImageUrl(restaurant.logoUrl ?? restaurant.coverUrl);
   const href = restaurantPublicPath(restaurant);
   const delivery = restaurantDeliveryLabel(restaurant);
-  const rating =
-    restaurant.averageRating != null && !Number.isNaN(Number(restaurant.averageRating))
-      ? Number(restaurant.averageRating).toFixed(1).replace('.', ',')
-      : null;
   const minOrder =
     restaurant.minOrderAmount != null && restaurant.minOrderAmount !== ''
       ? Number(restaurant.minOrderAmount)
@@ -70,17 +66,9 @@ export function RestaurantListCard({ restaurant }: Props) {
       </div>
 
       <div className="min-w-0 flex-1 pt-0.5">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="line-clamp-2 text-[16px] font-extrabold leading-tight text-zinc-900">
-            {restaurant.name}
-          </h3>
-          {rating ? (
-            <span className="inline-flex shrink-0 items-center gap-0.5 text-[14px] font-bold text-zinc-900">
-              <Star size={15} className="fill-amber-400 text-amber-400" strokeWidth={0} />
-              {rating}
-            </span>
-          ) : null}
-        </div>
+        <h3 className="line-clamp-2 text-[16px] font-extrabold leading-tight text-zinc-900">
+          {restaurant.name}
+        </h3>
         {description ? (
           <p className="mt-1 line-clamp-2 text-[13px] font-medium leading-snug text-zinc-500">
             {description}

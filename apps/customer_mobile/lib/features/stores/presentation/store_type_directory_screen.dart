@@ -254,7 +254,6 @@ class _DirectoryShopRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final logo = resolveImageUrl(store.logoUrl ?? store.coverUrl);
     final delivery = businessDeliveryLabel(store);
-    final rating = store.averageRating;
     final min = store.minOrderAmount;
     final minLabel = min == null
         ? null
@@ -285,35 +284,14 @@ class _DirectoryShopRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          store.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.subtitle.copyWith(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 16,
-                          ),
-                        ),
-                      ),
-                      if (rating != null) ...[
-                        const Icon(
-                          Icons.star_rounded,
-                          size: 14,
-                          color: Color(0xFFFBBF24),
-                        ),
-                        const SizedBox(width: 2),
-                        Text(
-                          rating.toStringAsFixed(1).replaceAll('.', ','),
-                          style: AppTypography.caption.copyWith(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ],
-                    ],
+                  Text(
+                    store.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.subtitle.copyWith(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 16,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Row(

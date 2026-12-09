@@ -71,12 +71,17 @@ class _HelpRequestCard extends ConsumerWidget {
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(item.phone, style: AppTypography.title.copyWith(fontSize: 18)),
+                  if (item.message.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Text(item.message, style: AppTypography.body),
+                  ],
                   const SizedBox(height: 4),
                   Text(_when(item.createdAt), style: AppTypography.caption),
                 ],

@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { MapPin, Star } from 'lucide-react';
+import { MapPin } from 'lucide-react';
 import { resolveImageUrl } from '@/lib/image-url';
 import { restaurantPublicPath } from '@/lib/restaurant-url';
 import type { HomeRestaurant } from '@/hooks/use-home-data';
@@ -80,11 +80,7 @@ export function RestaurantCard({ restaurant, variant = 'horizontal' }: Props) {
           </p>
         )}
         <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-zinc-500">
-          <span className="inline-flex items-center gap-0.5 text-amber-600">
-            <Star size={12} fill="currentColor" />
-            4.8
-          </span>
-          {categoryLabel && <span>· {categoryLabel}</span>}
+          {categoryLabel && <span>{categoryLabel}</span>}
           {address && (
             <span className="inline-flex items-center gap-0.5 truncate">
               <MapPin size={12} />

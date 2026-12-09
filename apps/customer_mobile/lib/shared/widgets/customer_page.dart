@@ -90,6 +90,7 @@ class CustomerTextField extends StatelessWidget {
     this.placeholder,
     this.keyboardType,
     this.maxLines = 1,
+    this.maxLength,
     this.textCapitalization = TextCapitalization.none,
   });
 
@@ -97,6 +98,7 @@ class CustomerTextField extends StatelessWidget {
   final String? placeholder;
   final TextInputType? keyboardType;
   final int maxLines;
+  final int? maxLength;
   final TextCapitalization textCapitalization;
 
   @override
@@ -105,6 +107,7 @@ class CustomerTextField extends StatelessWidget {
       controller: controller,
       keyboardType: keyboardType,
       maxLines: maxLines,
+      maxLength: maxLength,
       textCapitalization: textCapitalization,
       style: AppTypography.body,
       decoration: InputDecoration(

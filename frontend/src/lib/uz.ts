@@ -219,6 +219,7 @@ export const uz = {
   profileHelp: 'Yordam',
   helpLeavePhone: 'Telefon raqamingizni qoldiring',
   helpWeWillCall: 'Siz bilan bog‘lanamiz',
+  helpProblem: 'Muammoni qisqacha yozing',
   helpSend: 'Yuborish',
   helpRequestSent: 'Raqamingiz qabul qilindi. Tez orada siz bilan bog‘lanamiz.',
   helpRequestFailed: 'Yuborib bo‘lmadi. Qayta urinib ko‘ring.',

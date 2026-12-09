@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ChevronRight, PersonStanding, Star } from 'lucide-react';
+import { ChevronRight, PersonStanding } from 'lucide-react';
 import { clsx } from 'clsx';
 import { resolveImageUrl } from '@/lib/image-url';
 import { CoverFramedImage } from '@/components/ui/cover-framed-image';
@@ -82,11 +82,6 @@ export function HomeRestaurantsCarousel({
             );
             const href = restaurantPublicPath(restaurant);
             const delivery = restaurantDeliveryLabel(restaurant);
-            const rating =
-              restaurant.averageRating != null &&
-              !Number.isNaN(Number(restaurant.averageRating))
-                ? Number(restaurant.averageRating).toFixed(1).replace('.', ',')
-                : null;
             const minOrder = minOrderLabel(restaurant.minOrderAmount);
 
             return (
@@ -125,21 +120,9 @@ export function HomeRestaurantsCarousel({
                   )}
                 </div>
 
-                <div className="mt-2 flex items-start justify-between gap-2">
-                  <h3 className="line-clamp-2 min-w-0 flex-1 text-[14px] font-extrabold uppercase leading-tight tracking-tight text-zinc-900">
-                    {restaurant.name}
-                  </h3>
-                  {rating ? (
-                    <span className="inline-flex shrink-0 items-center gap-0.5 pt-0.5 text-[12px] font-semibold text-zinc-800">
-                      <Star
-                        size={12}
-                        className="fill-amber-400 text-amber-400"
-                        strokeWidth={0}
-                      />
-                      {rating}
-                    </span>
-                  ) : null}
-                </div>
+                <h3 className="mt-2 line-clamp-2 text-[14px] font-extrabold uppercase leading-tight tracking-tight text-zinc-900">
+                  {restaurant.name}
+                </h3>
 
                 <p className="mt-1 flex items-center gap-1 text-[12px] font-medium text-zinc-500">
                   <PersonStanding

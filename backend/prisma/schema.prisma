@@ -623,10 +623,11 @@ enum HelpRequestStatus {
   DONE
 }
 
-/// A phone left on the customer Help page so staff can call back.
+/// A phone and a short note left on the customer Help page so staff can call back.
 model HelpRequest {
   id        String            @id @default(uuid()) @db.Uuid
   phone     String
+  message   String            @default("")
   status    HelpRequestStatus @default(NEW)
   createdAt DateTime          @default(now()) @map("created_at")
   handledAt DateTime?         @map("handled_at")

@@ -50,7 +50,7 @@ enum ImageFramingPreviewKind {
   /// Cuisine circle on the restaurants page: 56×56, cover.
   dishCategory,
 
-  /// Ready-meals "Chegirmalar va to'plamlar" tile: 136×136 square, cover.
+  /// Ready-meals picks carousel: 240×150, radius 18, cover.
   dishPicks,
 }
 
@@ -421,10 +421,10 @@ class _LivePreview extends StatelessWidget {
           mode: ProductionFrameMode.cover,
         );
       case ImageFramingPreviewKind.dishPicks:
-        final width = _fit(maxWidth, 136);
+        final width = _fit(maxWidth, 240);
         return _Frame(
           width: width,
-          height: width,
+          height: width * 150 / 240,
           radius: 18,
           color: const Color(0xFFE4E4E7),
           mode: ProductionFrameMode.cover,

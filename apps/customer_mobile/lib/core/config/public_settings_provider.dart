@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../network/dio_client.dart';
+import '../storage/json_cache.dart';
+import '../storage/storage_providers.dart';
 import '../utils/home_service_cards.dart';
 
 class PublicSettings {
@@ -84,8 +86,33 @@ String _happyHourLabel(Map<String, dynamic> json) {
   return '${hour['start']}–${hour['end']} oralig‘ida $percent% chegirma';
 }
 
-final publicSettingsProvider = FutureProvider<PublicSettings>((ref) async {
-  final dio = ref.watch(dioProvider);
-  final res = await dio.get<Map<String, dynamic>>('/settings/public');
-  return PublicSettings.fromJson(res.data ?? {});
-});
+final publicSettingsProvider =
+    AsyncNotifierProvider<PublicSettingsNotifier, PublicSettings>(
+  PublicSettingsNotifier.new,
+);
+
+class PublicSettingsNotifier extends AsyncNotifier<PublicSettings> {
+  static const _key = 'public_settings';
+
+  @override
+  Future<PublicSettings> build() {
+    final cache = JsonCache(ref.watch(sharedPreferencesProvider));
+    final raw = cache.read(_key);
+    PublicSettings? cached;
+    if (raw is Map) {
+      try {
+        cached = PublicSettings.fromJson(Map<String, dynamic>.from(raw));
+      } catch (_) {}
+    }
+    return showCachedThenRefresh(
+      cached: cached,
+      load: () async {
+        final res = await ref.read(dioProvider).get<Map<String, dynamic>>('/settings/public');
+        final json = res.data ?? <String, dynamic>{};
+        await cache.write(_key, json);
+        return PublicSettings.fromJson(json);
+      },
+      publish: (value) => state = AsyncData(value),
+    );
+  }
+}

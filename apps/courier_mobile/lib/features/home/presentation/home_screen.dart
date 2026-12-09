@@ -256,10 +256,8 @@ class _HomeProfileHeader extends StatelessWidget {
                     const SizedBox(height: 2),
                     Row(
                       children: [
-                        const Icon(Icons.star_rounded, size: 14, color: Color(0xFFE0A100)),
-                        const SizedBox(width: 4),
                         Text(
-                          '4,9 · ${AppStrings.vehicleScooter}',
+                          AppStrings.vehicleScooter,
                           style: AppTypography.caption.copyWith(
                             color: AppColors.textSecondary,
                           ),

@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { ChevronRight, Heart, PersonStanding, Search, Star, X } from 'lucide-react';
+import { ChevronRight, Heart, PersonStanding, Search, X } from 'lucide-react';
 import { BusinessAvailabilityBadge } from '@/components/business/business-availability-badge';
 import { resolveImageUrl } from '@/lib/image-url';
 import { restaurantDeliveryLabel } from '@/lib/restaurant-card-meta';
@@ -16,8 +16,6 @@ type Props = {
   isOpen?: boolean;
   closesAt?: string | null;
   closingSoon?: boolean;
-  averageRating?: number | null;
-  reviewCount?: number | null;
   deliveryMinutes?: number | null;
   minOrderAmount?: number | null;
   searchOpen?: boolean;
@@ -34,8 +32,6 @@ export function RestaurantMenuHeader({
   isOpen,
   closesAt,
   closingSoon,
-  averageRating,
-  reviewCount,
   deliveryMinutes,
   minOrderAmount,
   searchOpen = false,
@@ -45,10 +41,6 @@ export function RestaurantMenuHeader({
 }: Props) {
   const cover = resolveImageUrl(coverUrl ?? logoUrl);
   const logo = resolveImageUrl(logoUrl);
-  const rating =
-    averageRating != null && !Number.isNaN(Number(averageRating))
-      ? Number(averageRating).toFixed(1).replace('.', ',')
-      : null;
   const delivery = restaurantDeliveryLabel({ deliveryMinutes: deliveryMinutes ?? undefined });
   const minOrder =
     minOrderAmount != null && Number.isFinite(Number(minOrderAmount))
@@ -140,21 +132,6 @@ export function RestaurantMenuHeader({
               <h1 className="text-[22px] font-extrabold leading-tight tracking-tight text-zinc-900">
                 {title}
               </h1>
-              {rating ? (
-                <p className="mt-1 flex items-center gap-1 text-[13px] font-medium text-zinc-700">
-                  <Star
-                    size={14}
-                    className="fill-amber-400 text-amber-400"
-                    strokeWidth={0}
-                  />
-                  <span className="font-bold">{rating}</span>
-                  {reviewCount != null && reviewCount > 0 ? (
-                    <span className="text-zinc-400">
-                      · {uz.ratingsCount(reviewCount)}
-                    </span>
-                  ) : null}
-                </p>
-              ) : null}
             </div>
             <button
               type="button"

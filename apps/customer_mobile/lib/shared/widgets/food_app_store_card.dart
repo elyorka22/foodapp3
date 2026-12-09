@@ -43,14 +43,6 @@ class FoodAppStoreCard extends StatelessWidget {
                 ),
                 if (store.businessType != null)
                   Text(store.businessType!.name, style: AppTypography.caption),
-                if (store.averageRating != null && store.reviewCount != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Text(
-                      '★ ${store.averageRating} (${store.reviewCount})',
-                      style: AppTypography.caption,
-                    ),
-                  ),
               ],
             ),
           ),

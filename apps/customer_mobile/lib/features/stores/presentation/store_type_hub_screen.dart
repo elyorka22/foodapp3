@@ -12,6 +12,7 @@ import '../../../core/utils/image_url.dart';
 import '../../../core/utils/restaurant_card_meta.dart';
 import '../../../core/utils/safe_area_padding.dart';
 import '../../../shared/models/business_model.dart';
+import '../../../shared/models/restaurant_model.dart';
 import '../../../shared/widgets/circle_icon_button.dart';
 import '../data/stores_repository.dart';
 import '../../cities/providers/city_services_provider.dart';
@@ -64,6 +65,7 @@ class _StoreTypeHubScreenState extends ConsumerState<StoreTypeHubScreen> {
   String _query = '';
   List<_HubCategory> _categories = const [];
   bool _catsLoading = false;
+  bool _categoryRefreshStarted = false;
   String? _loadedForKey;
 
   @override
@@ -88,8 +90,13 @@ class _StoreTypeHubScreenState extends ConsumerState<StoreTypeHubScreen> {
 
   void _ensureCategories() {
     final key = widget.typeSlug;
-    if (_loadedForKey == key || _catsLoading) return;
-    _catsLoading = true;
+    if (_loadedForKey == key || _categoryRefreshStarted) return;
+    _categoryRefreshStarted = true;
+    final cached = ref.read(storesRepositoryProvider).cachedTypeCategories(key);
+    if (cached != null && _categories.isEmpty) {
+      _categories = _hubCategories(cached);
+    }
+    _catsLoading = _categories.isEmpty;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       setState(() {});
@@ -99,6 +106,7 @@ class _StoreTypeHubScreenState extends ConsumerState<StoreTypeHubScreen> {
         _categories = cats;
         _catsLoading = false;
         _loadedForKey = key;
+        _categoryRefreshStarted = false;
       });
     });
   }
@@ -117,6 +125,7 @@ class _StoreTypeHubScreenState extends ConsumerState<StoreTypeHubScreen> {
         child: RefreshIndicator(
           onRefresh: () async {
             _loadedForKey = null;
+            _categoryRefreshStarted = false;
             ref.invalidate(storesListProvider);
           },
           child: storesAsync.when(
@@ -281,26 +290,30 @@ class _StoreTypeHubScreenState extends ConsumerState<StoreTypeHubScreen> {
       final cats = await ref
           .read(storesRepositoryProvider)
           .fetchTypeCategories(typeSlug);
-      return cats
-          .map((cat) {
-            final name = cat.name.trim();
-            if (name.isEmpty) return null;
-            final key = (cat.slug.isNotEmpty ? cat.slug : cat.id).toLowerCase();
-            return _HubCategory(
-              key: key,
-              name: name,
-              imageUrl: cat.imageUrl,
-              imageScale: cat.imageScale,
-              imagePositionX: cat.imagePositionX,
-              imagePositionY: cat.imagePositionY,
-            );
-          })
-          .whereType<_HubCategory>()
-          .toList();
+      return _hubCategories(cats);
     } catch (_) {
-      return const [];
+      return _categories;
     }
   }
+}
+
+List<_HubCategory> _hubCategories(List<ProductCategoryModel> cats) {
+  return cats
+      .map((cat) {
+        final name = cat.name.trim();
+        if (name.isEmpty) return null;
+        final key = (cat.slug.isNotEmpty ? cat.slug : cat.id).toLowerCase();
+        return _HubCategory(
+          key: key,
+          name: name,
+          imageUrl: cat.imageUrl,
+          imageScale: cat.imageScale,
+          imagePositionX: cat.imagePositionX,
+          imagePositionY: cat.imagePositionY,
+        );
+      })
+      .whereType<_HubCategory>()
+      .toList();
 }
 
 class _HubShopCard extends StatelessWidget {

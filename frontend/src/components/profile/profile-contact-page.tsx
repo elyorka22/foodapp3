@@ -67,26 +67,33 @@ export function ProfileContactPage({ variant }: Props) {
 
 function HelpRequestForm() {
   const [phone, setPhone] = useState('');
+  const [problem, setProblem] = useState('');
   const [sending, setSending] = useState(false);
-  const [message, setMessage] = useState('');
+  const [notice, setNotice] = useState('');
 
   const send = async () => {
     const normalized = normalizePhone(phone);
+    const message = problem.trim();
     if (!isValidUzPhone(normalized)) {
-      setMessage(uz.phoneInvalid);
+      setNotice(uz.phoneInvalid);
+      return;
+    }
+    if (message.length < 3) {
+      setNotice(uz.helpProblem);
       return;
     }
     setSending(true);
-    setMessage('');
+    setNotice('');
     try {
       await api('/help-requests', {
         method: 'POST',
-        body: JSON.stringify({ phone: normalized }),
+        body: JSON.stringify({ phone: normalized, message }),
       });
       setPhone('');
-      setMessage(uz.helpRequestSent);
+      setProblem('');
+      setNotice(uz.helpRequestSent);
     } catch {
-      setMessage(uz.helpRequestFailed);
+      setNotice(uz.helpRequestFailed);
     } finally {
       setSending(false);
     }
@@ -99,10 +106,18 @@ function HelpRequestForm() {
       <div className="mt-4">
         <PhoneInput value={phone} onChange={setPhone} />
       </div>
+      <textarea
+        value={problem}
+        maxLength={300}
+        rows={3}
+        placeholder={uz.helpProblem}
+        onChange={(event) => setProblem(event.target.value)}
+        className="mt-3 w-full rounded-xl border border-zinc-200 bg-white px-4 py-3 text-[15px] text-zinc-900 outline-none focus:border-zinc-400"
+      />
       <Button type="button" className="mt-4 w-full" disabled={sending} onClick={() => void send()}>
         {uz.helpSend}
       </Button>
-      {message ? <p className="mt-3 text-sm text-zinc-600">{message}</p> : null}
+      {notice ? <p className="mt-3 text-sm text-zinc-600">{notice}</p> : null}
     </div>
   );
 }

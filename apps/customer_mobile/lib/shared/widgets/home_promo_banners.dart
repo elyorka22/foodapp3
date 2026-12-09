@@ -227,6 +227,7 @@ class DishPicksStrip extends StatelessWidget {
               itemBuilder: (context, index) {
                 final banner = slides[index];
                 final src = resolveImageUrl(banner.imageUrl)!;
+                final title = banner.title.trim();
                 return GestureDetector(
                   onTap: () => openHomeBanner(context, banner.linkUrl),
                   child: ClipRRect(
@@ -234,12 +235,47 @@ class DishPicksStrip extends StatelessWidget {
                     child: SizedBox(
                       width: 240,
                       height: 150,
-                      child: FramedCoverImage(
-                        imageUrl: src,
-                        imageScale: banner.imageScale,
-                        imagePositionX: banner.imagePositionX,
-                        imagePositionY: banner.imagePositionY,
-                        error: const ColoredBox(color: AppColors.primarySoft),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          FramedCoverImage(
+                            imageUrl: src,
+                            imageScale: banner.imageScale,
+                            imagePositionX: banner.imagePositionX,
+                            imagePositionY: banner.imagePositionY,
+                            error: const ColoredBox(color: AppColors.primarySoft),
+                          ),
+                          if (title.isNotEmpty) ...[
+                            const DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Colors.transparent,
+                                    Color(0x8C000000),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            Positioned(
+                              left: 8,
+                              right: 8,
+                              bottom: 8,
+                              child: Text(
+                                title,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.caption.copyWith(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w800,
+                                  height: 1.25,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                     ),
                   ),

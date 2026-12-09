@@ -6,7 +6,7 @@ import '../../core/utils/image_url.dart';
 import '../../core/utils/restaurant_card_meta.dart';
 import '../../shared/models/restaurant_model.dart';
 
-/// Compact restaurant row: logo, name, rating, time and minimum order.
+/// Compact restaurant row: logo, name, time and minimum order.
 class RestaurantListCard extends StatelessWidget {
   const RestaurantListCard({
     super.key,
@@ -20,7 +20,6 @@ class RestaurantListCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final delivery = restaurantDeliveryLabel(restaurant);
-    final rating = restaurant.averageRating;
     final minOrder = restaurant.minOrderAmount;
     final description = restaurant.description?.trim() ?? '';
     final meta = [
@@ -42,43 +41,15 @@ class RestaurantListCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          restaurant.name,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.subtitle.copyWith(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 16,
-                            height: 1.2,
-                          ),
-                        ),
-                      ),
-                      if (rating != null) ...[
-                        const SizedBox(width: 8),
-                        Row(
-                          children: [
-                            const Icon(
-                              Icons.star_rounded,
-                              size: 16,
-                              color: Color(0xFFFBBF24),
-                            ),
-                            const SizedBox(width: 2),
-                            Text(
-                              rating.toStringAsFixed(1).replaceAll('.', ','),
-                              style: AppTypography.caption.copyWith(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 14,
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ],
+                  Text(
+                    restaurant.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.subtitle.copyWith(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 16,
+                      height: 1.2,
+                    ),
                   ),
                   if (description.isNotEmpty) ...[
                     const SizedBox(height: 4),

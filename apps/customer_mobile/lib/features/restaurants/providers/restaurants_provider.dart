@@ -1,24 +1,46 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/storage/json_cache.dart';
 import '../../../shared/models/banner_model.dart';
 import '../../../shared/models/restaurant_model.dart';
 import '../../cities/providers/selected_city_provider.dart';
 import '../data/restaurants_repository.dart';
 
-final bannersProvider = FutureProvider.autoDispose<List<BannerModel>>((ref) {
-  final citySlug = ref.watch(selectedCitySlugProvider);
-  return ref.watch(restaurantsRepositoryProvider).fetchBanners(citySlug: citySlug);
-});
-
-final restaurantsListProvider =
-    FutureProvider.autoDispose.family<List<RestaurantModel>, String?>(
-  (ref, search) {
-    final citySlug = ref.watch(selectedCitySlugProvider);
-    return ref.watch(restaurantsRepositoryProvider).fetchRestaurants(
-          search: search,
-          citySlug: citySlug,
-        );
-  },
+final bannersProvider =
+    AsyncNotifierProvider.autoDispose<BannersNotifier, List<BannerModel>>(
+  BannersNotifier.new,
 );
+
+class BannersNotifier extends AutoDisposeAsyncNotifier<List<BannerModel>> {
+  @override
+  Future<List<BannerModel>> build() {
+    final citySlug = ref.watch(selectedCitySlugProvider);
+    final repo = ref.watch(restaurantsRepositoryProvider);
+    return showCachedThenRefresh(
+      cached: repo.cachedBanners(citySlug: citySlug),
+      load: () => repo.fetchBanners(citySlug: citySlug),
+      publish: (value) => state = AsyncData(value),
+    );
+  }
+}
+
+final restaurantsListProvider = AsyncNotifierProvider.autoDispose
+    .family<RestaurantsListNotifier, List<RestaurantModel>, String?>(
+  RestaurantsListNotifier.new,
+);
+
+class RestaurantsListNotifier
+    extends AutoDisposeFamilyAsyncNotifier<List<RestaurantModel>, String?> {
+  @override
+  Future<List<RestaurantModel>> build(String? search) {
+    final citySlug = ref.watch(selectedCitySlugProvider);
+    final repo = ref.watch(restaurantsRepositoryProvider);
+    return showCachedThenRefresh(
+      cached: repo.cachedRestaurants(search: search, citySlug: citySlug),
+      load: () => repo.fetchRestaurants(search: search, citySlug: citySlug),
+      publish: (value) => state = AsyncData(value),
+    );
+  }
+}
 
 final restaurantDetailProvider =
     FutureProvider.autoDispose.family<RestaurantModel, String>((ref, slug) {

@@ -90,8 +90,6 @@ class _PartnerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final imageUrl = resolveImageUrl(store.coverUrl ?? store.logoUrl);
-    final rating = store.averageRating;
-    final ratingLabel = rating?.toStringAsFixed(1).replaceAll('.', ',');
     final minutes = store.deliveryMinutes;
     final time = minutes != null && minutes > 0 ? '$minutes daq' : null;
     String? minLabel;
@@ -130,41 +128,16 @@ class _PartnerCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Text(
-                    store.name.toUpperCase(),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.subtitle.copyWith(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.2,
-                      height: 1.15,
-                    ),
-                  ),
-                ),
-                if (ratingLabel != null) ...[
-                  const SizedBox(width: 6),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.star_rounded, size: 14, color: AppColors.star),
-                      const SizedBox(width: 2),
-                      Text(
-                        ratingLabel,
-                        style: AppTypography.caption.copyWith(
-                          color: AppColors.textPrimary,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ],
+            Text(
+              store.name.toUpperCase(),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.subtitle.copyWith(
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.2,
+                height: 1.15,
+              ),
             ),
             if (meta.isNotEmpty) ...[
               const SizedBox(height: 4),

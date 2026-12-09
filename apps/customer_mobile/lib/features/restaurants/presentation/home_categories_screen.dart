@@ -18,11 +18,12 @@ class HomeCategoriesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final settingsAsync = ref.watch(publicSettingsProvider);
     final typesAsync = ref.watch(businessTypesProvider);
-    final overrides =
-        ref.watch(publicSettingsProvider).valueOrNull?.homeServiceCards;
+    final overrides = settingsAsync.valueOrNull?.homeServiceCards;
     final types = [...(typesAsync.valueOrNull ?? const <BusinessTypeModel>[])]
       ..sort((a, b) => (a.sortOrder ?? 0).compareTo(b.sortOrder ?? 0));
+    final settingsReady = settingsAsync.hasValue || settingsAsync.hasError;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -34,7 +35,7 @@ class HomeCategoriesScreen extends ConsumerWidget {
           style: AppTypography.title.copyWith(fontSize: 17),
         ),
       ),
-      body: typesAsync.isLoading && types.isEmpty
+      body: (typesAsync.isLoading && types.isEmpty) || !settingsReady
           ? const Center(child: CircularProgressIndicator())
           : GridView.builder(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),

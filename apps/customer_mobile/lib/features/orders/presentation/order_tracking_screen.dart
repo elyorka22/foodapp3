@@ -13,7 +13,6 @@ import '../../../core/utils/safe_area_padding.dart';
 import '../../../shared/models/order_track_model.dart';
 import '../../../shared/widgets/food_app_button.dart' show FoodAppButton;
 import '../../../shared/widgets/food_app_card.dart';
-import '../../checkout/data/orders_repository.dart';
 import '../providers/active_order_provider.dart';
 import '../providers/order_tracking_provider.dart';
 
@@ -57,7 +56,6 @@ class OrderTrackingScreen extends ConsumerWidget {
         data: (snapshot) => _TrackingBody(
           order: snapshot.order,
           isStale: snapshot.isStale,
-          trackingToken: trackingToken,
         ),
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(
@@ -90,12 +88,10 @@ class _TrackingColors {
 class _TrackingBody extends StatelessWidget {
   const _TrackingBody({
     required this.order,
-    required this.trackingToken,
     this.isStale = false,
   });
 
   final OrderTrackModel order;
-  final String trackingToken;
   final bool isStale;
 
   @override
@@ -125,10 +121,6 @@ class _TrackingBody extends StatelessWidget {
         _PlaceCard(order: order),
         const SizedBox(height: 12),
         _MoneyCard(order: order),
-        if (order.status == 'DELIVERED') ...[
-          const SizedBox(height: 12),
-          _ReviewBox(trackingToken: trackingToken),
-        ],
         const SizedBox(height: 20),
         OutlinedButton(
           onPressed: () => context.go('/restaurants'),
@@ -417,76 +409,6 @@ class _StageDot extends StatelessWidget {
         color: Colors.white,
         shape: BoxShape.circle,
         border: Border.all(color: const Color(0xFFD9D1C6), width: 2),
-      ),
-    );
-  }
-}
-
-class _ReviewBox extends ConsumerStatefulWidget {
-  const _ReviewBox({required this.trackingToken});
-
-  final String trackingToken;
-
-  @override
-  ConsumerState<_ReviewBox> createState() => _ReviewBoxState();
-}
-
-class _ReviewBoxState extends ConsumerState<_ReviewBox> {
-  int _rating = 5;
-  final _comment = TextEditingController();
-  bool _sent = false;
-
-  @override
-  void dispose() {
-    _comment.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (_sent) {
-      return Text(AppStrings.reviewSent, style: AppTypography.subtitle);
-    }
-    return FoodAppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(AppStrings.leaveReview, style: AppTypography.subtitle),
-          const SizedBox(height: AppSpacing.sm),
-          Row(
-            children: [
-              for (var star = 1; star <= 5; star++)
-                IconButton(
-                  onPressed: () => setState(() => _rating = star),
-                  icon: Icon(
-                    star <= _rating ? Icons.star : Icons.star_border,
-                    color: AppColors.primary,
-                  ),
-                ),
-            ],
-          ),
-          TextField(
-            controller: _comment,
-            decoration: const InputDecoration(labelText: AppStrings.reviewComment),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          FoodAppButton(
-            label: AppStrings.leaveReview,
-            onPressed: () async {
-              try {
-                await ref.read(ordersRepositoryProvider).submitReview(
-                      trackingToken: widget.trackingToken,
-                      rating: _rating,
-                      comment: _comment.text.trim(),
-                    );
-                if (mounted) setState(() => _sent = true);
-              } catch (e) {
-                if (!context.mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
-              }
-            },
-          ),
-        ],
       ),
     );
   }

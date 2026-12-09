@@ -23,8 +23,8 @@ class HomeServiceGrid extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final overrides =
-        ref.watch(publicSettingsProvider).valueOrNull?.homeServiceCards;
+    final settingsAsync = ref.watch(publicSettingsProvider);
+    final overrides = settingsAsync.valueOrNull?.homeServiceCards;
     final typesAsync = ref.watch(businessTypesProvider);
     final types = typesAsync.valueOrNull ?? const <BusinessTypeModel>[];
 
@@ -37,7 +37,10 @@ class HomeServiceGrid extends ConsumerWidget {
       }
     }
 
-    if (typesAsync.isLoading && types.isEmpty) {
+    // Stock pictures live in the app. Wait for saved card images so they
+    // are not flashed and then replaced.
+    final settingsReady = settingsAsync.hasValue || settingsAsync.hasError;
+    if ((typesAsync.isLoading && types.isEmpty) || !settingsReady) {
       return const _GridSkeleton();
     }
 

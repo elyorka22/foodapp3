@@ -6,7 +6,7 @@ import { Heart } from 'lucide-react';
 import { clsx } from 'clsx';
 import { resolveImageUrl } from '@/lib/image-url';
 import { categoryImageStyle } from '@/lib/category-image-style';
-import { restaurantDeliveryLabel, restaurantRatingLabel } from '@/lib/restaurant-card-meta';
+import { restaurantDeliveryLabel } from '@/lib/restaurant-card-meta';
 import { restaurantPublicPath } from '@/lib/restaurant-url';
 import { uz } from '@/lib/uz';
 import type { HomeRestaurant } from '@/hooks/use-home-data';
@@ -40,7 +40,6 @@ export function RestaurantGridCard({
   });
   const href = hrefOverride ?? restaurantPublicPath(restaurant);
   const delivery = restaurantDeliveryLabel(restaurant);
-  const rating = restaurantRatingLabel(restaurant);
 
   return (
     <Link
@@ -80,9 +79,6 @@ export function RestaurantGridCard({
           <h3 className="line-clamp-2 text-[15px] font-extrabold leading-tight tracking-tight text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.35)]">
             {restaurant.name}
           </h3>
-          {rating ? (
-            <p className="mt-1 text-[11px] font-semibold text-white/90">{rating}</p>
-          ) : null}
         </div>
 
         <button

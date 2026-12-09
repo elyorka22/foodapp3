@@ -203,6 +203,7 @@ abstract final class AppStrings {
   static const contactViaPhone = "Telefon orqali bog'laning";
   static const helpLeavePhone = 'Telefon raqamingizni qoldiring';
   static const helpWeWillCall = 'Siz bilan bog‘lanamiz';
+  static const helpProblem = 'Muammoni qisqacha yozing';
   static const helpSend = 'Yuborish';
   static const helpRequestSent =
       'Raqamingiz qabul qilindi. Tez orada siz bilan bog‘lanamiz.';

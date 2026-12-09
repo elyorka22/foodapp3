@@ -12,12 +12,14 @@ class HelpRequestItem {
   const HelpRequestItem({
     required this.id,
     required this.phone,
+    required this.message,
     required this.status,
     required this.createdAt,
   });
 
   final String id;
   final String phone;
+  final String message;
   final String status;
   final String createdAt;
 
@@ -27,6 +29,7 @@ class HelpRequestItem {
     return HelpRequestItem(
       id: json['id']?.toString() ?? '',
       phone: json['phone']?.toString() ?? '',
+      message: json['message']?.toString() ?? '',
       status: json['status']?.toString() ?? 'NEW',
       createdAt: json['createdAt']?.toString() ?? '',
     );

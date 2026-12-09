@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/storage/json_cache.dart';
 import '../../../shared/models/business_model.dart';
 import '../../cities/providers/selected_city_provider.dart';
 import '../data/stores_repository.dart';
@@ -17,21 +18,48 @@ class StoresQuery {
 }
 
 final businessTypesProvider =
-    FutureProvider.autoDispose<List<BusinessTypeModel>>((ref) {
-  return ref.watch(storesRepositoryProvider).fetchBusinessTypes();
-});
-
-final storesListProvider =
-    FutureProvider.autoDispose.family<List<BusinessModel>, StoresQuery>(
-  (ref, query) {
-    final citySlug = ref.watch(selectedCitySlugProvider);
-    return ref.watch(storesRepositoryProvider).fetchStores(
-          search: query.search,
-          typeSlug: query.typeSlug,
-          citySlug: citySlug,
-        );
-  },
+    AsyncNotifierProvider.autoDispose<BusinessTypesNotifier, List<BusinessTypeModel>>(
+  BusinessTypesNotifier.new,
 );
+
+class BusinessTypesNotifier extends AutoDisposeAsyncNotifier<List<BusinessTypeModel>> {
+  @override
+  Future<List<BusinessTypeModel>> build() {
+    final repo = ref.watch(storesRepositoryProvider);
+    return showCachedThenRefresh(
+      cached: repo.cachedBusinessTypes(),
+      load: repo.fetchBusinessTypes,
+      publish: (value) => state = AsyncData(value),
+    );
+  }
+}
+
+final storesListProvider = AsyncNotifierProvider.autoDispose
+    .family<StoresListNotifier, List<BusinessModel>, StoresQuery>(
+  StoresListNotifier.new,
+);
+
+class StoresListNotifier
+    extends AutoDisposeFamilyAsyncNotifier<List<BusinessModel>, StoresQuery> {
+  @override
+  Future<List<BusinessModel>> build(StoresQuery query) {
+    final citySlug = ref.watch(selectedCitySlugProvider);
+    final repo = ref.watch(storesRepositoryProvider);
+    return showCachedThenRefresh(
+      cached: repo.cachedStores(
+        search: query.search,
+        typeSlug: query.typeSlug,
+        citySlug: citySlug,
+      ),
+      load: () => repo.fetchStores(
+        search: query.search,
+        typeSlug: query.typeSlug,
+        citySlug: citySlug,
+      ),
+      publish: (value) => state = AsyncData(value),
+    );
+  }
+}
 
 final storeDetailProvider =
     FutureProvider.autoDispose.family<BusinessModel, String>((ref, slug) {

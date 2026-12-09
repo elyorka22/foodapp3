@@ -13,10 +13,10 @@ class HelpRequestRepository {
 
   final Dio _dio;
 
-  Future<void> send(String phone) async {
+  Future<void> send(String phone, String message) async {
     await _dio.post<Map<String, dynamic>>(
       ApiPaths.helpRequests,
-      data: {'phone': phone},
+      data: {'phone': phone, 'message': message},
     );
   }
 }
