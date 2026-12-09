@@ -44,6 +44,9 @@ export function setCustomer(profile: CustomerProfile) {
 export function clearCustomer() {
   localStorage.removeItem(PROFILE_KEY);
   localStorage.removeItem(TOKEN_KEY);
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('customer-auth'));
+  }
 }
 
 export async function clearCustomerSession() {

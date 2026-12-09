@@ -1,6 +1,7 @@
 'use client';
 
-import { Heart, Minus, Plus } from 'lucide-react';
+import { Minus, Plus } from 'lucide-react';
+import { ProductHeartButton } from '@/components/favorites/product-heart-button';
 import { clsx } from 'clsx';
 import { resolveImageUrl } from '@/lib/image-url';
 import { formatSum } from '@/lib/format-sum';
@@ -98,17 +99,7 @@ export function ProductCard({ product, restaurantId, restaurantName, disabled }:
           </span>
         )}
 
-        <button
-          type="button"
-          className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full text-zinc-500/90 active:scale-95"
-          aria-label={uz.favoritesAria}
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-          }}
-        >
-          <Heart size={20} strokeWidth={2} />
-        </button>
+        <ProductHeartButton productId={product.id} businessId={restaurantId} />
 
         {quantity === 0 ? (
           <button

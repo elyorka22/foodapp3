@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Patch,
@@ -26,6 +27,7 @@ import { VerifyOtpDto } from './dto/verify-otp.dto';
 import { AdminCustomersQueryDto } from './dto/admin-customers-query.dto';
 import { CustomerStatusDto } from './dto/customer-status.dto';
 import { CustomerProfileQueryDto } from './dto/customer-profile-query.dto';
+import { SaveFavoriteDto } from './dto/save-favorite.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -98,6 +100,36 @@ export class CustomersController {
     @Body() dto: CompleteProfileDto,
   ) {
     return this.customers.completeProfile(customer.sub, dto);
+  }
+
+  @Get('me/favorites')
+  @UseGuards(CustomerJwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Products this customer saved with the heart' })
+  listFavorites(@CurrentCustomer() customer: CustomerJwtPayload) {
+    return this.customers.listFavorites(customer.sub);
+  }
+
+  @Post('me/favorites')
+  @UseGuards(CustomerJwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Save a product for the signed-in customer' })
+  addFavorite(
+    @CurrentCustomer() customer: CustomerJwtPayload,
+    @Body() dto: SaveFavoriteDto,
+  ) {
+    return this.customers.addFavorite(customer.sub, dto);
+  }
+
+  @Delete('me/favorites/:productId')
+  @UseGuards(CustomerJwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Remove a saved product' })
+  removeFavorite(
+    @CurrentCustomer() customer: CustomerJwtPayload,
+    @Param('productId') productId: string,
+  ) {
+    return this.customers.removeFavorite(customer.sub, productId);
   }
 
   @Get('admin')

@@ -10,6 +10,7 @@ abstract final class AppRoutes {
   static const profile = '/profile';
   static const profileHelp = '/profile/help';
   static const profilePartnership = '/profile/partnership';
+  static const favorites = '/profile/favorites';
   static const checkout = '/checkout';
   static const checkoutDelivery = '/checkout/delivery';
   static const completeProfile = '/complete-profile';

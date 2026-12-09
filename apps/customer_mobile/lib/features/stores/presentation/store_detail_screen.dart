@@ -275,6 +275,7 @@ class _StoreMenuBodyState extends ConsumerState<_StoreMenuBody> {
                       child: _ProductRow(
                         title: AppStrings.storeDiscountsForYou,
                         products: discounted,
+                        businessId: widget.business.id,
                         closed: closed,
                         onAdd: (p) => _add(p),
                         onRemove: (id) =>
@@ -286,6 +287,7 @@ class _StoreMenuBodyState extends ConsumerState<_StoreMenuBody> {
                       child: _ProductRow(
                         title: section.category.name,
                         products: section.products,
+                        businessId: widget.business.id,
                         closed: closed,
                         onAdd: (p) => _add(p),
                         onRemove: (id) =>
@@ -299,6 +301,7 @@ class _StoreMenuBodyState extends ConsumerState<_StoreMenuBody> {
                       child: _ProductRow(
                         title: AppStrings.shopsTitle,
                         products: searched,
+                        businessId: widget.business.id,
                         closed: closed,
                         onAdd: (p) => _add(p),
                         onRemove: (id) =>
@@ -373,6 +376,7 @@ class _ProductRow extends ConsumerWidget {
   const _ProductRow({
     required this.title,
     required this.products,
+    required this.businessId,
     required this.closed,
     required this.onAdd,
     required this.onRemove,
@@ -380,6 +384,7 @@ class _ProductRow extends ConsumerWidget {
 
   final String title;
   final List<ProductModel> products;
+  final String businessId;
   final bool closed;
   final ValueChanged<ProductModel> onAdd;
   final ValueChanged<String> onRemove;
@@ -419,6 +424,7 @@ class _ProductRow extends ConsumerWidget {
                     product: p,
                     quantity: qty,
                     disabled: closed,
+                    businessId: businessId,
                     onAdd: () => onAdd(p),
                     onRemove: () => onRemove(p.id),
                   );

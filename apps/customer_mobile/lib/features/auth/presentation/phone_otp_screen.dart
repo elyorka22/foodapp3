@@ -20,12 +20,10 @@ class PhoneOtpScreen extends ConsumerStatefulWidget {
   const PhoneOtpScreen({
     super.key,
     required this.title,
-    this.askName = false,
     this.footer,
   });
 
   final String title;
-  final bool askName;
   final Widget? footer;
 
   @override
@@ -163,8 +161,7 @@ class _PhoneOtpScreenState extends ConsumerState<PhoneOtpScreen> {
             code: _code.text.trim(),
           );
       if (!mounted) return;
-      final needsName = widget.askName &&
-          user != null &&
+      final needsName = user != null &&
           (user.fullName.trim().isEmpty || user.fullName.trim() == 'Mijoz');
       if (needsName) {
         await _askName();

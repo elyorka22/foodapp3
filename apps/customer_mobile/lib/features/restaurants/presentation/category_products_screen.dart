@@ -7,6 +7,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/image_url.dart';
 import '../../../core/utils/safe_area_padding.dart';
 import '../../../shared/widgets/menu_product_image.dart';
+import '../../../shared/widgets/product_favorite_button.dart';
 import '../providers/dish_categories_provider.dart';
 
 class CategoryProductsScreen extends ConsumerWidget {
@@ -50,16 +51,30 @@ class CategoryProductsScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Expanded(
-                        child: p.imageUrl != null
-                            ? ClipRRect(
-                                borderRadius: const BorderRadius.vertical(
-                                  top: Radius.circular(AppSpacing.cardRadius),
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            p.imageUrl != null
+                                ? ClipRRect(
+                                    borderRadius: const BorderRadius.vertical(
+                                      top: Radius.circular(AppSpacing.cardRadius),
+                                    ),
+                                    child: MenuProductImage(
+                                      imageUrl: resolveImageUrl(p.imageUrl) ?? p.imageUrl!,
+                                    ),
+                                  )
+                                : Container(color: Colors.grey.shade200),
+                            if (p.restaurantId != null)
+                              Positioned(
+                                top: 8,
+                                right: 8,
+                                child: ProductFavoriteButton(
+                                  productId: p.id,
+                                  businessId: p.restaurantId!,
                                 ),
-                                child: MenuProductImage(
-                                  imageUrl: resolveImageUrl(p.imageUrl) ?? p.imageUrl!,
-                                ),
-                              )
-                            : Container(color: Colors.grey.shade200),
+                              ),
+                          ],
+                        ),
                       ),
                       Padding(
                         padding: const EdgeInsets.all(AppSpacing.sm),

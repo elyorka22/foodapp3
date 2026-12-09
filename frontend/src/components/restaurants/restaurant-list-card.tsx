@@ -48,6 +48,7 @@ export function RestaurantListCard({ restaurant }: Props) {
       ? `${formatSum(minOrder)}dan`
       : null;
   const letter = restaurant.name.charAt(0).toUpperCase() || 'R';
+  const description = restaurant.description?.trim() ?? '';
 
   return (
     <Link href={href} className="flex items-start gap-3 py-1 active:opacity-80">
@@ -80,6 +81,11 @@ export function RestaurantListCard({ restaurant }: Props) {
             </span>
           ) : null}
         </div>
+        {description ? (
+          <p className="mt-1 line-clamp-2 text-[13px] font-medium leading-snug text-zinc-500">
+            {description}
+          </p>
+        ) : null}
         <p className="mt-1.5 flex items-center gap-1 text-[13px] font-semibold text-zinc-500">
           <Bolt size={15} className="shrink-0 text-zinc-400" aria-hidden />
           <span className="truncate">

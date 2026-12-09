@@ -36,6 +36,8 @@ abstract final class AppStrings {
   static String cartFab(int count) => 'Savat ($count)';
   static const noOrders = "Hali buyurtmalar yo'q";
   static const noFavorites = "Hali sevimlilar yo'q";
+  static const favoritesNeedAccount =
+      'Sevimlilarni saqlash uchun avval akkauntga kiring';
 
   static const searchRestaurants = 'Restoran qidirish';
   static const searchStores = "Do'kon qidirish";
@@ -145,6 +147,8 @@ abstract final class AppStrings {
   static const quantity = 'Miqdor';
 
   static const login = 'Kirish';
+  static const createAccount = 'Yangi akkaunt yaratish';
+  static const alreadyHaveAccount = 'Menda akkaunt bor';
   static const register = "Ro'yxatdan o'tish";
   static const loginSocialSubtitle =
       'Telefon raqamingizga SMS kod yuboramiz';

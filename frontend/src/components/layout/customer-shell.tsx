@@ -2,6 +2,8 @@
 
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
+import { FavoritesProvider } from '@/components/favorites/favorites-provider';
+import { ActiveOrderBanner } from '@/components/orders/active-order-banner';
 import { BottomNav } from './bottom-nav';
 
 const STAFF_PREFIXES = ['/login', '/staff', '/admin', '/manager', '/business', '/restaurant', '/courier'];
@@ -31,11 +33,14 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
+    <FavoritesProvider>
     <div className="min-h-screen bg-transparent">
+      <ActiveOrderBanner />
       <div className={isHome ? undefined : 'pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))]'}>
         {children}
       </div>
       <BottomNav />
     </div>
+    </FavoritesProvider>
   );
 }

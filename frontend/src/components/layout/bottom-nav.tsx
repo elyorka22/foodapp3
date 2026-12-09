@@ -90,7 +90,6 @@ const tabs = [
     Icon: ProfileIcon,
     match: (path: string) =>
       path === '/profile' ||
-      path === '/orders' ||
       path === '/favorites' ||
       path === '/notifications',
   },

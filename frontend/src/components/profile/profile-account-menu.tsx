@@ -1,6 +1,6 @@
 'use client';
 
-import { Handshake, Package, Trash2 } from 'lucide-react';
+import { Handshake, Heart, Trash2 } from 'lucide-react';
 import { ProfileMenuGroup } from '@/components/profile/profile-menu-group';
 import { ProfileMenuRow } from '@/components/profile/profile-menu-row';
 import { uz } from '@/lib/uz';
@@ -8,23 +8,26 @@ import { uz } from '@/lib/uz';
 type Props = {
   onDeleteAccount?: () => void;
   showDeleteAccount?: boolean;
+  showFavorites?: boolean;
 };
 
 export function ProfileAccountMenu({
   onDeleteAccount,
   showDeleteAccount = true,
+  showFavorites = false,
 }: Props) {
   return (
     <div className="mt-5 space-y-3">
-      <ProfileMenuGroup>
-        <ProfileMenuRow
-          icon={Package}
-          label={uz.ordersTitle}
-          href="/orders"
-          showDivider={false}
-        />
-      </ProfileMenuGroup>
-
+      {showFavorites ? (
+        <ProfileMenuGroup>
+          <ProfileMenuRow
+            icon={Heart}
+            label={uz.favoritesTitle}
+            href="/favorites"
+            showDivider={false}
+          />
+        </ProfileMenuGroup>
+      ) : null}
       <ProfileMenuGroup>
         <ProfileMenuRow
           icon={Handshake}

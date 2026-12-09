@@ -58,80 +58,126 @@ class ActiveOrderBanner extends ConsumerWidget {
     }
 
     final statusLabel =
-        OrderStatusSteps.statusHint(order.status) ?? AppStrings.orderTracking;
-    final orderNumber = order.orderNumber.isNotEmpty
-        ? order.orderNumber
-        : active?.orderNumber;
+        OrderStatusSteps.statusHint(order.status) ?? order.status;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       child: Material(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(16),
+        elevation: 0,
         child: InkWell(
-          borderRadius: BorderRadius.circular(22),
-          onTap: () => context.push('${AppRoutes.orderTrack}/$token'),
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => context.go(AppRoutes.cart),
           child: Container(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(22),
+              borderRadius: BorderRadius.circular(16),
               border: Border.all(color: AppColors.border),
             ),
-            padding: const EdgeInsets.all(AppSpacing.md),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: AppColors.primarySoft,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.border),
-                  ),
-                  child: const Icon(
-                    Icons.delivery_dining_outlined,
-                    color: AppColors.primary,
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        AppStrings.activeOrderTitle,
+                        AppStrings.orderTracking,
                         style: AppTypography.caption.copyWith(
                           color: AppColors.textSecondary,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Text(statusLabel, style: AppTypography.subtitle),
-                      if (orderNumber != null && orderNumber.isNotEmpty) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          '${AppStrings.orderNumber}: $orderNumber',
-                          style: AppTypography.bodySmall,
-                        ),
-                      ],
-                      if (order.restaurantName != null) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          order.restaurantName!,
-                          style: AppTypography.bodySmall,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                      const SizedBox(height: 4),
                       Text(
-                        formatSum(order.total),
-                        style: AppTypography.body.copyWith(fontWeight: FontWeight.w700),
+                        statusLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.subtitle.copyWith(fontSize: 16),
                       ),
                     ],
                   ),
                 ),
                 const Icon(Icons.chevron_right, color: AppColors.textMuted),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Full order summary shown on the cart page.
+class ActiveOrderDetails extends ConsumerWidget {
+  const ActiveOrderDetails({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final active = ref.watch(activeOrderProvider);
+    final token = active?.token;
+    if (token == null || token.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    final track = ref.watch(orderTrackingProvider(token));
+    final order = track.valueOrNull?.order;
+    if (order == null || OrderStatusSteps.isTerminal(order.status)) {
+      return const SizedBox.shrink();
+    }
+
+    final statusLabel =
+        OrderStatusSteps.statusHint(order.status) ?? order.status;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: Material(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => context.push('${AppRoutes.orderTrack}/$token'),
+          child: Container(
+            width: double.infinity,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.border),
+            ),
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  AppStrings.orderTracking,
+                  style: AppTypography.caption.copyWith(
+                    color: AppColors.textSecondary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(statusLabel, style: AppTypography.subtitle),
+                if (order.orderNumber.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    '${AppStrings.orderNumber}: ${order.orderNumber}',
+                    style: AppTypography.bodySmall,
+                  ),
+                ],
+                if (order.restaurantName != null &&
+                    order.restaurantName!.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    order.restaurantName!,
+                    style: AppTypography.bodySmall,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+                const SizedBox(height: 6),
+                Text(
+                  formatSum(order.total),
+                  style: AppTypography.body.copyWith(fontWeight: FontWeight.w700),
+                ),
               ],
             ),
           ),

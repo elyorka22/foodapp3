@@ -80,6 +80,7 @@ export default function ProfilePage() {
         )}
 
         <ProfileAccountMenu
+          showFavorites
           showDeleteAccount={Boolean(customer.phone)}
           onDeleteAccount={
             customer.phone ? () => setShowDeleteDialog(true) : undefined

@@ -6,7 +6,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { CheckoutProductCard } from '@/components/checkout/checkout-product-card';
 import { CheckoutDualActionBar } from '@/components/checkout/checkout-dual-action-bar';
 import { CheckoutHeader } from '@/components/checkout/checkout-header';
-import { ActiveOrderBanner } from '@/components/orders/active-order-banner';
+import { ActiveOrderDetails } from '@/components/orders/active-order-banner';
 import { checkoutMainClass } from '@/lib/checkout-layout';
 import { formatSum } from '@/lib/format-sum';
 import { uz } from '@/lib/uz';
@@ -25,7 +25,7 @@ export default function CartPage() {
       <main className={checkoutMainClass}>
         <CheckoutHeader title={uz.cartTitle} />
         <div className="mt-6 space-y-4">
-          <ActiveOrderBanner />
+          <ActiveOrderDetails />
           {!hasActiveOrder ? (
             <EmptyState
               mood="pouty"
@@ -52,7 +52,7 @@ export default function CartPage() {
         <CheckoutHeader title={uz.cartTitle} subtitle={uz.checkoutItemCount(itemCount)} />
 
         <div className="mt-6 space-y-4">
-          <ActiveOrderBanner />
+          <ActiveOrderDetails />
 
           {items.map((item) => (
             <CheckoutProductCard

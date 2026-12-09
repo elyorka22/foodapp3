@@ -13,25 +13,6 @@ import '../../notifications/providers/notifications_provider.dart';
 import '../data/account_deletion_repository.dart';
 import 'profile_social_section.dart';
 
-void _openSimplePage(BuildContext context, String title, String emptyText) {
-  Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => Scaffold(
-        backgroundColor: AppColors.background,
-        appBar: AppBar(
-          title: Text(title),
-          backgroundColor: AppColors.background,
-          foregroundColor: AppColors.textPrimary,
-          elevation: 0,
-        ),
-        body: Center(
-          child: Text(emptyText, style: AppTypography.bodySmall),
-        ),
-      ),
-    ),
-  );
-}
-
 Future<void> _confirmDeleteAccount(
   BuildContext context,
   WidgetRef ref,
@@ -131,28 +112,26 @@ class ProfileScreen extends ConsumerWidget {
                             icon: Icons.login_rounded,
                             label: AppStrings.login,
                             hint: AppStrings.profileLoginSubtitle,
-                            onTap: () => context.push('/profile/register'),
+                            onTap: () => context.push('/profile/login'),
                             showDivider: false,
                           ),
                         ],
                       ),
                       const SizedBox(height: 12),
                     ],
-                    _MenuCard(
-                      children: [
-                        _MenuRow(
-                          icon: Icons.shopping_bag_outlined,
-                          label: AppStrings.ordersTitle,
-                          onTap: () => _openSimplePage(
-                            context,
-                            AppStrings.ordersTitle,
-                            AppStrings.noOrders,
+                    if (isLoggedIn) ...[
+                      _MenuCard(
+                        children: [
+                          _MenuRow(
+                            icon: Icons.favorite_border_rounded,
+                            label: AppStrings.favoritesTitle,
+                            onTap: () => context.push(AppRoutes.favorites),
+                            showDivider: false,
                           ),
-                          showDivider: false,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                     _MenuCard(
                       children: [
                         _MenuRow(

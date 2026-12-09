@@ -16,6 +16,7 @@ class ApiPaths {
   static const customersOtpRequest = '/customers/otp/request';
   static const customersOtpVerify = '/customers/otp/verify';
   static const customersMe = '/customers/me';
+  static const customerFavorites = '/customers/me/favorites';
   static const customersCompleteProfile = '/customers/complete-profile';
   static const accountDeleteRequest = '/account/delete-request';
 

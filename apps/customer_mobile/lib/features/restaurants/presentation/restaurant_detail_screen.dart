@@ -151,7 +151,7 @@ class _RestaurantDetailBodyState extends ConsumerState<_RestaurantDetailBody> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         CircleIconButton(
                           icon: Icons.arrow_back_rounded,
@@ -289,6 +289,7 @@ class _RestaurantDetailBodyState extends ConsumerState<_RestaurantDetailBody> {
                                   product: p,
                                   quantity: qty,
                                   disabled: closed,
+                                  businessId: restaurant.id,
                                   onAdd: () => _add(ref, p),
                                   onRemove: () =>
                                       ref.read(cartProvider.notifier).decrement(p.id),
@@ -332,6 +333,7 @@ class _RestaurantDetailBodyState extends ConsumerState<_RestaurantDetailBody> {
                         product: p,
                         quantity: qty,
                         disabled: closed,
+                        businessId: restaurant.id,
                         onAdd: () => _add(ref, p),
                         onRemove: () => ref.read(cartProvider.notifier).decrement(p.id),
                       );
@@ -374,39 +376,45 @@ class _RestaurantBrandHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    final logo = logoUrl != null && logoUrl!.isNotEmpty;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        if (logoUrl != null && logoUrl!.isNotEmpty)
+        if (logo)
           ClipRRect(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
             child: CachedNetworkImage(
               imageUrl: logoUrl!,
-              height: 48,
+              height: 76,
+              width: 148,
               fit: BoxFit.contain,
               alignment: Alignment.centerLeft,
               errorWidget: (_, __, ___) => Text(
                 name,
                 style: AppTypography.title.copyWith(fontSize: 22),
-                maxLines: 2,
+                maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
             ),
           )
         else
-          Text(
-            name,
-            style: AppTypography.title.copyWith(fontSize: 22),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
+          Flexible(
+            child: Text(
+              name,
+              style: AppTypography.title.copyWith(fontSize: 22),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
         if (isOpen != null) ...[
-          const SizedBox(height: 6),
-          BusinessAvailabilityBadge(
-            isOpen: isOpen,
-            closesAt: closesAt,
-            closingSoon: closingSoon,
-            compact: true,
+          const SizedBox(width: 10),
+          Flexible(
+            child: BusinessAvailabilityBadge(
+              isOpen: isOpen,
+              closesAt: closesAt,
+              closingSoon: closingSoon,
+              compact: true,
+            ),
           ),
         ],
       ],

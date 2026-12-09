@@ -40,7 +40,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
       return CustomerPage(
         child: Column(
           children: [
-            const ActiveOrderBanner(),
+            const ActiveOrderDetails(),
             const SizedBox(height: 32),
             Text(AppStrings.cartEmpty, style: AppTypography.subtitle),
             const SizedBox(height: AppSpacing.lg),
@@ -61,7 +61,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const ActiveOrderBanner(),
+          const ActiveOrderDetails(),
           for (final item in items) ...[
             CustomerCard(
               child: Row(

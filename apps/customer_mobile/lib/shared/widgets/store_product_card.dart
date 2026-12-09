@@ -6,6 +6,7 @@ import '../../core/utils/image_url.dart';
 import '../../shared/models/restaurant_model.dart';
 import 'menu_product_card.dart';
 import 'menu_product_image.dart';
+import 'product_favorite_button.dart';
 
 /// Matches web `store-product-card.tsx` — fixed-width card for horizontal rows.
 class StoreProductCard extends StatelessWidget {
@@ -16,6 +17,7 @@ class StoreProductCard extends StatelessWidget {
     required this.disabled,
     required this.onAdd,
     required this.onRemove,
+    required this.businessId,
   });
 
   final ProductModel product;
@@ -23,6 +25,7 @@ class StoreProductCard extends StatelessWidget {
   final bool disabled;
   final VoidCallback onAdd;
   final VoidCallback onRemove;
+  final String businessId;
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +59,14 @@ class StoreProductCard extends StatelessWidget {
                             child: Text('🛒', style: TextStyle(fontSize: 28)),
                           ),
                         ),
+                ),
+                Positioned(
+                  right: 6,
+                  top: 6,
+                  child: ProductFavoriteButton(
+                    productId: product.id,
+                    businessId: businessId,
+                  ),
                 ),
                 if (discountPct != null && discountPct > 0)
                   Positioned(

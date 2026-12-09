@@ -5,6 +5,7 @@ import '../../core/utils/format_sum.dart';
 import '../../core/utils/image_url.dart';
 import '../../shared/models/restaurant_model.dart';
 import 'menu_product_image.dart';
+import 'product_favorite_button.dart';
 
 final _weightPattern = RegExp(
   r'(\d+(?:[.,]\d+)?)\s*(?:g|г|kg|кг|ml|мл|l|л)\b',
@@ -25,6 +26,7 @@ class MenuProductCard extends StatelessWidget {
     required this.disabled,
     required this.onAdd,
     required this.onRemove,
+    required this.businessId,
   });
 
   final ProductModel product;
@@ -32,6 +34,7 @@ class MenuProductCard extends StatelessWidget {
   final bool disabled;
   final VoidCallback onAdd;
   final VoidCallback onRemove;
+  final String businessId;
 
   @override
   Widget build(BuildContext context) {
@@ -64,6 +67,14 @@ class MenuProductCard extends StatelessWidget {
                           ),
                         ),
                       ),
+              ),
+              Positioned(
+                right: 8,
+                top: 8,
+                child: ProductFavoriteButton(
+                  productId: product.id,
+                  businessId: businessId,
+                ),
               ),
               if (discountAmount != null && discountAmount > 0)
                 Positioned(

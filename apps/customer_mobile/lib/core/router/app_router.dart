@@ -13,6 +13,7 @@ import '../../features/debug/presentation/network_health_screen.dart';
 import '../../features/orders/presentation/order_tracking_screen.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/promotions/presentation/promotions_screen.dart';
+import '../../features/favorites/presentation/favorites_screen.dart';
 import '../../features/profile/presentation/profile_contact_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/restaurants/presentation/all_restaurants_screen.dart';
@@ -203,6 +204,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                     builder: (_, __) => const ProfileContactScreen(
                       kind: ProfileContactKind.help,
                     ),
+                  ),
+                  GoRoute(
+                    path: 'favorites',
+                    builder: (_, __) => const FavoritesScreen(),
                   ),
                   GoRoute(
                     path: 'partnership',

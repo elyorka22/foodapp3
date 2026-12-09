@@ -28,6 +28,7 @@ import { CustomerTokenService } from './customer-token.service';
 import { SmsService } from './sms.service';
 import { RequestOtpDto } from './dto/request-otp.dto';
 import { VerifyOtpDto } from './dto/verify-otp.dto';
+import { SaveFavoriteDto } from './dto/save-favorite.dto';
 
 @Injectable()
 export class CustomersService {
@@ -227,6 +228,83 @@ export class CustomersService {
       include: { loyalty: true },
     });
     return this.customerTokens.issueToken(customer);
+  }
+
+  async listFavorites(customerId: string) {
+    const rows = await this.prisma.customerFavorite.findMany({
+      where: {
+        customerId,
+        product: { deletedAt: null },
+        business: { deletedAt: null, isActive: true },
+      },
+      orderBy: { createdAt: 'desc' },
+      include: {
+        product: {
+          include: {
+            images: { orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }] },
+            offers: { where: { deletedAt: null } },
+          },
+        },
+        business: { select: { id: true, name: true, slug: true, kind: true } },
+      },
+    });
+
+    return {
+      items: rows.map((row) => {
+        const offer = row.product.offers.find((item) => item.businessId === row.businessId);
+        const price = offer?.price ?? row.product.price;
+        const comparePrice = offer?.comparePrice ?? row.product.comparePrice;
+        const listed = offer ? offer.isListed && offer.isAvailable : row.product.isAvailable;
+        return {
+          id: row.id,
+          productId: row.productId,
+          businessId: row.businessId,
+          product: {
+            id: row.product.id,
+            name: row.product.name,
+            price: price.toString(),
+            comparePrice: comparePrice ? comparePrice.toString() : null,
+            saleUnit: row.product.saleUnit,
+            description: row.product.description,
+            imageUrl: row.product.images[0]?.url ?? null,
+            isAvailable: listed,
+          },
+          business: row.business,
+        };
+      }),
+    };
+  }
+
+  async addFavorite(customerId: string, dto: SaveFavoriteDto) {
+    const product = await this.prisma.product.findFirst({
+      where: { id: dto.productId, deletedAt: null },
+    });
+    if (!product) throw new NotFoundException('Mahsulot topilmadi');
+
+    const business = await this.prisma.business.findFirst({
+      where: { id: dto.businessId, deletedAt: null, isActive: true },
+    });
+    if (!business) throw new NotFoundException('Joy topilmadi');
+
+    const saved = await this.prisma.customerFavorite.upsert({
+      where: {
+        customerId_productId: { customerId, productId: dto.productId },
+      },
+      create: {
+        customerId,
+        productId: dto.productId,
+        businessId: dto.businessId,
+      },
+      update: { businessId: dto.businessId },
+    });
+    return { id: saved.id, productId: saved.productId, businessId: saved.businessId };
+  }
+
+  async removeFavorite(customerId: string, productId: string) {
+    await this.prisma.customerFavorite.deleteMany({
+      where: { customerId, productId },
+    });
+    return { ok: true };
   }
 
   async findMe(customerId: string) {

@@ -7,6 +7,7 @@ import { formatSum } from '@/lib/format-sum';
 import { uz } from '@/lib/uz';
 import { useCartStore } from '@/store/cart';
 import { MenuProductImage } from '@/components/restaurant/menu-product-image';
+import { ProductHeartButton } from '@/components/favorites/product-heart-button';
 import type { MenuProduct } from '@/components/restaurant/product-card';
 
 type Props = {
@@ -82,6 +83,7 @@ export function StoreProductCard({
             🛒
           </div>
         )}
+        <ProductHeartButton productId={product.id} businessId={restaurantId} />
         {discountPct != null && discountPct > 0 ? (
           <span className="absolute bottom-2 left-2 rounded-md bg-zinc-900 px-1.5 py-0.5 text-[11px] font-bold text-white">
             −{discountPct}%

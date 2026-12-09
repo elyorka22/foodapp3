@@ -1,14 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { CustomerAuthEntry } from '@/components/auth/customer-auth-entry';
-import { CustomerRegisterForm } from '@/components/auth/customer-register-form';
+import { CustomerOtpForm } from '@/components/auth/customer-otp-form';
 import { AuthBottomSheet } from '@/components/auth/auth-bottom-sheet';
 import type { CustomerAuthResponse } from '@/lib/customer-auth';
 import { uz } from '@/lib/uz';
 
 export type AuthSheetMode = 'login' | 'register';
-type AuthStep = 'phone' | 'code' | 'name';
+type AuthStep = 'choice' | 'phone' | 'code' | 'name';
 
 type Props = {
   open: boolean;
@@ -18,18 +17,22 @@ type Props = {
   onSuccess: (res: CustomerAuthResponse) => void;
 };
 
-export function CustomerAuthSheet({ open, mode, onClose, onSwitchMode, onSuccess }: Props) {
-  const [step, setStep] = useState<AuthStep>('phone');
+export function CustomerAuthSheet({ open, onClose, onSuccess }: Props) {
+  const [step, setStep] = useState<AuthStep>('choice');
   const [pending, setPending] = useState<CustomerAuthResponse | null>(null);
 
   useEffect(() => {
     if (open) return;
-    setStep('phone');
+    setStep('choice');
     setPending(null);
   }, [open]);
 
   const title =
-    step === 'code' ? uz.registerStepOtp : mode === 'login' ? uz.signIn : uz.register;
+    step === 'code'
+      ? uz.registerStepOtp
+      : step === 'name'
+        ? uz.registerStepName
+        : uz.signIn;
 
   const close = () => {
     if (pending) {
@@ -37,32 +40,35 @@ export function CustomerAuthSheet({ open, mode, onClose, onSwitchMode, onSuccess
       onSuccess(pending);
       return;
     }
-    setStep('phone');
+    setStep('choice');
     onClose();
-  };
-
-  const switchMode = (next: AuthSheetMode) => {
-    setStep('phone');
-    setPending(null);
-    onSwitchMode(next);
   };
 
   return (
     <AuthBottomSheet open={open} onClose={close} title={title}>
-      {mode === 'login' ? (
-        <CustomerAuthEntry
-          key="login"
-          onSuccess={onSuccess}
-          onStepChange={setStep}
-          onSwitchToRegister={() => switchMode('register')}
-        />
+      {step === 'choice' ? (
+        <div className="space-y-3">
+          <button
+            type="button"
+            className="flex h-[52px] w-full items-center justify-center rounded-2xl bg-zinc-900 text-[15px] font-bold text-white active:opacity-90"
+            onClick={() => setStep('phone')}
+          >
+            {uz.createNewAccount}
+          </button>
+          <button
+            type="button"
+            className="flex h-[52px] w-full items-center justify-center rounded-2xl border border-zinc-200 bg-white text-[15px] font-bold text-zinc-900 active:bg-zinc-50"
+            onClick={() => setStep('phone')}
+          >
+            {uz.haveAccount}
+          </button>
+        </div>
       ) : (
-        <CustomerRegisterForm
-          key="register"
+        <CustomerOtpForm
+          askNameAfter
           onSuccess={onSuccess}
           onPending={setPending}
-          onStepChange={setStep}
-          onSwitchToLogin={() => switchMode('login')}
+          onStepChange={(next) => setStep(next)}
         />
       )}
     </AuthBottomSheet>

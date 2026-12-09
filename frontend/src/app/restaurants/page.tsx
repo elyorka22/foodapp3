@@ -176,7 +176,7 @@ export default function RestaurantsPage() {
               const src = resolveImageUrl(banner.imageUrl)!;
               const href = banner.linkUrl?.trim() || '';
               const cardClass =
-                'relative h-28 w-[11.25rem] shrink-0 overflow-hidden rounded-[18px] bg-zinc-200';
+                'relative h-[150px] w-[15rem] shrink-0 overflow-hidden rounded-[18px] bg-zinc-200';
               const card = (
                 <>
                   <CoverFramedImage
@@ -185,7 +185,7 @@ export default function RestaurantsPage() {
                     imageScale={banner.imageScale}
                     imagePositionX={banner.imagePositionX}
                     imagePositionY={banner.imagePositionY}
-                    sizes="180px"
+                    sizes="240px"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
                   {banner.title?.trim() ? (

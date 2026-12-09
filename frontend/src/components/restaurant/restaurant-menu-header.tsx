@@ -126,13 +126,13 @@ export function RestaurantMenuHeader({
         <div className="rounded-[22px] bg-white px-4 py-3.5 shadow-[0_8px_28px_rgba(15,23,42,0.08)] ring-1 ring-black/[0.04]">
           <div className="flex items-start gap-3">
             {logo && coverUrl ? (
-              <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-zinc-100 ring-1 ring-black/[0.04]">
+              <div className="relative h-[76px] w-[76px] shrink-0 overflow-hidden rounded-2xl bg-zinc-100 ring-1 ring-black/[0.04]">
                 <Image
                   src={logo}
                   alt=""
                   fill
-                  className="object-cover"
-                  sizes="48px"
+                  className="object-contain"
+                  sizes="76px"
                 />
               </div>
             ) : null}

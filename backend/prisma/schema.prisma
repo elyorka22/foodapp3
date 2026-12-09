@@ -263,6 +263,7 @@ model Business {
   holidays           BusinessHoliday[]
   reviews            Review[]
   deliveryZones      DeliveryZone[]
+  favorites          CustomerFavorite[]
 
   @@index([isActive, deletedAt])
   @@index([approvalStatus])
@@ -454,6 +455,7 @@ model Product {
   orderItems       OrderItem[]
   cartItems        CartItem[]
   offers           BusinessProductOffer[]
+  favorites        CustomerFavorite[]
 
   @@unique([businessTypeId, slug])
   @@index([businessId, slug])
@@ -593,9 +595,27 @@ model Customer {
   referralsSent  Referral[] @relation("ReferralInviter")
   referralsGot   Referral[] @relation("ReferralInvited")
   deletionRequests AccountDeletionRequest[]
+  favorites        CustomerFavorite[]
 
   @@index([deletedAt])
   @@map("customers")
+}
+
+/// A product a signed-in customer saved with the heart.
+model CustomerFavorite {
+  id         String   @id @default(uuid()) @db.Uuid
+  customerId String   @map("customer_id") @db.Uuid
+  productId  String   @map("product_id") @db.Uuid
+  businessId String   @map("restaurant_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  product  Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@unique([customerId, productId])
+  @@index([customerId, createdAt])
+  @@map("customer_favorites")
 }
 
 model GuestOrder {

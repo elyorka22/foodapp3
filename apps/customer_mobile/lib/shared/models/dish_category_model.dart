@@ -47,6 +47,7 @@ class CategoryProductModel {
     this.saleUnit,
     this.description,
     this.imageUrl,
+    this.restaurantId,
     this.restaurantName,
     this.restaurantSlug,
   });
@@ -57,6 +58,7 @@ class CategoryProductModel {
   final String? saleUnit;
   final String? description;
   final String? imageUrl;
+  final String? restaurantId;
   final String? restaurantName;
   final String? restaurantSlug;
 
@@ -75,6 +77,7 @@ class CategoryProductModel {
       saleUnit: parseString(json['saleUnit']) ?? 'dona',
       description: parseString(json['description']),
       imageUrl: imageUrl != null ? resolveImageUrl(imageUrl) : null,
+      restaurantId: business is Map ? parseString(business['id']) : null,
       restaurantName: business is Map ? parseString(business['name']) : null,
       restaurantSlug: business is Map ? parseString(business['slug']) : null,
     );

@@ -67,5 +67,8 @@ export async function updateCustomerName(fullName: string, token: string): Promi
 
 export function persistCustomerSession(res: CustomerAuthResponse) {
   setCustomerAuth(res.accessToken, res.user);
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('customer-auth'));
+  }
   void registerCustomerDevice();
 }

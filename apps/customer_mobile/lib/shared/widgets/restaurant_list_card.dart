@@ -22,6 +22,7 @@ class RestaurantListCard extends StatelessWidget {
     final delivery = restaurantDeliveryLabel(restaurant);
     final rating = restaurant.averageRating;
     final minOrder = restaurant.minOrderAmount;
+    final description = restaurant.description?.trim() ?? '';
     final meta = [
       delivery,
       if (minOrder != null) '${formatSum(minOrder)}dan',
@@ -79,6 +80,20 @@ class RestaurantListCard extends StatelessWidget {
                       ],
                     ],
                   ),
+                  if (description.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      description,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.textSecondary,
+                        fontWeight: FontWeight.w500,
+                        fontSize: 13,
+                        height: 1.25,
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 6),
                   Row(
                     children: [
