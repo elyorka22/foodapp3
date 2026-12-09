@@ -154,6 +154,13 @@ settings_path, app_path, manifest_path = map(Path, sys.argv[1:4])
 
 GSV = '4.4.2'
 settings = settings_path.read_text()
+mirror = 'maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }'
+if 'maven-central.storage-download.googleapis.com' not in settings and 'mavenCentral()' in settings:
+    settings = settings.replace(
+        'mavenCentral()',
+        mirror + '\n        mavenCentral()',
+    )
+    print('Patched settings.gradle.kts: Maven Central mirror')
 if 'com.google.gms.google-services' not in settings:
     if 'plugins {' in settings:
         settings = settings.replace(
