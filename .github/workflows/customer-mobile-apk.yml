@@ -32,6 +32,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Route Maven Central through Google's mirror
+        working-directory: .
+        run: |
+          mkdir -p "${HOME}/.gradle/init.d"
+          cp .github/gradle/maven_central_mirror.gradle "${HOME}/.gradle/init.d/"
+
       - name: Validate build environment
         run: chmod +x scripts/validate_build_env.sh && ./scripts/validate_build_env.sh
 
@@ -83,37 +89,16 @@ jobs:
 
       - name: Build release APK and App Bundle (Play Store)
         run: |
-          DART_DEFINES=(
-            "--dart-define=API_BASE_URL=${API_BASE_URL}"
-            "--dart-define=WS_BASE_URL=${WS_BASE_URL}"
-            "--dart-define=ENABLE_FCM=true"
-            "--dart-define=GOOGLE_WEB_CLIENT_ID=278845357182-7ell2g4o06h42phpkl07jr7pjq2q2gug.apps.googleusercontent.com"
-          )
-          # Maven Central often answers 429 on GitHub runners. Gradle then
-          # disables the plugin repo, and Flutter retries after only 100ms.
-          props="android/gradle.properties"
-          touch "$props"
-          if ! grep -q 'org.gradle.internal.repository.max.tentatives' "$props"; then
-            printf '\n%s\n%s\n' \
-              'org.gradle.internal.repository.max.tentatives=10' \
-              'org.gradle.internal.repository.initial.backoff=8000' >> "$props"
-          fi
-          attempt=1
-          max_attempts=4
-          while true; do
-            if flutter build apk --release "${DART_DEFINES[@]}" \
-              && flutter build appbundle --release "${DART_DEFINES[@]}"; then
-              break
-            fi
-            if [ "$attempt" -ge "$max_attempts" ]; then
-              echo "Release build failed after ${max_attempts} attempts"
-              exit 1
-            fi
-            wait_seconds=$((attempt * 60))
-            echo "Dependency download failed. Waiting ${wait_seconds}s before attempt $((attempt + 1))/${max_attempts}."
-            sleep "$wait_seconds"
-            attempt=$((attempt + 1))
-          done
+          flutter build apk --release \
+            --dart-define=API_BASE_URL="${API_BASE_URL}" \
+            --dart-define=WS_BASE_URL="${WS_BASE_URL}" \
+            --dart-define=ENABLE_FCM=true \
+            --dart-define=GOOGLE_WEB_CLIENT_ID=278845357182-7ell2g4o06h42phpkl07jr7pjq2q2gug.apps.googleusercontent.com
+          flutter build appbundle --release \
+            --dart-define=API_BASE_URL="${API_BASE_URL}" \
+            --dart-define=WS_BASE_URL="${WS_BASE_URL}" \
+            --dart-define=ENABLE_FCM=true \
+            --dart-define=GOOGLE_WEB_CLIENT_ID=278845357182-7ell2g4o06h42phpkl07jr7pjq2q2gug.apps.googleusercontent.com
 
       - name: Print signed APK fingerprints
         run: chmod +x scripts/print_android_signing_sha1.sh && ./scripts/print_android_signing_sha1.sh build/app/outputs/flutter-apk/app-release.apk
