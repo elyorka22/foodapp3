@@ -15,7 +15,6 @@ import '../../../shared/widgets/food_app_button.dart' show FoodAppButton;
 import '../../../shared/widgets/food_app_card.dart';
 import '../../checkout/data/orders_repository.dart';
 import '../providers/active_order_provider.dart';
-import 'active_order_banner.dart';
 import '../providers/order_tracking_provider.dart';
 
 class OrderTrackingScreen extends ConsumerWidget {
@@ -111,7 +110,6 @@ class _TrackingBody extends StatelessWidget {
         base: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       ),
       children: [
-        const ActiveOrderBanner(),
         if (isStale)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),

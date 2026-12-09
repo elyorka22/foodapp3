@@ -13,7 +13,6 @@ import '../../../shared/widgets/customer_page.dart';
 import '../../../shared/widgets/delivery_location_field.dart';
 import '../../../shared/widgets/food_app_button.dart';
 import '../../cart/providers/cart_provider.dart';
-import '../../orders/presentation/active_order_banner.dart';
 import '../providers/checkout_provider.dart';
 import '../providers/checkout_state.dart';
 
@@ -96,7 +95,6 @@ class _CheckoutDeliveryScreenState extends ConsumerState<CheckoutDeliveryScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const ActiveOrderBanner(),
           DeliveryLocationField(
               quoted: checkout.deliveryQuoted,
               busy: busy,

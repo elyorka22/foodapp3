@@ -13,7 +13,6 @@ import '../../../shared/widgets/customer_page.dart';
 import '../../../shared/widgets/uz_phone_field.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../cart/providers/cart_provider.dart';
-import '../../orders/presentation/active_order_banner.dart';
 import '../providers/checkout_provider.dart';
 
 class CheckoutDetailsScreen extends ConsumerStatefulWidget {
@@ -102,7 +101,6 @@ class _CheckoutDetailsScreenState extends ConsumerState<CheckoutDetailsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const ActiveOrderBanner(),
           CheckoutPromoCard(
             controller: _promo,
             validating: checkout.validatingPromo,

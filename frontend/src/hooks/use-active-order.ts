@@ -33,6 +33,7 @@ export type ActiveOrder = {
   trackingToken?: string;
   restaurant?: { name?: string } | null;
   business?: { name?: string } | null;
+  items?: { name: string; quantity: number; description?: string | null }[];
 };
 
 function applyTerminalOrder(
