@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/app_strings.dart';
-import '../../../core/orders/order_status_steps.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
@@ -15,6 +14,7 @@ import '../../../shared/widgets/food_app_button.dart' show FoodAppButton;
 import '../../../shared/widgets/food_app_card.dart';
 import '../providers/active_order_provider.dart';
 import '../providers/order_tracking_provider.dart';
+import 'order_status_window.dart';
 
 class OrderTrackingScreen extends ConsumerWidget {
   const OrderTrackingScreen({super.key, required this.trackingToken});
@@ -80,9 +80,7 @@ class OrderTrackingScreen extends ConsumerWidget {
 }
 
 class _TrackingColors {
-  static const teal = Color(0xFF1F6B73);
   static const line = Color(0xFFE7E0D6);
-  static const muted = Color(0xFF8C8378);
 }
 
 class _TrackingBody extends StatelessWidget {
@@ -96,10 +94,6 @@ class _TrackingBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final progressIdx = OrderStatusSteps.activeIndex(order.status);
-    final isCancelled = order.status == 'CANCELLED';
-    final headline = OrderStatusSteps.headline(order.status);
-
     return ListView(
       padding: scrollSafePadding(
         context,
@@ -111,11 +105,10 @@ class _TrackingBody extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 12),
             child: Text(AppStrings.orderTrackingStale, style: AppTypography.bodySmall),
           ),
-        _StatusCard(
-          headline: headline,
-          cancelled: isCancelled,
-          progressIndex: progressIdx,
-          showLive: !OrderStatusSteps.isTerminal(order.status),
+        OrderStatusWindow(
+          orderNumber: order.orderNumber,
+          status: order.status,
+          estimatedMinutes: order.estimatedMinutes,
         ),
         const SizedBox(height: 12),
         _PlaceCard(order: order),
@@ -137,62 +130,6 @@ class _TrackingBody extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _StatusCard extends StatelessWidget {
-  const _StatusCard({
-    required this.headline,
-    required this.cancelled,
-    required this.progressIndex,
-    required this.showLive,
-  });
-
-  final String headline;
-  final bool cancelled;
-  final int progressIndex;
-  final bool showLive;
-
-  @override
-  Widget build(BuildContext context) {
-    return FoodAppCard(
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (showLive)
-            Row(
-              children: [
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: const BoxDecoration(
-                    color: _TrackingColors.teal,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  AppStrings.liveUpdatesHint,
-                  style: AppTypography.bodySmall.copyWith(color: _TrackingColors.teal),
-                ),
-              ],
-            ),
-          if (showLive) const SizedBox(height: 10),
-          Text(
-            cancelled ? AppStrings.orderCancelled : headline,
-            style: AppTypography.display.copyWith(
-              fontSize: 28,
-              color: cancelled ? AppColors.danger : _TrackingColors.teal,
-            ),
-          ),
-          if (!cancelled) ...[
-            const SizedBox(height: 18),
-            _SimpleProgressBar(progressIndex: progressIndex),
-          ],
-        ],
-      ),
     );
   }
 }
@@ -288,145 +225,6 @@ class _MoneyRow extends StatelessWidget {
         Expanded(child: Text(label, style: style)),
         Text(value, style: strong ? AppTypography.title : AppTypography.subtitle),
       ],
-    );
-  }
-}
-
-class _SimpleProgressBar extends StatelessWidget {
-  const _SimpleProgressBar({required this.progressIndex});
-
-  final int progressIndex;
-
-  @override
-  Widget build(BuildContext context) {
-    final steps = OrderStatusSteps.steps;
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final segment = constraints.maxWidth / steps.length;
-        return Column(
-          children: [
-            SizedBox(
-              height: 22,
-              child: Stack(
-                children: [
-                  Positioned(
-                    left: segment / 2,
-                    right: segment / 2,
-                    top: 9,
-                    child: Row(
-                      children: [
-                        for (var i = 0; i < steps.length - 1; i++)
-                          Expanded(child: _ConnectorLine(filled: progressIndex > i)),
-                      ],
-                    ),
-                  ),
-                  Row(
-                    children: [
-                      for (var i = 0; i < steps.length; i++)
-                        Expanded(
-                          child: Center(
-                            child: _StageDot(
-                              state: i < progressIndex
-                                  ? _StageState.done
-                                  : i == progressIndex
-                                      ? _StageState.active
-                                      : _StageState.pending,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                for (final step in steps)
-                  Expanded(
-                    child: Text(
-                      step.label,
-                      textAlign: TextAlign.center,
-                      style: AppTypography.caption.copyWith(color: _TrackingColors.muted),
-                    ),
-                  ),
-              ],
-            ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-enum _StageState { done, active, pending }
-
-class _StageDot extends StatelessWidget {
-  const _StageDot({required this.state});
-
-  final _StageState state;
-
-  @override
-  Widget build(BuildContext context) {
-    if (state == _StageState.done) {
-      return Container(
-        width: 22,
-        height: 22,
-        decoration: const BoxDecoration(
-          color: _TrackingColors.teal,
-          shape: BoxShape.circle,
-        ),
-        child: const Icon(Icons.check, color: Colors.white, size: 14),
-      );
-    }
-
-    if (state == _StageState.active) {
-      return Container(
-        width: 22,
-        height: 22,
-        decoration: BoxDecoration(
-          color: _TrackingColors.teal.withValues(alpha: 0.18),
-          shape: BoxShape.circle,
-        ),
-        child: Center(
-          child: Container(
-            width: 12,
-            height: 12,
-            decoration: const BoxDecoration(
-              color: _TrackingColors.teal,
-              shape: BoxShape.circle,
-            ),
-          ),
-        ),
-      );
-    }
-
-    return Container(
-      width: 22,
-      height: 22,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        shape: BoxShape.circle,
-        border: Border.all(color: const Color(0xFFD9D1C6), width: 2),
-      ),
-    );
-  }
-}
-
-class _ConnectorLine extends StatelessWidget {
-  const _ConnectorLine({required this.filled});
-
-  final bool filled;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 3,
-      decoration: BoxDecoration(
-        color: filled ? _TrackingColors.teal : const Color(0xFFE4DDD4),
-        borderRadius: BorderRadius.circular(2),
-      ),
     );
   }
 }

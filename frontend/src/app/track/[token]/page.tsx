@@ -8,6 +8,7 @@ import { saveTrackingToken } from '@/lib/customer';
 import { formatSum } from '@/lib/format-sum';
 import { uz } from '@/lib/uz';
 import { OrderLineItems } from '@/components/orders/order-line-items';
+import { OrderStatusWindow } from '@/components/orders/order-status-card';
 
 type TrackCourier = {
   name?: string | null;
@@ -24,6 +25,7 @@ type Order = {
   total: number;
   items: { name: string; description?: string | null; quantity: number }[];
   courier?: TrackCourier | null;
+  estimatedMinutes?: number | null;
 };
 
 function courierName(courier: TrackCourier | null | undefined): string | null {
@@ -64,16 +66,18 @@ export default function TrackPage() {
   if (error) return <main className="p-4 text-red-500">{error}</main>;
   if (!order) return <main className="p-4 text-zinc-500">{uz.loading}</main>;
 
-  const statusLabel = uz.orderStatus[order.status] ?? order.status;
   const name = courierName(order.courier);
   const phone = courierPhone(order.courier);
 
   return (
-    <main className="mx-auto max-w-lg px-4 py-8">
-      <h1 className="text-xl font-bold">{uz.orderNumber(order.orderNumber)}</h1>
-      <div className="mt-6 rounded-2xl border bg-white p-6 shadow-card">
-        <p className="text-2xl font-semibold text-brand-600">{statusLabel}</p>
-        <p className="mt-2 text-sm text-zinc-500">{uz.liveUpdates}</p>
+    <main className="mx-auto max-w-lg bg-background px-4 py-6">
+      <h1 className="text-xl font-bold">{uz.orderTracking}</h1>
+      <div className="mt-4">
+        <OrderStatusWindow
+          orderNumber={order.orderNumber}
+          status={order.status}
+          estimatedMinutes={order.estimatedMinutes}
+        />
       </div>
 
       {(name || phone || order.deliveryFee != null || order.distanceKm != null) && (

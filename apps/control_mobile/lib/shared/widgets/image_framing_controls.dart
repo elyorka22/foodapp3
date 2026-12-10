@@ -47,7 +47,7 @@ enum ImageFramingPreviewKind {
   /// Store menu category tile: 3 columns, aspect 1:1.05, pan crop, radius 20.
   storeCategoryTile,
 
-  /// Cuisine circle on the restaurants page: 56×56, cover.
+  /// Cuisine circle on the restaurants page: 68×68, cover.
   dishCategory,
 
   /// Ready-meals picks carousel: 240×150, radius 18, cover.
@@ -414,9 +414,9 @@ class _LivePreview extends StatelessWidget {
         );
       case ImageFramingPreviewKind.dishCategory:
         return const _Frame(
-          width: 56,
-          height: 56,
-          radius: 28,
+          width: 68,
+          height: 68,
+          radius: 34,
           color: Colors.transparent,
           mode: ProductionFrameMode.cover,
         );

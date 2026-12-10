@@ -9,6 +9,7 @@ import { GuestProfileView } from '@/components/profile/guest-profile-view';
 import { ProfileAccountMenu } from '@/components/profile/profile-account-menu';
 import { ProfilePageHeader } from '@/components/profile/profile-page-header';
 import { ProfileSocialSection } from '@/components/profile/profile-social-section';
+import { ActiveOrderDetails } from '@/components/orders/active-order-banner';
 import { DeleteAccountDialog } from '@/components/profile/delete-account-dialog';
 import { useCustomerNotifications } from '@/hooks/use-customer-notifications';
 import { api } from '@/lib/api';
@@ -67,6 +68,10 @@ export default function ProfilePage() {
           phone={customer.phone}
           unreadCount={unreadCount}
         />
+
+        <div className="mt-4">
+          <ActiveOrderDetails showItems={false} />
+        </div>
 
         {customerNeedsPhone() && (
           <Card className="mt-4 border-amber-200 bg-amber-50 p-4">

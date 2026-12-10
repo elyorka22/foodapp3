@@ -249,7 +249,7 @@ class _AllRestaurantsScreenState extends ConsumerState<AllRestaurantsScreen> {
   Widget _cuisineRow(List<DishCategoryModel> categories) {
     if (categories.isEmpty) return const SizedBox.shrink();
     return SizedBox(
-      height: 108,
+      height: 120,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
@@ -264,12 +264,12 @@ class _AllRestaurantsScreenState extends ConsumerState<AllRestaurantsScreen> {
               _activeCategory = active ? null : cat.slug;
             }),
             child: SizedBox(
-              width: 72,
+              width: 84,
               child: Column(
                 children: [
                   Container(
-                    width: 56,
-                    height: 56,
+                    width: 68,
+                    height: 68,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: Colors.transparent,

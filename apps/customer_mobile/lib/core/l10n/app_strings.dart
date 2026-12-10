@@ -275,6 +275,8 @@ abstract final class AppStrings {
   static const activeOrderTitle = 'Joriy buyurtma';
   static const activeOrderTrack = 'Batafsil kuzatish';
   static const orderNumber = 'Buyurtma';
+  static String orderNumberMark(String number) => 'Buyurtma №$number';
+  static String minutesShort(int minutes) => '$minutes daq';
   static const orderCancelled = 'Buyurtma bekor qilindi';
   static const liveUpdatesHint = 'Holat avtomatik yangilanadi';
   static const trackingDelivery = 'Yetkazib berish';

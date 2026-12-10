@@ -8,6 +8,7 @@ import { ProfileMenuGroup } from '@/components/profile/profile-menu-group';
 import { ProfileMenuRow } from '@/components/profile/profile-menu-row';
 import { ProfilePageHeader } from '@/components/profile/profile-page-header';
 import { ProfileSocialSection } from '@/components/profile/profile-social-section';
+import { ActiveOrderDetails } from '@/components/orders/active-order-banner';
 import type { CustomerAuthResponse } from '@/lib/customer-auth';
 import { uz } from '@/lib/uz';
 
@@ -32,6 +33,10 @@ export function GuestProfileView({ onAuthSuccess }: Props) {
   return (
     <>
       <ProfilePageHeader name={uz.profileGuestName} />
+
+      <div className="mt-4">
+        <ActiveOrderDetails showItems={false} />
+      </div>
 
       <div className="mt-5 space-y-3">
         <ProfileMenuGroup>

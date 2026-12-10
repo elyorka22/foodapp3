@@ -66,6 +66,21 @@ abstract final class OrderStatusSteps {
 
   static bool isTerminal(String status) =>
       status == 'DELIVERED' || status == 'CANCELLED';
+
+  /// How full the 4-part orange bar is. 4 means every part is filled.
+  static double progressFill(String status) {
+    return switch (status) {
+      'PENDING' => 0.45,
+      'ACCEPTED' => 1,
+      'PREPARING' => 1.55,
+      'COURIER_ASSIGNED' => 2.2,
+      'ARRIVED_AT_RESTAURANT' => 2.6,
+      'PICKED_UP' => 3,
+      'DELIVERING' => 3.45,
+      'DELIVERED' => 4,
+      _ => 0,
+    };
+  }
 }
 
 class OrderStep {

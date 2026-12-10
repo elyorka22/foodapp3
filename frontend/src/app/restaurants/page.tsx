@@ -133,11 +133,11 @@ export default function RestaurantsPage() {
                 onClick={() =>
                   setActiveCategory((prev) => (prev === cat.slug ? null : cat.slug))
                 }
-                className="flex w-[4.5rem] shrink-0 flex-col items-center gap-1.5 active:scale-[0.97]"
+                className="flex w-[5.25rem] shrink-0 flex-col items-center gap-1.5 active:scale-[0.97]"
               >
                 <span
                   className={clsx(
-                    'relative flex h-14 w-14 items-center justify-center overflow-hidden rounded-full bg-transparent',
+                    'relative flex h-[68px] w-[68px] items-center justify-center overflow-hidden rounded-full bg-transparent',
                     active && 'ring-2 ring-brand-600 ring-offset-2',
                   )}
                 >
@@ -148,7 +148,7 @@ export default function RestaurantsPage() {
                       imageScale={cat.imageScale}
                       imagePositionX={cat.imagePositionX}
                       imagePositionY={cat.imagePositionY}
-                      sizes="56px"
+                      sizes="68px"
                     />
                   ) : (
                     <span className="text-lg font-black text-zinc-500">

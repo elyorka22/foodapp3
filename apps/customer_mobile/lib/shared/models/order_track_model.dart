@@ -14,6 +14,7 @@ class OrderTrackModel {
     this.restaurantName,
     this.courierName,
     this.courierPhone,
+    this.estimatedMinutes,
   });
 
   final String id;
@@ -28,6 +29,7 @@ class OrderTrackModel {
   final String? restaurantName;
   final String? courierName;
   final String? courierPhone;
+  final int? estimatedMinutes;
 
   factory OrderTrackModel.fromJson(Map<String, dynamic> json) {
     final restaurant = json['restaurant'] ?? json['business'];
@@ -71,8 +73,14 @@ class OrderTrackModel {
       restaurantName: restaurantName,
       courierName: courierName,
       courierPhone: courierPhone,
+      estimatedMinutes: _minutes(json['estimatedMinutes']),
     );
   }
+}
+
+int? _minutes(Object? raw) {
+  if (raw is num) return raw.toInt();
+  return null;
 }
 
 class OrderTrackItemModel {

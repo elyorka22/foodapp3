@@ -34,6 +34,7 @@ export type ActiveOrder = {
   restaurant?: { name?: string } | null;
   business?: { name?: string } | null;
   items?: { name: string; quantity: number; description?: string | null }[];
+  estimatedMinutes?: number | null;
 };
 
 function applyTerminalOrder(

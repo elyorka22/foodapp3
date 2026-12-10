@@ -9,6 +9,8 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../shared/widgets/notification_bell.dart';
 import '../../auth/providers/auth_provider.dart';
+import '../../orders/presentation/active_order_banner.dart';
+import '../../orders/providers/active_order_provider.dart';
 import '../../notifications/providers/notifications_provider.dart';
 import '../data/account_deletion_repository.dart';
 import 'profile_social_section.dart';
@@ -87,6 +89,7 @@ class ProfileScreen extends ConsumerWidget {
                 ref.invalidate(authStateProvider);
                 ref.invalidate(notificationsUnreadProvider);
                 ref.invalidate(publicSettingsProvider);
+                ref.read(activeOrderProvider.notifier).reload();
               },
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
@@ -104,7 +107,9 @@ class ProfileScreen extends ConsumerWidget {
                       phone: user?.phone,
                       unread: unread,
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 16),
+                    const ActiveOrderDetails(showItems: false),
+                    const SizedBox(height: 8),
                     if (!isLoggedIn) ...[
                       _MenuCard(
                         children: [
