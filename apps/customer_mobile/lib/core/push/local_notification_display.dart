@@ -36,7 +36,7 @@ RemoteNotificationContent extractNotificationContent(RemoteMessage message) {
 Future<void> ensureLocalNotificationsReady() async {
   if (_localNotificationsReady || kIsWeb) return;
 
-  const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
+  const androidInit = AndroidInitializationSettings(foodAppAndroidNotificationIcon);
   await _localNotifications.initialize(
     const InitializationSettings(android: androidInit),
   );

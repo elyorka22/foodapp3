@@ -6,6 +6,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'local_notification_display.dart';
+import 'native_notification_channel.dart';
 import 'firebase_options.dart';
 import 'notification_permissions.dart';
 import 'push_notification_service.dart';
@@ -38,7 +39,7 @@ class FirebasePushNotificationService implements PushNotificationService {
       await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
     }
 
-    const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const androidInit = AndroidInitializationSettings(foodAppAndroidNotificationIcon);
     await _localNotifications.initialize(
       const InitializationSettings(android: androidInit),
       onDidReceiveNotificationResponse: (response) {

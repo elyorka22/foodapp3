@@ -109,6 +109,14 @@ write_google_services() {
 
 write_google_services
 
+ICON_SRC="${ROOT}/android_notification"
+RES_DIR="${ANDROID_DIR}/app/src/main/res"
+if [[ -d "${ICON_SRC}" ]]; then
+  mkdir -p "${RES_DIR}"
+  cp -R "${ICON_SRC}/." "${RES_DIR}/"
+  echo "Copied white notification icon into ${RES_DIR}"
+fi
+
 python3 - "${DEST}" <<'PY'
 import json
 import sys
@@ -236,7 +244,12 @@ fcm_meta = '''        <meta-data
             android:value="foodapp_default" />
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
-            android:resource="@mipmap/ic_launcher" />'''
+            android:resource="@drawable/ic_stat_foodapp" />'''
+
+manifest = manifest.replace(
+    'android:name="com.google.firebase.messaging.default_notification_icon"\n            android:resource="@mipmap/ic_launcher"',
+    'android:name="com.google.firebase.messaging.default_notification_icon"\n            android:resource="@drawable/ic_stat_foodapp"',
+)
 
 if 'com.google.firebase.messaging.default_notification_channel_id' not in manifest:
     app_match = re.search(r'<application[^>]*>', manifest)

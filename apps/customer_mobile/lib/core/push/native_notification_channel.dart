@@ -14,9 +14,12 @@ const foodAppAndroidNotificationChannel = AndroidNotificationChannel(
   showBadge: true,
 );
 
+const foodAppAndroidNotificationIcon = '@drawable/ic_stat_foodapp';
+
 const foodAppAndroidNotificationDetails = AndroidNotificationDetails(
   foodAppNotificationChannelId,
   foodAppNotificationChannelName,
+  icon: foodAppAndroidNotificationIcon,
   importance: Importance.max,
   priority: Priority.max,
   playSound: true,
