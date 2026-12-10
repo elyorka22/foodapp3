@@ -66,7 +66,7 @@ export function buildPageMetadata(options: PageSeoOptions = {}): Metadata {
       siteName: SITE_NAME,
       title,
       description,
-      images: [{ url: OG_IMAGE, width: 512, height: 512, alt: SITE_NAME }],
+      images: [{ url: OG_IMAGE, width: 384, height: 384, alt: SITE_NAME }],
     },
     twitter: {
       card: 'summary_large_image',
