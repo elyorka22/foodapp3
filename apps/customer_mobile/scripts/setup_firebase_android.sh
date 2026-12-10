@@ -114,7 +114,7 @@ RES_DIR="${ANDROID_DIR}/app/src/main/res"
 if [[ -d "${ICON_SRC}" ]]; then
   mkdir -p "${RES_DIR}"
   cp -R "${ICON_SRC}/." "${RES_DIR}/"
-  echo "Copied white notification icon into ${RES_DIR}"
+  echo "Copied notification logo into ${RES_DIR}"
 fi
 
 python3 - "${DEST}" <<'PY'

@@ -20,6 +20,7 @@ const foodAppAndroidNotificationDetails = AndroidNotificationDetails(
   foodAppNotificationChannelId,
   foodAppNotificationChannelName,
   icon: foodAppAndroidNotificationIcon,
+  largeIcon: DrawableResourceAndroidBitmap(foodAppAndroidNotificationIcon),
   importance: Importance.max,
   priority: Priority.max,
   playSound: true,
