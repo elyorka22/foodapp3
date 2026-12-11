@@ -23,7 +23,7 @@ class RestaurantCategoryTabs extends StatelessWidget {
     if (categories.isEmpty) return const SizedBox.shrink();
 
     return SizedBox(
-      height: 44,
+      height: 40,
       child: ListView(
         scrollDirection: Axis.horizontal,
         children: [
@@ -60,24 +60,23 @@ class _Chip extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: Material(
-        color: active ? AppColors.primary : AppColors.surface,
+        color: active ? AppColors.primary : Colors.white,
         shape: StadiumBorder(
           side: BorderSide(
-            color: active ? AppColors.primary : AppColors.borderStrong,
-            width: 1.25,
+            color: active ? AppColors.primary : const Color(0xFFE4E4E7),
           ),
         ),
         child: InkWell(
           onTap: onTap,
           customBorder: const StadiumBorder(),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Text(
               label,
               style: AppTypography.subtitle.copyWith(
-                fontSize: 14,
-                color: active ? Colors.white : AppColors.textSecondary,
-                fontWeight: FontWeight.w700,
+                fontSize: 15,
+                color: active ? Colors.white : AppColors.textPrimary,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),

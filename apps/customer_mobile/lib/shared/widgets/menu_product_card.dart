@@ -56,6 +56,7 @@ class MenuProductCard extends StatelessWidget {
     }
 
     return Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         AspectRatio(
@@ -121,76 +122,92 @@ class MenuProductCard extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        Text(
-          product.name,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: AppTypography.subtitle.copyWith(
-            fontSize: 15,
-            fontWeight: FontWeight.w800,
-            height: 1.2,
-            color: AppColors.textPrimary,
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: const Color(0xFFE4E4E7),
+            borderRadius: BorderRadius.circular(14),
           ),
-        ),
-        if (description != null && description.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 3),
-            child: Text(
-              description,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: AppTypography.caption.copyWith(
-                color: AppColors.textSecondary,
-                fontSize: 12,
-                height: 1.3,
-              ),
-            ),
-          )
-        else if (weight != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 3),
-            child: Text(
-              weight,
-              style: AppTypography.caption.copyWith(
-                color: AppColors.textSecondary,
-                fontSize: 12,
-              ),
-            ),
-          ),
-        const SizedBox(height: 4),
-        Text.rich(
-          TextSpan(
-            text: chooseSize
-                ? '${AppStrings.priceFrom} ${formatSum(shownPrice)}'
-                : formatSum(product.price),
-            children: [
-              if (product.saleUnit != null && product.saleUnit!.isNotEmpty)
-                TextSpan(
-                  text: ' / ${product.saleUnit}',
-                  style: AppTypography.bodySmall.copyWith(
-                    color: AppColors.textMuted,
-                    fontWeight: FontWeight.w500,
-                    fontSize: 12,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  product.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.subtitle.copyWith(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    height: 1.2,
+                    color: AppColors.textPrimary,
                   ),
                 ),
-            ],
-          ),
-          style: AppTypography.subtitle.copyWith(
-            color: AppColors.textPrimary,
-            fontSize: 15,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        if (hasDiscount)
-          Text(
-            formatSum(compare),
-            style: AppTypography.bodySmall.copyWith(
-              decoration: TextDecoration.lineThrough,
-              decorationColor: const Color(0xFFFF6A00),
-              color: const Color(0xFFFF6A00),
-              fontSize: 13,
+                if (description != null && description.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 3),
+                    child: Text(
+                      description,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.textSecondary,
+                        fontSize: 12,
+                        height: 1.3,
+                      ),
+                    ),
+                  )
+                else if (weight != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 3),
+                    child: Text(
+                      weight,
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.textSecondary,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                const SizedBox(height: 4),
+                Text.rich(
+                  TextSpan(
+                    text: chooseSize
+                        ? '${AppStrings.priceFrom} ${formatSum(shownPrice)}'
+                        : formatSum(product.price),
+                    children: [
+                      if (product.saleUnit != null &&
+                          product.saleUnit!.isNotEmpty &&
+                          product.saleUnit != 'dona')
+                        TextSpan(
+                          text: ' / ${product.saleUnit}',
+                          style: AppTypography.bodySmall.copyWith(
+                            color: AppColors.textMuted,
+                            fontWeight: FontWeight.w500,
+                            fontSize: 12,
+                          ),
+                        ),
+                    ],
+                  ),
+                  style: AppTypography.subtitle.copyWith(
+                    color: AppColors.textPrimary,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                if (hasDiscount)
+                  Text(
+                    formatSum(compare),
+                    style: AppTypography.bodySmall.copyWith(
+                      decoration: TextDecoration.lineThrough,
+                      decorationColor: const Color(0xFFFF6A00),
+                      color: const Color(0xFFFF6A00),
+                      fontSize: 13,
+                    ),
+                  ),
+              ],
             ),
           ),
+        ),
       ],
     );
   }

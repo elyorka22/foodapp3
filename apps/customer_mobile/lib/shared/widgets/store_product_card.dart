@@ -105,7 +105,9 @@ class StoreProductCard extends StatelessWidget {
                 color: AppColors.textPrimary,
               ),
               children: [
-                if (product.saleUnit != null && product.saleUnit!.isNotEmpty)
+                if (product.saleUnit != null &&
+                    product.saleUnit!.isNotEmpty &&
+                    product.saleUnit != 'dona')
                   TextSpan(
                     text: ' / ${product.saleUnit}',
                     style: const TextStyle(

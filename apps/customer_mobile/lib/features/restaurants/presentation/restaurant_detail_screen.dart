@@ -16,13 +16,6 @@ import '../../../shared/widgets/restaurant_category_tabs.dart';
 import '../../cart/providers/cart_provider.dart';
 import '../providers/restaurants_provider.dart';
 
-double _menuCardExtent(BuildContext context) {
-  const crossGap = 12.0;
-  final textBlock = MediaQuery.textScalerOf(context).scale(150);
-  final cardWidth = (MediaQuery.sizeOf(context).width - AppSpacing.lg * 2 - crossGap) / 2;
-  return cardWidth + textBlock;
-}
-
 class RestaurantDetailScreen extends ConsumerStatefulWidget {
   const RestaurantDetailScreen({super.key, required this.slug});
 
@@ -125,7 +118,6 @@ class _RestaurantDetailBodyState extends ConsumerState<_RestaurantDetailBody> {
   @override
   Widget build(BuildContext context) {
     final restaurant = widget.restaurant;
-    final cardExtent = _menuCardExtent(context);
     final productsAsync = ref.watch(restaurantProductsProvider(restaurant.id));
     final bannersAsync = ref.watch(bannersProvider);
     final allProducts = restaurant.products ?? productsAsync.value ?? [];
@@ -270,36 +262,7 @@ class _RestaurantDetailBodyState extends ConsumerState<_RestaurantDetailBody> {
                               style: AppTypography.title.copyWith(fontSize: 18),
                             ),
                             const SizedBox(height: AppSpacing.md),
-                            GridView.builder(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2,
-                                crossAxisSpacing: 12,
-                                mainAxisSpacing: 8,
-                                mainAxisExtent: cardExtent,
-                              ),
-                              itemCount: section.products.length,
-                              itemBuilder: (context, index) {
-                                final p = section.products[index];
-                                final qty = ref.watch(
-                                  cartProvider.select(
-                                    (items) => items
-                                        .where((i) => i.productId == p.id)
-                                        .fold(0, (s, i) => s + i.quantity),
-                                  ),
-                                );
-                                return MenuProductCard(
-                                  product: p,
-                                  quantity: qty,
-                                  disabled: closed,
-                                  businessId: restaurant.id,
-                                  onAdd: () => _add(ref, p),
-                                  onRemove: () =>
-                                      ref.read(cartProvider.notifier).decrement(p.id),
-                                );
-                              },
-                            ),
+                            ..._menuRows(section.products, closed),
                           ],
                         ),
                       );
@@ -316,40 +279,49 @@ class _RestaurantDetailBodyState extends ConsumerState<_RestaurantDetailBody> {
                   AppSpacing.lg,
                   96,
                 ),
-                sliver: SliverGrid(
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 12,
-                    mainAxisSpacing: 8,
-                    mainAxisExtent: cardExtent,
-                  ),
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                      final p = products[index];
-                      final qty = ref.watch(
-                        cartProvider.select(
-                          (items) => items
-                              .where((i) => i.productId == p.id)
-                              .fold(0, (s, i) => s + i.quantity),
-                        ),
-                      );
-                      return MenuProductCard(
-                        product: p,
-                        quantity: qty,
-                        disabled: closed,
-                        businessId: restaurant.id,
-                        onAdd: () => _add(ref, p),
-                        onRemove: () => ref.read(cartProvider.notifier).decrement(p.id),
-                      );
-                    },
-                    childCount: products.length,
-                  ),
+                sliver: SliverList(
+                  delegate: SliverChildListDelegate(_menuRows(products, closed)),
                 ),
               ),
           ],
         ),
       ),
     );
+  }
+
+  Widget _menuCard(ProductModel p, bool closed) {
+    final qty = ref.watch(
+      cartProvider.select(
+        (items) => items.where((i) => i.productId == p.id).fold(0, (s, i) => s + i.quantity),
+      ),
+    );
+    return MenuProductCard(
+      product: p,
+      quantity: qty,
+      disabled: closed,
+      businessId: widget.restaurant.id,
+      onAdd: () => _add(ref, p),
+      onRemove: () => ref.read(cartProvider.notifier).decrement(p.id),
+    );
+  }
+
+  List<Widget> _menuRows(List<ProductModel> products, bool closed) {
+    final rows = <Widget>[];
+    for (var i = 0; i < products.length; i += 2) {
+      if (rows.isNotEmpty) rows.add(const SizedBox(height: 12));
+      final right = i + 1 < products.length ? _menuCard(products[i + 1], closed) : const SizedBox.shrink();
+      rows.add(
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: _menuCard(products[i], closed)),
+            const SizedBox(width: 12),
+            Expanded(child: right),
+          ],
+        ),
+      );
+    }
+    return rows;
   }
 
   void _add(WidgetRef ref, ProductModel p) {

@@ -219,7 +219,7 @@ class DishPicksStrip extends StatelessWidget {
             ),
           ),
           SizedBox(
-            height: 150,
+            height: 170,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: slides.length,
@@ -233,8 +233,8 @@ class DishPicksStrip extends StatelessWidget {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(18),
                     child: SizedBox(
-                      width: 240,
-                      height: 150,
+                      width: 272,
+                      height: 170,
                       child: Stack(
                         fit: StackFit.expand,
                         children: [

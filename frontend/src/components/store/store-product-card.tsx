@@ -94,7 +94,7 @@ export function StoreProductCard({
       <div className="mt-2 flex min-h-0 flex-1 flex-col">
         <p className="text-[15px] font-extrabold leading-tight text-zinc-900">
           {formatSum(price)}
-          {product.saleUnit ? (
+          {product.saleUnit && product.saleUnit !== 'dona' ? (
             <span className="ml-1 text-[11px] font-medium text-zinc-500">
               / {product.saleUnit}
             </span>
