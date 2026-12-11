@@ -16,6 +16,13 @@ import '../../../shared/widgets/restaurant_category_tabs.dart';
 import '../../cart/providers/cart_provider.dart';
 import '../providers/restaurants_provider.dart';
 
+double _menuCardExtent(BuildContext context) {
+  const crossGap = 12.0;
+  final textBlock = MediaQuery.textScalerOf(context).scale(150);
+  final cardWidth = (MediaQuery.sizeOf(context).width - AppSpacing.lg * 2 - crossGap) / 2;
+  return cardWidth + textBlock;
+}
+
 class RestaurantDetailScreen extends ConsumerStatefulWidget {
   const RestaurantDetailScreen({super.key, required this.slug});
 
@@ -118,6 +125,7 @@ class _RestaurantDetailBodyState extends ConsumerState<_RestaurantDetailBody> {
   @override
   Widget build(BuildContext context) {
     final restaurant = widget.restaurant;
+    final cardExtent = _menuCardExtent(context);
     final productsAsync = ref.watch(restaurantProductsProvider(restaurant.id));
     final bannersAsync = ref.watch(bannersProvider);
     final allProducts = restaurant.products ?? productsAsync.value ?? [];
@@ -265,12 +273,11 @@ class _RestaurantDetailBodyState extends ConsumerState<_RestaurantDetailBody> {
                             GridView.builder(
                               shrinkWrap: true,
                               physics: const NeverScrollableScrollPhysics(),
-                              gridDelegate:
-                                  const SliverGridDelegateWithFixedCrossAxisCount(
+                              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                                 crossAxisCount: 2,
                                 crossAxisSpacing: 12,
-                                mainAxisSpacing: 20,
-                                mainAxisExtent: 300,
+                                mainAxisSpacing: 8,
+                                mainAxisExtent: cardExtent,
                               ),
                               itemCount: section.products.length,
                               itemBuilder: (context, index) {
@@ -310,11 +317,11 @@ class _RestaurantDetailBodyState extends ConsumerState<_RestaurantDetailBody> {
                   96,
                 ),
                 sliver: SliverGrid(
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
                     crossAxisSpacing: 12,
-                    mainAxisSpacing: 20,
-                    mainAxisExtent: 300,
+                    mainAxisSpacing: 8,
+                    mainAxisExtent: cardExtent,
                   ),
                   delegate: SliverChildBuilderDelegate(
                     (context, index) {

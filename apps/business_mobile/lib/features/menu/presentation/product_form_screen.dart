@@ -44,6 +44,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   final _name = TextEditingController();
   final _description = TextEditingController();
   final _price = TextEditingController();
+  final _promo = TextEditingController();
   final _picker = ImagePicker();
   final List<_SizeDraft> _sizes = [];
 
@@ -52,6 +53,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   bool _isStore = false;
   bool _isAvailable = true;
   bool _useSizes = false;
+  bool _promoOn = false;
   String? _error;
   String? _categoryId;
   String? _imageUrl;
@@ -65,6 +67,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     _name.dispose();
     _description.dispose();
     _price.dispose();
+    _promo.dispose();
     for (final row in _sizes) {
       row.dispose();
     }
@@ -89,23 +92,36 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     }
     _sizes.clear();
     _useSizes = false;
+    _promoOn = false;
+    _promo.clear();
 
     if (existing != null) {
       _name.text = existing.name;
       _description.text = existing.description ?? '';
-      _price.text = existing.price.toString();
       _isAvailable = existing.isAvailable;
       _categoryId = existing.categoryId;
       _imageUrl = existing.imageUrl;
+      final oldPrice = existing.comparePrice;
       if (existing.sizes.length >= 2) {
         _useSizes = true;
+        _price.text = existing.price.toString();
         for (final size in existing.sizes) {
+          final sizeOld = size.comparePrice;
+          final onSale = sizeOld != null && sizeOld > size.price;
+          if (onSale) _promoOn = true;
           _sizes.add(_SizeDraft(
             label: size.label,
-            price: size.price.toString(),
+            price: onSale ? sizeOld.toString() : size.price.toString(),
+            promo: onSale ? size.price.toString() : '',
             detail: size.detail ?? '',
           ));
         }
+      } else if (oldPrice != null && oldPrice > existing.price) {
+        _promoOn = true;
+        _price.text = oldPrice.toString();
+        _promo.text = existing.price.toString();
+      } else {
+        _price.text = existing.price.toString();
       }
     }
 
@@ -136,18 +152,33 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     if (name.isEmpty) return;
     final sizeModels = <ProductSizeModel>[];
     final num price;
+    num? comparePrice;
     if (!_isStore && _useSizes) {
+      var anyPromo = false;
       for (final row in _sizes) {
         final label = row.label.text.trim();
-        final rowPrice = num.tryParse(row.price.text.trim());
-        if (label.isEmpty || rowPrice == null) {
+        final basePrice = num.tryParse(row.price.text.trim());
+        if (label.isEmpty || basePrice == null) {
           _showError(AppStrings.sizeRowInvalid);
           return;
         }
         final detail = row.detail.text.trim();
+        num selling = basePrice;
+        num? old;
+        if (_promoOn && row.promo.text.trim().isNotEmpty) {
+          final promo = num.tryParse(row.promo.text.trim());
+          if (promo == null || promo >= basePrice) {
+            _showError(AppStrings.promoPriceInvalid);
+            return;
+          }
+          selling = promo;
+          old = basePrice;
+          anyPromo = true;
+        }
         sizeModels.add(ProductSizeModel(
           label: label,
-          price: rowPrice,
+          price: selling,
+          comparePrice: old,
           detail: detail.isEmpty ? null : detail,
         ));
       }
@@ -155,15 +186,30 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
         _showError(AppStrings.sizesNeedTwo);
         return;
       }
-      var lowest = sizeModels.first.price;
-      for (final size in sizeModels) {
-        if (size.price < lowest) lowest = size.price;
+      if (_promoOn && !anyPromo) {
+        _showError(AppStrings.promoPriceInvalid);
+        return;
       }
-      price = lowest;
+      var cheapest = sizeModels.first;
+      for (final size in sizeModels) {
+        if (size.price < cheapest.price) cheapest = size;
+      }
+      price = cheapest.price;
+      comparePrice = cheapest.comparePrice;
     } else {
-      final typed = num.tryParse(_price.text.trim());
-      if (typed == null) return;
-      price = typed;
+      final basePrice = num.tryParse(_price.text.trim());
+      if (basePrice == null) return;
+      if (_promoOn) {
+        final promo = num.tryParse(_promo.text.trim());
+        if (promo == null || promo >= basePrice) {
+          _showError(AppStrings.promoPriceInvalid);
+          return;
+        }
+        price = promo;
+        comparePrice = basePrice;
+      } else {
+        price = basePrice;
+      }
     }
     if (_categoryId == null || _categoryId!.isEmpty) {
       _showError(_isStore ? AppStrings.selectStoreCategory : AppStrings.selectDishCategory);
@@ -177,6 +223,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
         id: widget.args.existing?.id,
         name: name,
         price: price,
+        comparePrice: comparePrice,
         description: _description.text.trim(),
         sizes: sizeModels,
         isAvailable: _isAvailable,
@@ -338,12 +385,24 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  if (_isStore || !_useSizes)
+                    if (_isStore || !_useSizes)
                     TextField(
                       controller: _price,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(labelText: AppStrings.productPrice),
+                      decoration: InputDecoration(
+                        labelText: !_isStore && _promoOn
+                            ? AppStrings.oldPrice
+                            : AppStrings.productPrice,
+                      ),
                     ),
+                  if (!_isStore && !_useSizes && _promoOn) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    TextField(
+                      controller: _promo,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      decoration: const InputDecoration(labelText: AppStrings.promoPrice),
+                    ),
+                  ],
                   if (!_isStore) ...[
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
@@ -376,7 +435,9 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                               child: TextField(
                                 controller: _sizes[i].price,
                                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                decoration: const InputDecoration(labelText: AppStrings.productPrice),
+                                decoration: InputDecoration(
+                                  labelText: _promoOn ? AppStrings.oldPrice : AppStrings.productPrice,
+                                ),
                               ),
                             ),
                             if (_sizes.length > 2)
@@ -394,6 +455,12 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                           controller: _sizes[i].detail,
                           decoration: const InputDecoration(labelText: AppStrings.sizeDetail),
                         ),
+                        if (_promoOn)
+                          TextField(
+                            controller: _sizes[i].promo,
+                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                            decoration: const InputDecoration(labelText: AppStrings.promoPrice),
+                          ),
                         const SizedBox(height: AppSpacing.sm),
                       ],
                       Align(
@@ -404,6 +471,27 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                         ),
                       ),
                     ],
+                  ],
+                  if (_isEdit && !_isStore) ...[
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton(
+                        onPressed: () {
+                          setState(() {
+                            if (_promoOn) {
+                              _promoOn = false;
+                              _promo.clear();
+                              for (final row in _sizes) {
+                                row.promo.clear();
+                              }
+                            } else {
+                              _promoOn = true;
+                            }
+                          });
+                        },
+                        child: Text(_promoOn ? AppStrings.removePromo : AppStrings.applyPromo),
+                      ),
+                    ),
                   ],
                   const SizedBox(height: AppSpacing.lg),
                   Text(AppStrings.productImage, style: AppTypography.subtitle),
@@ -494,18 +582,25 @@ class _ImagePickerTile extends StatelessWidget {
 }
 
 class _SizeDraft {
-  _SizeDraft({String label = '', String price = '', String detail = ''})
-      : label = TextEditingController(text: label),
+  _SizeDraft({
+    String label = '',
+    String price = '',
+    String promo = '',
+    String detail = '',
+  })  : label = TextEditingController(text: label),
         price = TextEditingController(text: price),
+        promo = TextEditingController(text: promo),
         detail = TextEditingController(text: detail);
 
   final TextEditingController label;
   final TextEditingController price;
+  final TextEditingController promo;
   final TextEditingController detail;
 
   void dispose() {
     label.dispose();
     price.dispose();
+    promo.dispose();
     detail.dispose();
   }
 }

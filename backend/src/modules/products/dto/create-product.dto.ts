@@ -26,6 +26,13 @@ export class ProductSizeInputDto {
   @Min(0)
   price: number;
 
+  @ApiPropertyOptional({ description: 'Old price. Set only when this size is on promotion.' })
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @IsNumber()
+  @Min(0)
+  comparePrice?: number | null;
+
   @ApiPropertyOptional({ example: '425 g' })
   @IsOptional()
   @IsString()

@@ -155,6 +155,15 @@ class _SizeChoice extends StatelessWidget {
                 formatSum(size.price),
                 style: AppTypography.subtitle.copyWith(fontWeight: FontWeight.w700),
               ),
+              if (size.comparePrice != null && size.comparePrice! > size.price)
+                Text(
+                  formatSum(size.comparePrice),
+                  style: AppTypography.caption.copyWith(
+                    decoration: TextDecoration.lineThrough,
+                    decorationColor: const Color(0xFFFF6A00),
+                    color: const Color(0xFFFF6A00),
+                  ),
+                ),
               Text(
                 detail != null && detail.isNotEmpty ? '${size.label} · $detail' : size.label,
                 style: AppTypography.caption.copyWith(color: AppColors.textSecondary),

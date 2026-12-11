@@ -4,16 +4,19 @@ class ProductSizeModel {
   const ProductSizeModel({
     required this.label,
     required this.price,
+    this.comparePrice,
     this.detail,
   });
 
   final String label;
   final num price;
+  final num? comparePrice;
   final String? detail;
 
   Map<String, dynamic> toJson() => {
         'label': label,
         'price': price,
+        'comparePrice': comparePrice,
         if (detail != null && detail!.isNotEmpty) 'detail': detail,
       };
 }
@@ -30,6 +33,7 @@ class ProductModel {
     this.productCategoryId,
     this.imageUrl,
     this.slug,
+    this.comparePrice,
     this.sizes = const [],
   });
 
@@ -43,6 +47,7 @@ class ProductModel {
   final String? productCategoryId;
   final String? imageUrl;
   final String? slug;
+  final num? comparePrice;
   final List<ProductSizeModel> sizes;
 
   String? get categoryId => dishCategoryId ?? productCategoryId;
@@ -82,6 +87,7 @@ class ProductModel {
       productCategoryId: productCategoryId,
       imageUrl: imageUrl,
       slug: json['slug'] as String?,
+      comparePrice: json['comparePrice'] != null ? parseNum(json['comparePrice']) : null,
       sizes: _readSizes(json['sizes']),
     );
   }
@@ -97,6 +103,7 @@ class ProductModel {
       sizes.add(ProductSizeModel(
         label: label,
         price: parseNum(item['price']),
+        comparePrice: item['comparePrice'] != null ? parseNum(item['comparePrice']) : null,
         detail: detail != null && detail.trim().isNotEmpty ? detail.trim() : null,
       ));
     }
@@ -109,6 +116,7 @@ class ProductModel {
       'businessId': businessId,
       'name': name,
       'price': price,
+      'comparePrice': comparePrice,
       if (description != null && description!.isNotEmpty) 'description': description,
       'isAvailable': isAvailable,
       if (isStore && categoryId != null) 'productCategoryId': categoryId,
@@ -124,6 +132,7 @@ class ProductModel {
       'name': name,
       if (keptSlug != null && keptSlug.isNotEmpty) 'slug': keptSlug,
       'price': price,
+      'comparePrice': comparePrice,
       if (description != null) 'description': description,
       'isAvailable': isAvailable,
       if (isStore && categoryId != null) 'productCategoryId': categoryId,

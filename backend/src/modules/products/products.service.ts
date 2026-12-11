@@ -276,6 +276,7 @@ export class ProductsService {
     const clean: {
       label: string;
       price: number;
+      comparePrice: number | null;
       detail: string | null;
       sortOrder: number;
     }[] = [];
@@ -283,9 +284,15 @@ export class ProductsService {
       const label = sizes[index].label.trim();
       if (!label) continue;
       const detail = sizes[index].detail?.trim();
+      const price = sizes[index].price;
+      const compare = sizes[index].comparePrice;
+      if (compare != null && compare <= price) {
+        throw new BadRequestException('Promo price must be lower than the old price');
+      }
       clean.push({
         label,
-        price: sizes[index].price,
+        price,
+        comparePrice: compare != null ? compare : null,
         detail: detail ? detail : null,
         sortOrder: clean.length,
       });
@@ -306,18 +313,32 @@ export class ProductsService {
         productId,
         label: size.label,
         price: size.price,
+        comparePrice: size.comparePrice,
         detail: size.detail,
         sortOrder: size.sortOrder,
       })),
     });
-    let min = clean[0].price;
+    let cheapest = clean[0];
     for (const size of clean) {
-      if (size.price < min) min = size.price;
+      if (size.price < cheapest.price) cheapest = size;
     }
     await this.prisma.product.update({
       where: { id: productId },
-      data: { price: min },
+      data: {
+        price: cheapest.price,
+        comparePrice:
+          cheapest.comparePrice != null && cheapest.comparePrice > cheapest.price
+            ? cheapest.comparePrice
+            : null,
+      },
     });
+  }
+
+  private assertPromoPrice(price: number | undefined, comparePrice: number | null | undefined) {
+    if (comparePrice == null || price == null) return;
+    if (comparePrice <= price) {
+      throw new BadRequestException('Promo price must be lower than the old price');
+    }
   }
 
   /** @deprecated use findByBusiness */
@@ -442,6 +463,7 @@ export class ProductsService {
     }
 
     if (dto.sizes !== undefined) this.cleanSizes(dto.sizes);
+    this.assertPromoPrice(dto.price, dto.comparePrice);
 
     const product = await this.prisma.product.create({
       data: {
@@ -534,6 +556,7 @@ export class ProductsService {
     }
 
     if (dto.sizes !== undefined) this.cleanSizes(dto.sizes);
+    this.assertPromoPrice(dto.price, dto.comparePrice);
 
     await this.prisma.product.update({
       where: { id },

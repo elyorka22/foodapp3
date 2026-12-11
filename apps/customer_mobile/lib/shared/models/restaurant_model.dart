@@ -152,12 +152,14 @@ class ProductSizeModel {
     required this.id,
     required this.label,
     required this.price,
+    this.comparePrice,
     this.detail,
   });
 
   final String id;
   final String label;
   final num price;
+  final num? comparePrice;
   final String? detail;
 
   factory ProductSizeModel.fromJson(Map<String, dynamic> json) {
@@ -165,6 +167,7 @@ class ProductSizeModel {
       id: parseString(json['id']) ?? '',
       label: parseString(json['label']) ?? '',
       price: parseNum(json['price']),
+      comparePrice: json['comparePrice'] != null ? parseNum(json['comparePrice']) : null,
       detail: parseString(json['detail']),
     );
   }

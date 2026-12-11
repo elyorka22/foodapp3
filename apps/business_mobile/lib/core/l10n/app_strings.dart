@@ -149,6 +149,11 @@ abstract final class AppStrings {
   static const sizeDetail = "Og'irlik";
   static const addSize = "O'lcham qo'shish";
   static const sizesNeedTwo = "Kamida 2 ta o'lcham kiriting";
+  static const applyPromo = "Aksiyani qo'llash";
+  static const removePromo = "Aksiyani olib tashlash";
+  static const promoPrice = 'Aksiya narxi';
+  static const oldPrice = 'Eski narx';
+  static const promoPriceInvalid = "Aksiya narxi eski narxdan past bo'lsin";
   static const sizeRowInvalid = "Har bir o'lchamda nom va narx bo'lsin";
   static const productImage = 'Mahsulot rasmi';
   static const pickProductImage = 'Rasm tanlang';

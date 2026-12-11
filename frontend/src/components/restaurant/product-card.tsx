@@ -22,7 +22,13 @@ export type MenuProduct = {
   dishCategory?: { id: string; name: string } | null;
   productCategory?: { id: string; name: string } | null;
   images?: { url: string; isPrimary?: boolean }[];
-  sizes?: { id: string; label: string; price: string | number; detail?: string | null }[];
+  sizes?: {
+    id: string;
+    label: string;
+    price: string | number;
+    comparePrice?: string | number | null;
+    detail?: string | null;
+  }[];
 };
 
 type Props = {
@@ -179,14 +185,14 @@ export function ProductCard({ product, restaurantId, restaurantName, disabled }:
             {product.description.trim()}
           </p>
         ) : null}
-        <p className="mt-1 text-[15px] font-semibold leading-tight text-zinc-900">
+        <p className="mt-1 text-[15px] font-extrabold leading-tight text-zinc-900">
           {chooseSize ? `${uz.priceFrom} ${formatSum(price)}` : formatSum(price)}
           {product.saleUnit ? (
             <span className="ml-1 text-[12px] font-medium text-zinc-500">/ {product.saleUnit}</span>
           ) : null}
         </p>
-        {hasDiscount && !chooseSize && (
-          <p className="text-sm text-zinc-400 line-through">{formatSum(compare!)}</p>
+        {hasDiscount && (
+          <p className="text-[13px] text-orange-500 line-through">{formatSum(compare!)}</p>
         )}
       </div>
       {sheetOpen ? (
@@ -217,6 +223,11 @@ export function ProductCard({ product, restaurantId, restaurantName, disabled }:
                     )}
                   >
                     <span className="block text-sm font-bold">{formatSum(Number(size.price))}</span>
+                    {size.comparePrice != null && Number(size.comparePrice) > Number(size.price) ? (
+                      <span className="block text-xs text-orange-500 line-through">
+                        {formatSum(Number(size.comparePrice))}
+                      </span>
+                    ) : null}
                     <span className="block text-xs text-zinc-500">
                       {size.detail ? `${size.label} · ${size.detail}` : size.label}
                     </span>

@@ -4,6 +4,7 @@ export type ProductSizeJson = {
   id: string;
   label: string;
   price: number;
+  comparePrice: number | null;
   detail: string | null;
   sortOrder: number;
 };
@@ -14,6 +15,7 @@ export function mapProductSizes(
         id: string;
         label: string;
         price: Prisma.Decimal | number;
+        comparePrice?: Prisma.Decimal | number | null;
         detail?: string | null;
         sortOrder?: number;
       }>
@@ -24,8 +26,9 @@ export function mapProductSizes(
   return sizes.map((size) => ({
     id: size.id,
     label: size.label,
-    price: Number(size.price),
-    detail: size.detail ?? null,
+      price: Number(size.price),
+      comparePrice: size.comparePrice != null ? Number(size.comparePrice) : null,
+      detail: size.detail ?? null,
     sortOrder: size.sortOrder ?? 0,
   }));
 }

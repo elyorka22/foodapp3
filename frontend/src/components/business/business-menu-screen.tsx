@@ -223,7 +223,7 @@ export function BusinessMenuScreen({ slug, backHref = '/' }: Props) {
                 <h2 className="mb-3 text-[18px] font-extrabold tracking-tight text-zinc-900">
                   {section.category.name}
                 </h2>
-                <div className="grid grid-cols-2 gap-x-3 gap-y-5">
+                <div className="grid grid-cols-2 gap-x-3 gap-y-3">
                   {section.products.map((p) => (
                     <ProductCard
                       key={p.id}
@@ -238,7 +238,7 @@ export function BusinessMenuScreen({ slug, backHref = '/' }: Props) {
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-x-3 gap-y-5 pb-4">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-3 pb-4">
             {filteredProducts.map((p) => (
               <ProductCard
                 key={p.id}

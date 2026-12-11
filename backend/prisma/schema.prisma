@@ -497,6 +497,8 @@ model ProductSize {
   productId String   @map("product_id") @db.Uuid
   label     String
   price     Decimal  @db.Decimal(10, 2)
+  /// Price before the promotion. Null means this size is not on sale.
+  comparePrice Decimal? @map("compare_price") @db.Decimal(10, 2)
   detail    String?
   sortOrder Int      @default(0) @map("sort_order")
   createdAt DateTime @default(now()) @map("created_at")
