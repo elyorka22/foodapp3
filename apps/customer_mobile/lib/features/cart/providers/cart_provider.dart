@@ -31,6 +31,7 @@ class CartNotifier extends Notifier<List<CartItemModel>> {
     required num price,
     required String businessId,
     required String businessName,
+    String? sizeId,
     int qty = 1,
   }) {
     if (_businessId != null && _businessId != businessId) {
@@ -38,11 +39,11 @@ class CartNotifier extends Notifier<List<CartItemModel>> {
     }
     _businessId = businessId;
 
-    final existing = state.where((i) => i.productId == productId).firstOrNull;
+    final existing = state.where((i) => _sameLine(i, productId, sizeId)).firstOrNull;
     if (existing != null) {
       state = [
         for (final item in state)
-          if (item.productId == productId)
+          if (_sameLine(item, productId, sizeId))
             item.copyWith(quantity: item.quantity + qty)
           else
             item,
@@ -52,6 +53,7 @@ class CartNotifier extends Notifier<List<CartItemModel>> {
         ...state,
         CartItemModel(
           productId: productId,
+          sizeId: sizeId,
           name: name,
           price: price,
           quantity: qty,
@@ -63,24 +65,28 @@ class CartNotifier extends Notifier<List<CartItemModel>> {
     _persist();
   }
 
-  void decrement(String productId) {
-    final item = state.where((i) => i.productId == productId).firstOrNull;
+  void decrement(String productId, {String? sizeId}) {
+    final item = state.where((i) => _sameLine(i, productId, sizeId)).firstOrNull;
     if (item == null) return;
     if (item.quantity <= 1) {
-      remove(productId);
+      remove(productId, sizeId: sizeId);
       return;
     }
     state = [
       for (final i in state)
-        if (i.productId == productId) i.copyWith(quantity: i.quantity - 1) else i,
+        if (_sameLine(i, productId, sizeId)) i.copyWith(quantity: i.quantity - 1) else i,
     ];
     _persist();
   }
 
-  void remove(String productId) {
-    state = state.where((i) => i.productId != productId).toList();
+  void remove(String productId, {String? sizeId}) {
+    state = state.where((i) => !_sameLine(i, productId, sizeId)).toList();
     if (state.isEmpty) _businessId = null;
     _persist();
+  }
+
+  bool _sameLine(CartItemModel item, String productId, String? sizeId) {
+    return item.productId == productId && (item.sizeId ?? '') == (sizeId ?? '');
   }
 
   void clear() {

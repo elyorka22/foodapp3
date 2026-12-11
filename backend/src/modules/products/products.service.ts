@@ -13,7 +13,8 @@ import { JwtPayload } from '../../common/decorators/current-user.decorator';
 import { userBusinessId, resolveBusinessId } from '../../domain/business/business-id.util';
 import { businessWhereForVertical } from '../../domain/business/merchant-vertical';
 import { resolveSlugForCreate, resolveSlugForUpdate, slugifyName } from '../../common/utils/slug.util';
-import { CreateProductDto } from './dto/create-product.dto';
+import { mapProductSizes } from '../../common/utils/product-sizes.util';
+import { CreateProductDto, ProductSizeInputDto } from './dto/create-product.dto';
 import { CreateSharedProductDto, UpdateOfferDto } from './dto/create-shared-product.dto';
 import { EnrollCatalogDto } from './dto/enroll-catalog.dto';
 import { AdminProductsQueryDto } from './dto/admin-products-query.dto';
@@ -69,6 +70,7 @@ export class ProductsService {
       },
       include: {
         images: { orderBy: { sortOrder: 'asc' } },
+        sizes: { orderBy: { sortOrder: 'asc' } },
         productCategory: true,
         dishCategory: true,
         business: { select: { id: true, name: true, slug: true } },
@@ -110,6 +112,7 @@ export class ProductsService {
           product: {
             include: {
               images: { orderBy: { sortOrder: 'asc' } },
+              sizes: { orderBy: { sortOrder: 'asc' } },
               productCategory: true,
               dishCategory: true,
             },
@@ -131,6 +134,7 @@ export class ProductsService {
         },
         include: {
           images: { orderBy: { sortOrder: 'asc' } },
+          sizes: { orderBy: { sortOrder: 'asc' } },
           productCategory: true,
           dishCategory: true,
           business: { select: { id: true, name: true, slug: true } },
@@ -157,6 +161,7 @@ export class ProductsService {
         ...p,
         price: effectivePrice,
         comparePrice: effectiveCompare,
+        sizes: mapProductSizes(p.sizes),
         isAvailable: offer.isAvailable && p.isAvailable,
         offerId: offer.id,
         offerPrice: offer.price != null ? Number(offer.price) : null,
@@ -225,6 +230,7 @@ export class ProductsService {
         orderBy: [{ sortOrder: 'asc' }, { createdAt: 'desc' }],
         include: {
           images: { orderBy: { sortOrder: 'asc' }, take: 1 },
+          sizes: { orderBy: { sortOrder: 'asc' } },
           dishCategory: true,
           business: { select: { id: true, name: true, slug: true, logoUrl: true } },
         },
@@ -244,6 +250,13 @@ export class ProductsService {
     price: Prisma.Decimal | number;
     comparePrice?: Prisma.Decimal | number | null;
     defaultPrice?: Prisma.Decimal | number | null;
+    sizes?: Array<{
+      id: string;
+      label: string;
+      price: Prisma.Decimal | number;
+      detail?: string | null;
+      sortOrder?: number;
+    }>;
     [key: string]: unknown;
   }) {
     return {
@@ -255,7 +268,56 @@ export class ProductsService {
         defaultPrice:
           p.defaultPrice != null ? Number(p.defaultPrice) : null,
       }),
+      ...(p.sizes !== undefined && { sizes: mapProductSizes(p.sizes) }),
     };
+  }
+
+  private cleanSizes(sizes: ProductSizeInputDto[]) {
+    const clean: {
+      label: string;
+      price: number;
+      detail: string | null;
+      sortOrder: number;
+    }[] = [];
+    for (let index = 0; index < sizes.length; index++) {
+      const label = sizes[index].label.trim();
+      if (!label) continue;
+      const detail = sizes[index].detail?.trim();
+      clean.push({
+        label,
+        price: sizes[index].price,
+        detail: detail ? detail : null,
+        sortOrder: clean.length,
+      });
+    }
+    if (sizes.length > 0 && clean.length < 2) {
+      throw new BadRequestException('Add at least two sizes');
+    }
+    return clean;
+  }
+
+  private async replaceSizes(productId: string, sizes: ProductSizeInputDto[] | undefined) {
+    if (sizes === undefined) return;
+    const clean = this.cleanSizes(sizes);
+    await this.prisma.productSize.deleteMany({ where: { productId } });
+    if (clean.length === 0) return;
+    await this.prisma.productSize.createMany({
+      data: clean.map((size) => ({
+        productId,
+        label: size.label,
+        price: size.price,
+        detail: size.detail,
+        sortOrder: size.sortOrder,
+      })),
+    });
+    let min = clean[0].price;
+    for (const size of clean) {
+      if (size.price < min) min = size.price;
+    }
+    await this.prisma.product.update({
+      where: { id: productId },
+      data: { price: min },
+    });
   }
 
   /** @deprecated use findByBusiness */
@@ -379,6 +441,8 @@ export class ProductsService {
       if (!branch) throw new NotFoundException('Branch not found for this business');
     }
 
+    if (dto.sizes !== undefined) this.cleanSizes(dto.sizes);
+
     const product = await this.prisma.product.create({
       data: {
         businessId,
@@ -394,14 +458,8 @@ export class ProductsService {
         isAvailable: dto.isAvailable ?? true,
         sortOrder: dto.sortOrder ?? 0,
       },
-      include: {
-        images: true,
-        productCategory: true,
-        dishCategory: true,
-        business: { select: { id: true, name: true } },
-        branch: { select: { id: true, name: true } },
-      },
     });
+    await this.replaceSizes(product.id, dto.sizes);
     await this.audit.log({
       userId: user.sub,
       action: 'create',
@@ -409,7 +467,7 @@ export class ProductsService {
       entityId: product.id,
       metadata: { name: product.name },
     });
-    return this.mapProduct(product);
+    return this.loadMapped(product.id);
   }
 
   async update(id: string, dto: Partial<CreateProductDto>, user: JwtPayload) {
@@ -475,7 +533,9 @@ export class ProductsService {
       if (!branch) throw new NotFoundException('Branch not found for this business');
     }
 
-    const product = await this.prisma.product.update({
+    if (dto.sizes !== undefined) this.cleanSizes(dto.sizes);
+
+    await this.prisma.product.update({
       where: { id },
       data: {
         ...(dto.name !== undefined && { name: dto.name }),
@@ -490,20 +550,31 @@ export class ProductsService {
         ...(nextDishCategoryId !== undefined && { dishCategoryId: nextDishCategoryId }),
         ...(dto.productCategoryId !== undefined && { productCategoryId: dto.productCategoryId }),
       },
-      include: {
-        images: true,
-        productCategory: true,
-        dishCategory: true,
-        business: { select: { id: true, name: true } },
-      },
     });
+    await this.replaceSizes(id, dto.sizes);
     await this.audit.log({
       userId: user.sub,
       action: 'update',
       entity: 'product',
       entityId: id,
-      metadata: dto,
+      metadata: { name: dto.name },
     });
+    return this.loadMapped(id);
+  }
+
+  private async loadMapped(id: string) {
+    const product = await this.prisma.product.findUnique({
+      where: { id },
+      include: {
+        images: true,
+        sizes: { orderBy: { sortOrder: 'asc' } },
+        productCategory: true,
+        dishCategory: true,
+        business: { select: { id: true, name: true } },
+        branch: { select: { id: true, name: true } },
+      },
+    });
+    if (!product) throw new NotFoundException();
     return this.mapProduct(product);
   }
 

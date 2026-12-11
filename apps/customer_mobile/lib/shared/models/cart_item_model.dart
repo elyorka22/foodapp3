@@ -6,9 +6,11 @@ class CartItemModel {
     required this.quantity,
     required this.businessId,
     required this.businessName,
+    this.sizeId,
   });
 
   final String productId;
+  final String? sizeId;
   final String name;
   final num price;
   final int quantity;
@@ -20,6 +22,7 @@ class CartItemModel {
   CartItemModel copyWith({int? quantity}) {
     return CartItemModel(
       productId: productId,
+      sizeId: sizeId,
       name: name,
       price: price,
       quantity: quantity ?? this.quantity,

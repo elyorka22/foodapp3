@@ -203,7 +203,11 @@ export function useCheckoutFlow() {
             longitude,
             fulfillment: 'delivery',
             promoCode: checkout.promoCode.trim() || undefined,
-            items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
+            items: items.map((i) => ({
+              productId: i.productId,
+              quantity: i.quantity,
+              ...(i.sizeId ? { sizeId: i.sizeId } : {}),
+            })),
           }),
         },
       );

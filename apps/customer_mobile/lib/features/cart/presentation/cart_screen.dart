@@ -81,7 +81,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                     ),
                   ),
                   TextButton(
-                    onPressed: () => ref.read(cartProvider.notifier).remove(item.productId),
+                    onPressed: () => ref
+                        .read(cartProvider.notifier)
+                        .remove(item.productId, sizeId: item.sizeId),
                     style: TextButton.styleFrom(
                       foregroundColor: AppColors.danger,
                       padding: const EdgeInsets.symmetric(horizontal: 8),

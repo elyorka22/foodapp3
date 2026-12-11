@@ -215,7 +215,11 @@ class CheckoutNotifier extends Notifier<CheckoutState> {
               promoCode: state.promoCode.trim().isEmpty ? null : state.promoCode.trim(),
               items: [
                 for (final i in items)
-                  GuestOrderItemModel(productId: i.productId, quantity: i.quantity),
+                  GuestOrderItemModel(
+                    productId: i.productId,
+                    quantity: i.quantity,
+                    sizeId: i.sizeId,
+                  ),
               ],
             ),
           );

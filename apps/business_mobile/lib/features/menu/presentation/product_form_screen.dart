@@ -45,11 +45,13 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   final _description = TextEditingController();
   final _price = TextEditingController();
   final _picker = ImagePicker();
+  final List<_SizeDraft> _sizes = [];
 
   bool _loading = false;
   bool _initialized = false;
   bool _isStore = false;
   bool _isAvailable = true;
+  bool _useSizes = false;
   String? _error;
   String? _categoryId;
   String? _imageUrl;
@@ -63,6 +65,9 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     _name.dispose();
     _description.dispose();
     _price.dispose();
+    for (final row in _sizes) {
+      row.dispose();
+    }
     super.dispose();
   }
 
@@ -79,6 +84,12 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
       _error = ApiException.formatError(e);
     }
 
+    for (final row in _sizes) {
+      row.dispose();
+    }
+    _sizes.clear();
+    _useSizes = false;
+
     if (existing != null) {
       _name.text = existing.name;
       _description.text = existing.description ?? '';
@@ -86,6 +97,16 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
       _isAvailable = existing.isAvailable;
       _categoryId = existing.categoryId;
       _imageUrl = existing.imageUrl;
+      if (existing.sizes.length >= 2) {
+        _useSizes = true;
+        for (final size in existing.sizes) {
+          _sizes.add(_SizeDraft(
+            label: size.label,
+            price: size.price.toString(),
+            detail: size.detail ?? '',
+          ));
+        }
+      }
     }
 
     if (mounted) setState(() => _initialized = true);
@@ -112,8 +133,38 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
 
   Future<void> _save() async {
     final name = _name.text.trim();
-    final price = num.tryParse(_price.text.trim());
-    if (name.isEmpty || price == null) return;
+    if (name.isEmpty) return;
+    final sizeModels = <ProductSizeModel>[];
+    final num price;
+    if (!_isStore && _useSizes) {
+      for (final row in _sizes) {
+        final label = row.label.text.trim();
+        final rowPrice = num.tryParse(row.price.text.trim());
+        if (label.isEmpty || rowPrice == null) {
+          _showError(AppStrings.sizeRowInvalid);
+          return;
+        }
+        final detail = row.detail.text.trim();
+        sizeModels.add(ProductSizeModel(
+          label: label,
+          price: rowPrice,
+          detail: detail.isEmpty ? null : detail,
+        ));
+      }
+      if (sizeModels.length < 2) {
+        _showError(AppStrings.sizesNeedTwo);
+        return;
+      }
+      var lowest = sizeModels.first.price;
+      for (final size in sizeModels) {
+        if (size.price < lowest) lowest = size.price;
+      }
+      price = lowest;
+    } else {
+      final typed = num.tryParse(_price.text.trim());
+      if (typed == null) return;
+      price = typed;
+    }
     if (_categoryId == null || _categoryId!.isEmpty) {
       _showError(_isStore ? AppStrings.selectStoreCategory : AppStrings.selectDishCategory);
       return;
@@ -127,6 +178,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
         name: name,
         price: price,
         description: _description.text.trim(),
+        sizes: sizeModels,
         isAvailable: _isAvailable,
         dishCategoryId: _isStore ? null : _categoryId,
         productCategoryId: _isStore ? _categoryId : null,
@@ -164,6 +216,42 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
 
   void _showError(String message) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _delete() async {
+    final existing = widget.args.existing;
+    final id = existing?.id;
+    if (id == null || _loading) return;
+
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text(AppStrings.delete),
+        content: Text('${existing!.name} o\'chirilsinmi?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text(AppStrings.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text(AppStrings.delete),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+
+    setState(() => _loading = true);
+    try {
+      await ref.read(productsRepositoryProvider).deleteProduct(id);
+      if (!mounted) return;
+      context.pop(true);
+    } catch (e) {
+      if (mounted) _showError(ApiException.formatError(e));
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
   }
 
   @override
@@ -250,11 +338,73 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  TextField(
-                    controller: _price,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: const InputDecoration(labelText: AppStrings.productPrice),
-                  ),
+                  if (_isStore || !_useSizes)
+                    TextField(
+                      controller: _price,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      decoration: const InputDecoration(labelText: AppStrings.productPrice),
+                    ),
+                  if (!_isStore) ...[
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text(AppStrings.sizesToggle),
+                      value: _useSizes,
+                      onChanged: (value) {
+                        setState(() {
+                          _useSizes = value;
+                          if (value && _sizes.length < 2) {
+                            while (_sizes.length < 2) {
+                              _sizes.add(_SizeDraft());
+                            }
+                          }
+                        });
+                      },
+                    ),
+                    if (_useSizes) ...[
+                      for (var i = 0; i < _sizes.length; i++) ...[
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: TextField(
+                                controller: _sizes[i].label,
+                                decoration: const InputDecoration(labelText: AppStrings.sizeLabel),
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.sm),
+                            Expanded(
+                              child: TextField(
+                                controller: _sizes[i].price,
+                                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                decoration: const InputDecoration(labelText: AppStrings.productPrice),
+                              ),
+                            ),
+                            if (_sizes.length > 2)
+                              IconButton(
+                                onPressed: () {
+                                  final row = _sizes.removeAt(i);
+                                  row.dispose();
+                                  setState(() {});
+                                },
+                                icon: const Icon(Icons.close),
+                              ),
+                          ],
+                        ),
+                        TextField(
+                          controller: _sizes[i].detail,
+                          decoration: const InputDecoration(labelText: AppStrings.sizeDetail),
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                      ],
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton(
+                          onPressed: () => setState(() => _sizes.add(_SizeDraft())),
+                          child: const Text(AppStrings.addSize),
+                        ),
+                      ),
+                    ],
+                  ],
                   const SizedBox(height: AppSpacing.lg),
                   Text(AppStrings.productImage, style: AppTypography.subtitle),
                   const SizedBox(height: AppSpacing.sm),
@@ -276,6 +426,16 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                     isLoading: _loading,
                     onPressed: _save,
                   ),
+                  if (_isEdit) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    TextButton(
+                      onPressed: _loading ? null : _delete,
+                      child: Text(
+                        AppStrings.delete,
+                        style: AppTypography.subtitle.copyWith(color: AppColors.danger),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -330,5 +490,22 @@ class _ImagePickerTile extends StatelessWidget {
                   ),
       ),
     );
+  }
+}
+
+class _SizeDraft {
+  _SizeDraft({String label = '', String price = '', String detail = ''})
+      : label = TextEditingController(text: label),
+        price = TextEditingController(text: price),
+        detail = TextEditingController(text: detail);
+
+  final TextEditingController label;
+  final TextEditingController price;
+  final TextEditingController detail;
+
+  void dispose() {
+    label.dispose();
+    price.dispose();
+    detail.dispose();
   }
 }

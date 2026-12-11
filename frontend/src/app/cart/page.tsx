@@ -56,12 +56,13 @@ export default function CartPage() {
 
           {items.map((item) => (
             <CheckoutProductCard
-              key={item.productId}
+              key={`${item.productId}:${item.sizeId ?? ''}`}
               item={item}
               onIncrement={() =>
                 addItem(
                   {
                     productId: item.productId,
+                    sizeId: item.sizeId,
                     name: item.name,
                     price: item.price,
                     restaurantId: item.restaurantId,
@@ -71,8 +72,8 @@ export default function CartPage() {
                   1,
                 )
               }
-              onDecrement={() => decrementItem(item.productId)}
-              onRemove={() => removeItem(item.productId)}
+              onDecrement={() => decrementItem(item.productId, item.sizeId)}
+              onRemove={() => removeItem(item.productId, item.sizeId)}
             />
           ))}
 

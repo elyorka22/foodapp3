@@ -1,5 +1,23 @@
 import '../../core/utils/json_parse.dart';
 
+class ProductSizeModel {
+  const ProductSizeModel({
+    required this.label,
+    required this.price,
+    this.detail,
+  });
+
+  final String label;
+  final num price;
+  final String? detail;
+
+  Map<String, dynamic> toJson() => {
+        'label': label,
+        'price': price,
+        if (detail != null && detail!.isNotEmpty) 'detail': detail,
+      };
+}
+
 class ProductModel {
   const ProductModel({
     this.id,
@@ -12,6 +30,7 @@ class ProductModel {
     this.productCategoryId,
     this.imageUrl,
     this.slug,
+    this.sizes = const [],
   });
 
   final String? id;
@@ -24,6 +43,7 @@ class ProductModel {
   final String? productCategoryId;
   final String? imageUrl;
   final String? slug;
+  final List<ProductSizeModel> sizes;
 
   String? get categoryId => dishCategoryId ?? productCategoryId;
 
@@ -62,7 +82,25 @@ class ProductModel {
       productCategoryId: productCategoryId,
       imageUrl: imageUrl,
       slug: json['slug'] as String?,
+      sizes: _readSizes(json['sizes']),
     );
+  }
+
+  static List<ProductSizeModel> _readSizes(Object? raw) {
+    if (raw is! List) return const [];
+    final sizes = <ProductSizeModel>[];
+    for (final item in raw) {
+      if (item is! Map) continue;
+      final label = item['label'] as String? ?? '';
+      if (label.trim().isEmpty) continue;
+      final detail = item['detail'] as String?;
+      sizes.add(ProductSizeModel(
+        label: label,
+        price: parseNum(item['price']),
+        detail: detail != null && detail.trim().isNotEmpty ? detail.trim() : null,
+      ));
+    }
+    return sizes;
   }
 
   Map<String, dynamic> toCreateJson(String businessId, {required bool isStore}) {
@@ -75,6 +113,7 @@ class ProductModel {
       'isAvailable': isAvailable,
       if (isStore && categoryId != null) 'productCategoryId': categoryId,
       if (!isStore && categoryId != null) 'dishCategoryId': categoryId,
+      if (!isStore) 'sizes': [for (final size in sizes) size.toJson()],
     };
   }
 
@@ -89,6 +128,7 @@ class ProductModel {
       'isAvailable': isAvailable,
       if (isStore && categoryId != null) 'productCategoryId': categoryId,
       if (!isStore && categoryId != null) 'dishCategoryId': categoryId,
+      if (!isStore) 'sizes': [for (final size in sizes) size.toJson()],
     };
   }
 }

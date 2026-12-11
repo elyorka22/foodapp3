@@ -1,14 +1,37 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
+  IsArray,
   IsBoolean,
   IsIn,
   IsNumber,
   IsOptional,
   IsString,
   IsUUID,
+  MaxLength,
   Min,
   ValidateIf,
+  ValidateNested,
 } from 'class-validator';
+
+export class ProductSizeInputDto {
+  @ApiProperty({ example: '28 sm' })
+  @IsString()
+  @MaxLength(40)
+  label: string;
+
+  @ApiProperty()
+  @IsNumber()
+  @Min(0)
+  price: number;
+
+  @ApiPropertyOptional({ example: '425 g' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  detail?: string;
+}
 
 export const PRODUCT_SALE_UNITS = ['dona', 'gr', 'kg', 'karobka'] as const;
 export type ProductSaleUnitValue = (typeof PRODUCT_SALE_UNITS)[number];
@@ -93,4 +116,15 @@ export class CreateProductDto {
   @IsOptional()
   @IsNumber()
   sortOrder?: number;
+
+  @ApiPropertyOptional({
+    type: [ProductSizeInputDto],
+    description: 'Two or more sizes. Empty list removes sizes. Dish price becomes the lowest size.',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(8)
+  @ValidateNested({ each: true })
+  @Type(() => ProductSizeInputDto)
+  sizes?: ProductSizeInputDto[];
 }

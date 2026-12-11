@@ -21,6 +21,8 @@ class RestaurantShellScreen extends ConsumerWidget {
         const [];
     final newest = pending.isEmpty ? null : pending.first;
 
+    final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
+
     return Scaffold(
       backgroundColor: AppColors.bg,
       body: SafeArea(
@@ -68,8 +70,8 @@ class RestaurantShellScreen extends ConsumerWidget {
             border: Border(top: BorderSide(color: AppColors.line)),
             boxShadow: AppColors.sheetShadow,
           ),
-          child: SafeArea(
-            top: false,
+          child: Padding(
+            padding: EdgeInsets.only(bottom: bottomInset),
             child: SizedBox(
               height: 76,
               child: Row(

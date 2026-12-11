@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/format_sum.dart';
@@ -45,6 +46,14 @@ class MenuProductCard extends StatelessWidget {
     final description = product.description?.trim();
     final weight = parseProductWeight(description);
     final imageUrl = resolveImageUrl(product.imageUrl);
+    final chooseSize = product.sizes.length >= 2;
+    num shownPrice = product.price;
+    if (chooseSize) {
+      shownPrice = product.sizes.first.price;
+      for (final size in product.sizes) {
+        if (size.price < shownPrice) shownPrice = size.price;
+      }
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -99,7 +108,7 @@ class MenuProductCard extends StatelessWidget {
               Positioned(
                 right: 8,
                 bottom: 8,
-                child: quantity == 0
+                child: chooseSize || quantity == 0
                     ? _AddButton(disabled: disabled, onTap: onAdd)
                     : _QtyControls(
                         quantity: quantity,
@@ -112,9 +121,48 @@ class MenuProductCard extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
+        Text(
+          product.name,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: AppTypography.subtitle.copyWith(
+            fontSize: 15,
+            fontWeight: FontWeight.w800,
+            height: 1.2,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        if (description != null && description.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 3),
+            child: Text(
+              description,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.caption.copyWith(
+                color: AppColors.textSecondary,
+                fontSize: 12,
+                height: 1.3,
+              ),
+            ),
+          )
+        else if (weight != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 3),
+            child: Text(
+              weight,
+              style: AppTypography.caption.copyWith(
+                color: AppColors.textSecondary,
+                fontSize: 12,
+              ),
+            ),
+          ),
+        const SizedBox(height: 4),
         Text.rich(
-          TextSpan(
-            text: formatSum(product.price),
+                  TextSpan(
+                    text: chooseSize
+                        ? '${AppStrings.priceFrom} ${formatSum(shownPrice)}'
+                        : formatSum(product.price),
             children: [
               if (product.saleUnit != null && product.saleUnit!.isNotEmpty)
                 TextSpan(
@@ -122,14 +170,15 @@ class MenuProductCard extends StatelessWidget {
                   style: AppTypography.bodySmall.copyWith(
                     color: AppColors.textMuted,
                     fontWeight: FontWeight.w500,
+                    fontSize: 12,
                   ),
                 ),
             ],
           ),
           style: AppTypography.subtitle.copyWith(
-            color: AppColors.primary,
-            fontSize: 17,
-            fontWeight: FontWeight.w700,
+            color: AppColors.textPrimary,
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
           ),
         ),
         if (hasDiscount)
@@ -139,32 +188,6 @@ class MenuProductCard extends StatelessWidget {
               decoration: TextDecoration.lineThrough,
               color: AppColors.textMuted,
             ),
-          ),
-        const SizedBox(height: 4),
-        Text(
-          product.name,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: AppTypography.bodySmall.copyWith(
-            color: AppColors.textPrimary,
-            fontWeight: FontWeight.w500,
-            fontSize: 14,
-          ),
-        ),
-        if (description != null && description.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: Text(
-              description,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: AppTypography.caption.copyWith(color: AppColors.textSecondary),
-            ),
-          )
-        else if (weight != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: Text(weight, style: AppTypography.caption),
           ),
       ],
     );

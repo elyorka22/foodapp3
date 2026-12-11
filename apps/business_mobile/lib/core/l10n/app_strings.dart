@@ -144,6 +144,12 @@ abstract final class AppStrings {
   static const productName = 'Mahsulot nomi';
   static const productDescription = 'Tavsif';
   static const productPrice = 'Narx';
+  static const sizesToggle = "O'lchamlar";
+  static const sizeLabel = "O'lcham";
+  static const sizeDetail = "Og'irlik";
+  static const addSize = "O'lcham qo'shish";
+  static const sizesNeedTwo = "Kamida 2 ta o'lcham kiriting";
+  static const sizeRowInvalid = "Har bir o'lchamda nom va narx bo'lsin";
   static const productImage = 'Mahsulot rasmi';
   static const pickProductImage = 'Rasm tanlang';
   static const dishCategory = 'Taom kategoriyasi';

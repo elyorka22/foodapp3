@@ -231,6 +231,8 @@ abstract final class AppStrings {
   static const errorGeneric = 'Xatolik yuz berdi';
 
   static const addToCart = "Savatga qo'shish";
+  static const priceFrom = 'dan';
+  static const chooseSize = "O'lchamni tanlang";
   static const open = 'Ochiq';
   static const closed = 'Yopiq';
   static String closesAt(String time) => '$time da yopiladi';

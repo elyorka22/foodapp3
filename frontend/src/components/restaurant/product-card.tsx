@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import { ProductHeartButton } from '@/components/favorites/product-heart-button';
 import { clsx } from 'clsx';
@@ -21,6 +22,7 @@ export type MenuProduct = {
   dishCategory?: { id: string; name: string } | null;
   productCategory?: { id: string; name: string } | null;
   images?: { url: string; isPrimary?: boolean }[];
+  sizes?: { id: string; label: string; price: string | number; detail?: string | null }[];
 };
 
 type Props = {
@@ -47,14 +49,29 @@ function discountAmount(price: number, compare: number): number | null {
 }
 
 export function ProductCard({ product, restaurantId, restaurantName, disabled }: Props) {
+  const sizes = (product.sizes ?? []).filter((size) => size.id && size.label);
+  const chooseSize = sizes.length >= 2;
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [pickedId, setPickedId] = useState(sizes[0]?.id ?? '');
+  const [sheetQty, setSheetQty] = useState(1);
   const quantity = useCartStore(
-    (s) => s.items.find((i) => i.productId === product.id)?.quantity ?? 0,
+    (s) =>
+      chooseSize
+        ? 0
+        : s.items.find((i) => i.productId === product.id && !i.sizeId)?.quantity ?? 0,
   );
   const addItem = useCartStore((s) => s.addItem);
   const decrementItem = useCartStore((s) => s.decrementItem);
 
   const imageUrl = productImage(product);
-  const price = Number(product.price);
+  let price = Number(product.price);
+  if (chooseSize) {
+    price = Number(sizes[0].price);
+    for (const size of sizes) {
+      const next = Number(size.price);
+      if (next < price) price = next;
+    }
+  }
   const compare = product.comparePrice != null ? Number(product.comparePrice) : null;
   const hasDiscount = compare != null && compare > price;
   const discount = hasDiscount ? discountAmount(price, compare!) : null;
@@ -64,6 +81,12 @@ export function ProductCard({ product, restaurantId, restaurantName, disabled }:
     e.preventDefault();
     e.stopPropagation();
     if (disabled) return;
+    if (chooseSize) {
+      setPickedId(sizes[0]?.id ?? '');
+      setSheetQty(1);
+      setSheetOpen(true);
+      return;
+    }
     addItem({
       productId: product.id,
       name: product.name,
@@ -83,7 +106,6 @@ export function ProductCard({ product, restaurantId, restaurantName, disabled }:
 
   return (
     <article className="flex flex-col">
-      {/* Image — plus lives here (bottom-right), not under the card. */}
       <div className="relative aspect-square overflow-hidden rounded-[18px] bg-zinc-100">
         {imageUrl ? (
           <MenuProductImage src={imageUrl} alt={product.name} />
@@ -147,30 +169,106 @@ export function ProductCard({ product, restaurantId, restaurantName, disabled }:
       </div>
 
       <div className="mt-2 px-0.5">
-        <p className="text-[16px] font-extrabold leading-tight text-zinc-900">
-          {formatSum(price)}
-          {product.saleUnit ? (
-            <span className="ml-1 text-[12px] font-medium text-zinc-500">
-              / {product.saleUnit}
-            </span>
-          ) : null}
-        </p>
-        {hasDiscount && (
-          <p className="mt-0.5 text-sm text-zinc-400 line-through">
-            {formatSum(compare!)}
-          </p>
-        )}
-        <h3 className="mt-1 line-clamp-2 text-[14px] font-medium leading-snug text-zinc-900">
+        <h3 className="line-clamp-2 text-[15px] font-extrabold leading-tight text-zinc-900">
           {product.name}
         </h3>
         {weight ? (
-          <p className="mt-0.5 text-xs text-zinc-400">{weight}</p>
+          <p className="mt-0.5 text-xs text-zinc-500">{weight}</p>
         ) : product.description?.trim() ? (
           <p className="mt-0.5 line-clamp-2 text-xs leading-snug text-zinc-500">
             {product.description.trim()}
           </p>
         ) : null}
+        <p className="mt-1 text-[15px] font-semibold leading-tight text-zinc-900">
+          {chooseSize ? `${uz.priceFrom} ${formatSum(price)}` : formatSum(price)}
+          {product.saleUnit ? (
+            <span className="ml-1 text-[12px] font-medium text-zinc-500">/ {product.saleUnit}</span>
+          ) : null}
+        </p>
+        {hasDiscount && !chooseSize && (
+          <p className="text-sm text-zinc-400 line-through">{formatSum(compare!)}</p>
+        )}
       </div>
+      {sheetOpen ? (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/40"
+          onClick={() => setSheetOpen(false)}
+        >
+          <div
+            className="w-full max-w-lg rounded-t-3xl bg-white p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <h3 className="text-lg font-extrabold text-zinc-900">{product.name}</h3>
+            {product.description?.trim() ? (
+              <p className="mt-1 text-sm text-zinc-500">{product.description.trim()}</p>
+            ) : null}
+            <p className="mt-4 text-sm font-semibold text-zinc-900">{uz.chooseSize}</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {sizes.map((size) => {
+                const selected = size.id === pickedId;
+                return (
+                  <button
+                    key={size.id}
+                    type="button"
+                    onClick={() => setPickedId(size.id)}
+                    className={clsx(
+                      'rounded-xl border px-3 py-2 text-left',
+                      selected ? 'border-zinc-900 bg-zinc-100' : 'border-zinc-200 bg-white',
+                    )}
+                  >
+                    <span className="block text-sm font-bold">{formatSum(Number(size.price))}</span>
+                    <span className="block text-xs text-zinc-500">
+                      {size.detail ? `${size.label} · ${size.detail}` : size.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="mt-4 flex items-center gap-3">
+              <button
+                type="button"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-zinc-200"
+                onClick={() => setSheetQty((qty) => Math.max(1, qty - 1))}
+                aria-label={uz.remove}
+              >
+                <Minus size={18} />
+              </button>
+              <span className="min-w-6 text-center font-bold">{sheetQty}</span>
+              <button
+                type="button"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-zinc-200"
+                onClick={() => setSheetQty((qty) => Math.min(99, qty + 1))}
+                aria-label={uz.addToCart}
+              >
+                <Plus size={18} />
+              </button>
+            </div>
+            <button
+              type="button"
+              className="mt-4 w-full rounded-2xl bg-zinc-900 py-3 text-base font-bold text-white"
+              onClick={() => {
+                const size = sizes.find((row) => row.id === pickedId) ?? sizes[0];
+                if (!size) return;
+                addItem(
+                  {
+                    productId: product.id,
+                    sizeId: size.id,
+                    name: `${product.name}, ${size.label}`,
+                    price: Number(size.price),
+                    restaurantId,
+                    imageUrl: imageUrl ?? null,
+                    restaurantName: restaurantName ?? null,
+                  },
+                  sheetQty,
+                );
+                setSheetOpen(false);
+              }}
+            >
+              {uz.addToCart}
+            </button>
+          </div>
+        </div>
+      ) : null}
     </article>
   );
 }

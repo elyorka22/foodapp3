@@ -147,6 +147,29 @@ class RestaurantModel {
   }
 }
 
+class ProductSizeModel {
+  const ProductSizeModel({
+    required this.id,
+    required this.label,
+    required this.price,
+    this.detail,
+  });
+
+  final String id;
+  final String label;
+  final num price;
+  final String? detail;
+
+  factory ProductSizeModel.fromJson(Map<String, dynamic> json) {
+    return ProductSizeModel(
+      id: parseString(json['id']) ?? '',
+      label: parseString(json['label']) ?? '',
+      price: parseNum(json['price']),
+      detail: parseString(json['detail']),
+    );
+  }
+}
+
 class ProductModel {
   const ProductModel({
     required this.id,
@@ -158,6 +181,7 @@ class ProductModel {
     this.imageUrl,
     this.categoryId,
     this.isAvailable,
+    this.sizes = const [],
   });
 
   final String id;
@@ -169,6 +193,7 @@ class ProductModel {
   final String? imageUrl;
   final String? categoryId;
   final bool? isAvailable;
+  final List<ProductSizeModel> sizes;
 
   factory ProductModel.fromJson(Map<String, dynamic> json) {
     final images = json['images'];
@@ -189,6 +214,13 @@ class ProductModel {
       imageUrl: imageUrl,
       categoryId: parseString(json['dishCategoryId'] ?? json['productCategoryId'] ?? json['categoryId']),
       isAvailable: parseBool(json['isAvailable']),
+      sizes: json['sizes'] is List
+          ? (json['sizes'] as List)
+              .whereType<Map>()
+              .map((e) => ProductSizeModel.fromJson(Map<String, dynamic>.from(e)))
+              .where((s) => s.id.isNotEmpty && s.label.isNotEmpty)
+              .toList()
+          : const [],
     );
   }
 }

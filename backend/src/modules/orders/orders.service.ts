@@ -108,7 +108,7 @@ export class OrdersService {
       throw new BadRequestException('Restaurant is currently closed');
     }
 
-    const productIds = dto.items.map((i) => i.productId);
+    const productIds = [...new Set(dto.items.map((i) => i.productId))];
     const branch = await this.resolveBranch(dto.restaurantId, dto.branchId);
 
     const ownedProducts = await this.prisma.product.findMany({
@@ -119,6 +119,7 @@ export class OrdersService {
         deletedAt: null,
         OR: [{ branchId: null }, { branchId: branch.id }],
       },
+      include: { sizes: { orderBy: { sortOrder: 'asc' } } },
     });
 
     const offerRows = await this.prisma.businessProductOffer.findMany({
@@ -134,14 +135,16 @@ export class OrdersService {
           businessId: null,
         },
       },
-      include: { product: true },
+      include: { product: { include: { sizes: { orderBy: { sortOrder: 'asc' } } } } },
     });
 
+    type PricedSize = { id: string; label: string; price: number; detail: string | null };
     type PricedProduct = {
       id: string;
       name: string;
       description: string | null;
       price: number;
+      sizes: PricedSize[];
     };
     const pricedById = new Map<string, PricedProduct>();
     for (const p of ownedProducts) {
@@ -150,6 +153,12 @@ export class OrdersService {
         name: p.name,
         description: p.description ?? null,
         price: Number(p.price),
+        sizes: p.sizes.map((size) => ({
+          id: size.id,
+          label: size.label,
+          price: Number(size.price),
+          detail: size.detail,
+        })),
       });
     }
     for (const offer of offerRows) {
@@ -159,6 +168,12 @@ export class OrdersService {
         name: offer.product.name,
         description: offer.product.description ?? null,
         price: Number(offer.price),
+        sizes: offer.product.sizes.map((size) => ({
+          id: size.id,
+          label: size.label,
+          price: Number(size.price),
+          detail: size.detail,
+        })),
       });
     }
     if (pricedById.size !== productIds.length) {
@@ -207,13 +222,26 @@ export class OrdersService {
 
     for (const item of dto.items) {
       const product = pricedById.get(item.productId)!;
-      const price = product.price;
+      let price = product.price;
+      let name = product.name;
+      let description = product.description;
+      if (product.sizes.length >= 2) {
+        const size = product.sizes.find((row) => row.id === item.sizeId);
+        if (!size) throw new BadRequestException('Choose a size');
+        price = size.price;
+        name = `${product.name}, ${size.label}`;
+        if (size.detail) {
+          description = description ? `${description} · ${size.detail}` : size.detail;
+        }
+      } else if (item.sizeId) {
+        throw new BadRequestException('This dish has no sizes');
+      }
       const lineSubtotal = price * item.quantity;
       subtotal += lineSubtotal;
       orderItems.push({
         product: { connect: { id: product.id } },
-        name: product.name,
-        description: product.description ?? null,
+        name,
+        description: description ?? null,
         price,
         quantity: item.quantity,
         subtotal: lineSubtotal,

@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware';
 
 export type CartItem = {
   productId: string;
+  sizeId?: string | null;
   name: string;
   price: number;
   quantity: number;
@@ -11,12 +12,20 @@ export type CartItem = {
   restaurantName?: string | null;
 };
 
+function sameLine(
+  item: { productId: string; sizeId?: string | null },
+  productId: string,
+  sizeId?: string | null,
+) {
+  return item.productId === productId && (item.sizeId ?? '') === (sizeId ?? '');
+}
+
 type CartState = {
   restaurantId: string | null;
   items: CartItem[];
   addItem: (item: Omit<CartItem, 'quantity'>, qty?: number) => void;
-  decrementItem: (productId: string) => void;
-  removeItem: (productId: string) => void;
+  decrementItem: (productId: string, sizeId?: string | null) => void;
+  removeItem: (productId: string, sizeId?: string | null) => void;
   clear: () => void;
   total: () => number;
 };
@@ -32,34 +41,34 @@ export const useCartStore = create<CartState>()(
           set({ restaurantId: item.restaurantId, items: [{ ...item, quantity: qty }] });
           return;
         }
-        const existing = state.items.find((i) => i.productId === item.productId);
+        const existing = state.items.find((i) => sameLine(i, item.productId, item.sizeId));
         if (existing) {
           set({
             items: state.items.map((i) =>
-              i.productId === item.productId ? { ...i, quantity: i.quantity + qty } : i,
+              sameLine(i, item.productId, item.sizeId) ? { ...i, quantity: i.quantity + qty } : i,
             ),
           });
         } else {
           set({ restaurantId: item.restaurantId, items: [...state.items, { ...item, quantity: qty }] });
         }
       },
-      decrementItem: (productId) => {
+      decrementItem: (productId, sizeId) => {
         const state = get();
-        const existing = state.items.find((i) => i.productId === productId);
+        const existing = state.items.find((i) => sameLine(i, productId, sizeId));
         if (!existing) return;
         if (existing.quantity <= 1) {
-          const items = state.items.filter((i) => i.productId !== productId);
+          const items = state.items.filter((i) => !sameLine(i, productId, sizeId));
           set({ items, restaurantId: items.length ? state.restaurantId : null });
           return;
         }
         set({
           items: state.items.map((i) =>
-            i.productId === productId ? { ...i, quantity: i.quantity - 1 } : i,
+            sameLine(i, productId, sizeId) ? { ...i, quantity: i.quantity - 1 } : i,
           ),
         });
       },
-      removeItem: (productId) => {
-        const items = get().items.filter((i) => i.productId !== productId);
+      removeItem: (productId, sizeId) => {
+        const items = get().items.filter((i) => !sameLine(i, productId, sizeId));
         set({ items, restaurantId: items.length ? get().restaurantId : null });
       },
       clear: () => set({ items: [], restaurantId: null }),

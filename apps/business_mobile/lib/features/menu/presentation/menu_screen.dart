@@ -7,9 +7,7 @@ import '../../../core/router/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../core/utils/format_sum.dart';
 import '../../../core/utils/safe_area_padding.dart';
-import '../../../core/utils/image_url.dart';
 import '../../../shared/models/product_model.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/food_app_button.dart';
@@ -120,7 +118,6 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                               isLoading: _actingId == p.id,
                               onEdit: () => _openProductForm(businessId, isStore: isStore, existing: p),
                               onToggle: () => _toggleAvailability(p, businessId, isStore),
-                              onDelete: () => _deleteProduct(p, businessId),
                             ),
                           )
                           .toList(),
@@ -185,36 +182,6 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
     }
   }
 
-  Future<void> _deleteProduct(ProductModel product, String businessId) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text(AppStrings.delete),
-        content: Text('${product.name} o\'chirilsinmi?'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text(AppStrings.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text(AppStrings.delete)),
-        ],
-      ),
-    );
-    if (ok != true) return;
-
-    final id = product.id;
-    if (id == null) return;
-    setState(() => _actingId = id);
-    try {
-      await ref.read(productsRepositoryProvider).deleteProduct(id);
-      ref.invalidate(_productsProvider(businessId));
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(ApiException.formatError(e))),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _actingId = null);
-    }
-  }
 }
 
 class _ProductTile extends StatelessWidget {
@@ -223,116 +190,46 @@ class _ProductTile extends StatelessWidget {
     required this.isLoading,
     required this.onEdit,
     required this.onToggle,
-    required this.onDelete,
   });
 
   final ProductModel product;
   final bool isLoading;
   final VoidCallback onEdit;
   final VoidCallback onToggle;
-  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
-    final imageUrl = resolveImageUrl(product.imageUrl);
-
     return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Row(
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: SizedBox(
-                  width: 64,
-                  height: 64,
-                  child: imageUrl != null
-                      ? Image.network(imageUrl, fit: BoxFit.cover)
-                      : const ColoredBox(
-                          color: AppColors.primarySoft,
-                          child: Icon(Icons.fastfood_outlined, color: AppColors.primary),
-                        ),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      product.name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.subtitle,
-                    ),
-                    if ((product.description ?? '').isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        product.description!,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.caption,
-                      ),
-                    ],
-                    const SizedBox(height: 6),
-                    Text(
-                      formatSum(product.price),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.body.copyWith(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      product.isAvailable ? AppStrings.available : AppStrings.unavailable,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.caption.copyWith(
-                        color: product.isAvailable ? AppColors.success : AppColors.danger,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          if (isLoading)
-            const Align(
-              alignment: Alignment.centerRight,
-              child: SizedBox(
-                width: 24,
-                height: 24,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-            )
-          else
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                IconButton(
-                  onPressed: onEdit,
-                  visualDensity: VisualDensity.compact,
-                  icon: const Icon(Icons.edit_outlined),
-                  tooltip: AppStrings.editProduct,
-                ),
-                Switch(
-                  value: product.isAvailable,
-                  onChanged: (_) => onToggle(),
-                  activeTrackColor: AppColors.primarySoft,
-                  activeColor: AppColors.primary,
-                ),
-                IconButton(
-                  onPressed: onDelete,
-                  visualDensity: VisualDensity.compact,
-                  icon: const Icon(Icons.delete_outline, color: AppColors.danger),
-                ),
-              ],
+          Expanded(
+            child: Text(
+              product.name,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.subtitle,
             ),
+          ),
+          if (isLoading)
+            const SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          else ...[
+            Switch(
+              value: product.isAvailable,
+              onChanged: (_) => onToggle(),
+              activeTrackColor: AppColors.primarySoft,
+              activeColor: AppColors.primary,
+            ),
+            IconButton(
+              onPressed: onEdit,
+              visualDensity: VisualDensity.compact,
+              icon: const Icon(Icons.edit_outlined),
+              tooltip: AppStrings.editProduct,
+            ),
+          ],
         ],
       ),
     );

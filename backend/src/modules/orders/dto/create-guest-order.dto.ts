@@ -24,6 +24,11 @@ export class OrderItemDto {
   @Min(1)
   @Max(99)
   quantity: number;
+
+  @ApiPropertyOptional({ description: 'Required when the dish has sizes' })
+  @IsOptional()
+  @IsUUID()
+  sizeId?: string;
 }
 
 export class CreateGuestOrderDto {

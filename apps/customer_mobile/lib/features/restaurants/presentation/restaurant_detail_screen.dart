@@ -11,6 +11,7 @@ import '../../../shared/models/restaurant_model.dart';
 import '../../../shared/widgets/banner_slot_carousel.dart';
 import '../../../shared/widgets/circle_icon_button.dart';
 import '../../../shared/widgets/menu_product_card.dart';
+import '../../../shared/widgets/product_size_sheet.dart';
 import '../../../shared/widgets/restaurant_category_tabs.dart';
 import '../../cart/providers/cart_provider.dart';
 import '../providers/restaurants_provider.dart';
@@ -345,6 +346,24 @@ class _RestaurantDetailBodyState extends ConsumerState<_RestaurantDetailBody> {
   }
 
   void _add(WidgetRef ref, ProductModel p) {
+    if (p.sizes.length >= 2) {
+      openProductSizeSheet(
+        context: context,
+        product: p,
+        onAdd: (size, quantity) {
+          ref.read(cartProvider.notifier).addItem(
+                productId: p.id,
+                sizeId: size.id,
+                name: '${p.name}, ${size.label}',
+                price: size.price,
+                qty: quantity,
+                businessId: widget.restaurant.id,
+                businessName: widget.restaurant.name,
+              );
+        },
+      );
+      return;
+    }
     ref.read(cartProvider.notifier).addItem(
           productId: p.id,
           name: p.name,

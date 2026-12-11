@@ -452,6 +452,7 @@ model Product {
   productCategory  ProductCategory?  @relation(fields: [productCategoryId], references: [id])
   dishCategory     DishCategory?     @relation(fields: [dishCategoryId], references: [id])
   images           ProductImage[]
+  sizes            ProductSize[]
   orderItems       OrderItem[]
   cartItems        CartItem[]
   offers           BusinessProductOffer[]
@@ -488,6 +489,22 @@ model BusinessProductOffer {
   @@index([businessId, isListed, isAvailable])
   @@index([productId])
   @@map("business_product_offers")
+}
+
+/// One dish sold in several sizes, for example pizza 28 / 32 / 35 sm.
+model ProductSize {
+  id        String   @id @default(uuid()) @db.Uuid
+  productId String   @map("product_id") @db.Uuid
+  label     String
+  price     Decimal  @db.Decimal(10, 2)
+  detail    String?
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, sortOrder])
+  @@map("product_sizes")
 }
 
 model ProductImage {

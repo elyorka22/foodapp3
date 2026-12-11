@@ -161,6 +161,8 @@ export const uz = {
   menuEmptyHint: 'Tez orada taomlar shu yerda paydo bo\'ladi.',
   backToSite: 'Saytga qaytish',
   addToCart: "Qo'shish",
+  priceFrom: 'dan',
+  chooseSize: "O'lchamni tanlang",
   cartFab: (count: number) => `Savat (${count})`,
   profile: 'Profil',
   profileAccount: 'Hisob',

@@ -44,6 +44,7 @@ class CartStorage {
 
   Map<String, dynamic> _itemToJson(CartItemModel i) => {
         'productId': i.productId,
+        if (i.sizeId != null) 'sizeId': i.sizeId,
         'name': i.name,
         'price': i.price,
         'quantity': i.quantity,
@@ -53,6 +54,7 @@ class CartStorage {
 
   CartItemModel _itemFromJson(Map<String, dynamic> json) => CartItemModel(
         productId: json['productId'] as String,
+        sizeId: json['sizeId'] as String?,
         name: json['name'] as String,
         price: json['price'] as num,
         quantity: (json['quantity'] as num).toInt(),

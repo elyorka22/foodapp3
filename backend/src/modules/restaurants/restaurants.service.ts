@@ -20,6 +20,7 @@ import {
   resolveMenuMode,
   usesSharedCatalog,
 } from '../../common/utils/business-kind.util';
+import { mapProductSizes } from '../../common/utils/product-sizes.util';
 import {
   businessWhereForCity,
   pickBranchForCity,
@@ -346,6 +347,7 @@ export class RestaurantsService {
           where: { isAvailable: true, deletedAt: null },
           include: {
             images: { orderBy: { sortOrder: 'asc' } },
+            sizes: { orderBy: { sortOrder: 'asc' } },
             dishCategory: true,
             productCategory: true,
           },
@@ -364,6 +366,7 @@ export class RestaurantsService {
       ...p,
       price: Number(p.price),
       comparePrice: p.comparePrice != null ? Number(p.comparePrice) : null,
+      sizes: mapProductSizes(p.sizes),
       isSharedCatalog: false as boolean,
     }));
 
@@ -385,6 +388,7 @@ export class RestaurantsService {
           product: {
             include: {
               images: { orderBy: { sortOrder: 'asc' } },
+              sizes: { orderBy: { sortOrder: 'asc' } },
               dishCategory: true,
               productCategory: true,
             },
@@ -393,6 +397,7 @@ export class RestaurantsService {
       });
       const fromOffers = offers.map((offer) => ({
         ...offer.product,
+        sizes: mapProductSizes(offer.product.sizes),
         price: Number(offer.price),
         comparePrice:
           offer.comparePrice != null

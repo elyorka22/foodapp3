@@ -2,14 +2,17 @@ class GuestOrderItemModel {
   const GuestOrderItemModel({
     required this.productId,
     required this.quantity,
+    this.sizeId,
   });
 
   final String productId;
   final int quantity;
+  final String? sizeId;
 
   Map<String, dynamic> toJson() => {
         'productId': productId,
         'quantity': quantity,
+        if (sizeId != null && sizeId!.isNotEmpty) 'sizeId': sizeId,
       };
 }
 
