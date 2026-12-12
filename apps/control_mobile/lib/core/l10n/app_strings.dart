@@ -98,6 +98,8 @@ abstract final class AppStrings {
   static const categoryName = 'Kategoriya nomi';
   static const categoryImageHint =
       'Sayt bosh sahifasida ko‘rinmaydi. Kategoriyalar sahifasi va mobil ilova uchun.';
+  static const categoryInCarousel = 'Karuselda';
+  static const categoryHidden = 'Yashirin';
   static const categoryEmptyHint =
       'Hali kategoriya yo‘q. Yuqoridagi tugma orqali qo‘shing va rasm yuklang.';
   static const confirmDeleteCategory =

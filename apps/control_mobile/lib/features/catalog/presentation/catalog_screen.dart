@@ -154,6 +154,23 @@ class _CatalogScreenState extends State<CatalogScreen>
   }
 }
 
+Future<void> _setDishCategoryVisible(
+  BuildContext context,
+  WidgetRef ref,
+  ControlDishCategory category,
+  bool visible,
+) async {
+  try {
+    await ref.read(catalogRepositoryProvider).updateDishCategory(
+          category.id,
+          isActive: visible,
+        );
+    ref.invalidate(dishCategoriesProvider);
+  } catch (e) {
+    if (context.mounted) showActionError(context, e);
+  }
+}
+
 class _CategoriesTab extends ConsumerWidget {
   const _CategoriesTab();
 
@@ -186,15 +203,23 @@ class _CategoriesTab extends ConsumerWidget {
               ),
             const SizedBox(height: 10),
             ...rows.map((c) {
+              final visibility = c.isActive
+                  ? AppStrings.categoryInCarousel
+                  : AppStrings.categoryHidden;
+              final subtitle = c.slug.isNotEmpty
+                  ? '${c.slug} · $visibility'
+                  : visibility;
               return Padding(
                 padding: const EdgeInsets.only(bottom: 6),
                 child: ControlListCard(
                   leading: _CategoryThumb(category: c),
                   title: c.name,
-                  subtitle: c.slug.isNotEmpty ? c.slug : null,
-                  trailing: StatusChip(
-                    status: c.isActive ? 'DELIVERED' : 'CANCELLED',
-                    label: c.isActive ? AppStrings.active : AppStrings.inactive,
+                  subtitle: subtitle,
+                  trailing: Switch(
+                    value: c.isActive,
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    onChanged: (value) =>
+                        _setDishCategoryVisible(context, ref, c, value),
                   ),
                   onTap: () => showDetailSheet(
                     context: context,
@@ -418,7 +443,7 @@ class _CategoryFormSheetState extends ConsumerState<_CategoryFormSheet> {
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text(AppStrings.active),
+          title: const Text(AppStrings.categoryInCarousel),
           value: _isActive,
           onChanged: _busy ? null : (v) => setState(() => _isActive = v),
         ),
