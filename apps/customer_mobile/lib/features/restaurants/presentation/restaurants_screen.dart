@@ -40,15 +40,11 @@ class RestaurantsScreen extends ConsumerWidget {
     }
     final restaurantClosed = ref.watch(cityServiceClosedProvider(restaurantSlug));
     final flowerType = _typeBySlugs(types, const ['flowers', 'flower']);
-    final giftType = _typeBySlugs(types, const ['gift', 'gifts', 'present', 'presents']);
     final flowerSlug = flowerType?.slug ?? 'flowers';
-    final giftSlug = giftType?.slug ?? 'gift';
     final flowerClosed = ref.watch(cityServiceClosedProvider(flowerSlug));
-    final giftClosed = ref.watch(cityServiceClosedProvider(giftSlug));
     final banners = ref.watch(bannersProvider);
     final restaurants = ref.watch(restaurantsListProvider(null));
     final flowerStores = ref.watch(storesListProvider(StoresQuery(typeSlug: flowerSlug)));
-    final giftStores = ref.watch(storesListProvider(StoresQuery(typeSlug: giftSlug)));
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -92,20 +88,6 @@ class RestaurantsScreen extends ConsumerWidget {
                   seeAllRoute: '/stores/$flowerSlug',
                   stores: flowerStores.valueOrNull ?? const [],
                   isLoading: flowerStores.isLoading,
-                ),
-              ),
-            if (!giftClosed &&
-                (giftStores.isLoading ||
-                    (giftStores.valueOrNull?.isNotEmpty ?? false)))
-              Padding(
-                padding: const EdgeInsets.only(top: 24),
-                child: HomePartnerCarousel(
-                  title: giftType?.name.trim().isNotEmpty == true
-                      ? giftType!.name.trim()
-                      : AppStrings.homeServiceGifts,
-                  seeAllRoute: '/stores/$giftSlug',
-                  stores: giftStores.valueOrNull ?? const [],
-                  isLoading: giftStores.isLoading,
                 ),
               ),
             if (restaurants.hasError) ...[

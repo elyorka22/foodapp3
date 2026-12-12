@@ -123,15 +123,15 @@ class _Logo extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
       child: SizedBox(
-        width: 155,
-        height: 100,
+        width: 150,
+        height: 95,
         child: resolved == null || resolved.isEmpty
             ? fallback
             : Image.network(
                 resolved,
                 fit: BoxFit.cover,
-                width: 155,
-                height: 100,
+                width: 150,
+                height: 95,
                 errorBuilder: (_, __, ___) => fallback,
               ),
       ),

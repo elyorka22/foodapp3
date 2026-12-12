@@ -51,13 +51,6 @@ const _restaurantsMeta = _TileMeta(
   tall: true,
 );
 
-const _productsMeta = _TileMeta(
-  keyName: 'products',
-  title: 'Mahsulotlar',
-  eta: '30 daq',
-  tileColor: _tileBg,
-);
-
 const _flowersMeta = _TileMeta(
   keyName: 'flowers',
   title: 'Gullar',
@@ -65,29 +58,9 @@ const _flowersMeta = _TileMeta(
   tileColor: _tileBg,
 );
 
-const _cosmeticsMeta = _TileMeta(
-  keyName: 'cosmetics',
-  title: 'Parfyumeriya',
-  eta: '45 daq',
-  tileColor: _tileBg,
-);
-
-const _pharmacyMeta = _TileMeta(
-  keyName: 'pharmacy',
-  title: 'Dorixona',
-  eta: '35 daq',
-  tileColor: _tileBg,
-);
-
 const _homeTiles = <_TileMeta>[
   _restaurantsMeta,
   _flowersMeta,
-];
-
-const _morePageTiles = <_TileMeta>[
-  _productsMeta,
-  _cosmeticsMeta,
-  _pharmacyMeta,
 ];
 
 const _moreTopMeta = _TileMeta(
@@ -328,9 +301,6 @@ class _HomeServiceCardsScreenState
     for (final meta in _homeTiles) {
       if (meta.keyName == _selectedKey) return meta;
     }
-    for (final meta in _morePageTiles) {
-      if (meta.keyName == _selectedKey) return meta;
-    }
     if (_selectedKey == _moreTopMeta.keyName) return _moreTopMeta;
     if (_selectedKey == _moreBottomMeta.keyName) return _moreBottomMeta;
     return _restaurantsMeta;
@@ -431,14 +401,12 @@ class _ProdLikeGrid extends StatelessWidget {
     final screen = MediaQuery.sizeOf(context).width;
     final page = screen > 512 ? 512.0 : screen;
     final content = page - 32;
-    final moreTile = (content - _homeGap * 2) / 3;
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final slot = constraints.maxWidth;
         final scale = slot < content ? slot / content : 1.0;
-        const belowGrid = 48.0;
-        final blockHeight = _homeGridHeight + belowGrid + moreTile;
+        final blockHeight = _homeGridHeight;
         return Align(
           alignment: Alignment.centerLeft,
           child: SizedBox(
@@ -487,29 +455,6 @@ class _ProdLikeGrid extends StatelessWidget {
                             ),
                           ],
                         ),
-                      ),
-                      const SizedBox(height: 20),
-                      Text(
-                        AppStrings.homeServiceMorePage,
-                        style: AppTypography.bodySmall.copyWith(
-                          color: AppColors.textSecondary,
-                          fontSize: 14,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          for (var i = 0; i < _morePageTiles.length; i++) ...[
-                            if (i > 0) const SizedBox(width: _homeGap),
-                            SizedBox(
-                              width: moreTile,
-                              child: _tile(
-                                _morePageTiles[i],
-                                height: moreTile,
-                              ),
-                            ),
-                          ],
-                        ],
                       ),
                     ],
                 ),
@@ -591,7 +536,7 @@ class _MoreServicesTile extends StatelessWidget {
                       right: 8,
                       child: IgnorePointer(
                         child: Text(
-                          "Ko'proq xizmatlar",
+                          'Mahalliy xizmatlar',
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(

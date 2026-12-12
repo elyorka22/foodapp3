@@ -54,6 +54,14 @@ final restaurantProductsProvider =
   },
 );
 
+final uniqueShopsProvider =
+    FutureProvider.autoDispose<List<RestaurantModel>>((ref) {
+  final citySlug = ref.watch(selectedCitySlugProvider);
+  return ref.watch(restaurantsRepositoryProvider).fetchUniqueShops(
+        citySlug: citySlug,
+      );
+});
+
 final dishSearchProvider =
     FutureProvider.autoDispose.family<List<DishSearchHit>, String>((ref, query) {
   final citySlug = ref.watch(selectedCitySlugProvider);

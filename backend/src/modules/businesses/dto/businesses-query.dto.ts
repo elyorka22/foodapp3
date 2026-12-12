@@ -3,7 +3,7 @@ import { IsIn, IsOptional, IsString } from 'class-validator';
 import { PaginationDto } from '../../../common/dto/pagination.dto';
 
 export class BusinessesQueryDto extends PaginationDto {
-  @ApiPropertyOptional({ description: 'Filter by business type slug (restaurant, grocery, ...)' })
+  @ApiPropertyOptional({ description: 'Filter by business type slug (restaurant, flowers, local)' })
   @IsOptional()
   @IsString()
   type?: string;

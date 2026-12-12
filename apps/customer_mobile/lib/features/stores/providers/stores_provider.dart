@@ -65,13 +65,3 @@ final storeDetailProvider =
     FutureProvider.autoDispose.family<BusinessModel, String>((ref, slug) {
   return ref.watch(storesRepositoryProvider).fetchStoreDetail(slug);
 });
-
-/// Grocery stores for the home shops carousel (matches web).
-final homeFeaturedStoresProvider =
-    FutureProvider.autoDispose<List<BusinessModel>>((ref) {
-  final citySlug = ref.watch(selectedCitySlugProvider);
-  return ref.watch(storesRepositoryProvider).fetchStores(
-        citySlug: citySlug,
-        typeSlug: 'grocery',
-      );
-});

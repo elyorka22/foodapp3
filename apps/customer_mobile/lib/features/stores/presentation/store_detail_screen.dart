@@ -8,6 +8,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../shared/models/restaurant_model.dart';
 import '../../../shared/widgets/store_category_grid.dart';
+import 'local_shop_menu.dart';
 import '../../../shared/widgets/store_product_card.dart';
 import '../../cart/providers/cart_provider.dart';
 import '../../restaurants/providers/restaurants_provider.dart';
@@ -30,11 +31,16 @@ class _StoreDetailScreenState extends ConsumerState<StoreDetailScreen> {
     final business = ref.watch(restaurantDetailProvider(widget.slug));
 
     return business.when(
-      data: (r) => _StoreMenuBody(
+      data: (r) {
+        if ((r.businessTypeSlug ?? '').toLowerCase() == 'local') {
+          return LocalShopMenu(business: r);
+        }
+        return _StoreMenuBody(
         business: r,
         activeCategoryId: _activeCategoryId,
         onCategoryChanged: (id) => setState(() => _activeCategoryId = id),
-      ),
+        );
+      },
       loading: () => const Scaffold(
         backgroundColor: AppColors.background,
         body: Center(child: CircularProgressIndicator()),

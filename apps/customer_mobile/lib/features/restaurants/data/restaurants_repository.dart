@@ -56,6 +56,21 @@ class RestaurantsRepository {
     }
   }
 
+  Future<List<RestaurantModel>> fetchUniqueShops({String? citySlug}) async {
+    final res = await _dio.get<Map<String, dynamic>>(
+      ApiPaths.businesses,
+      queryParameters: {
+        'limit': 50,
+        'type': 'local',
+        if (citySlug != null && citySlug.isNotEmpty) 'city': citySlug,
+      },
+    );
+    return PaginatedResponse.fromJson(
+      res.data!,
+      RestaurantModel.fromJson,
+    ).data;
+  }
+
   Future<List<RestaurantModel>> fetchRestaurants({
     String? search,
     String? citySlug,

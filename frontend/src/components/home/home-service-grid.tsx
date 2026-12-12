@@ -24,7 +24,6 @@ import { ServiceUnavailableDialog } from '@/components/home/service-unavailable-
 import { Skeleton } from '@/components/ui/skeleton';
 
 const FLOWER_SLUGS = ['flowers', 'flower'];
-const GIFT_SLUGS = ['gift', 'gifts', 'present', 'presents'];
 
 export function findHomeType(
   types: BusinessType[],
@@ -37,10 +36,6 @@ export function findHomeType(
 
 export function homeFlowerType(types: BusinessType[]): BusinessType | null {
   return findHomeType(types, FLOWER_SLUGS);
-}
-
-export function homeGiftType(types: BusinessType[]): BusinessType | null {
-  return findHomeType(types, GIFT_SLUGS);
 }
 
 type LaunchTile = {
@@ -219,7 +214,7 @@ function MoreServicesCard({
 }) {
   return (
     <Link
-      href="/categories"
+      href="/more-services"
       className="relative flex h-full flex-col overflow-hidden rounded-[22px] bg-background p-3 transition active:scale-[0.98]"
     >
       <div className="pointer-events-none absolute inset-0" aria-hidden>

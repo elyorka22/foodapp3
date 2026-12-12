@@ -8,12 +8,7 @@ import { useSelectedCity } from '@/hooks/use-selected-city';
 
 const TYPE_TITLES: Record<string, string> = {
   flowers: 'Gullar',
-  perfume: 'Kosmetika',
-  pharmacy: 'Dorixona',
-  grocery: 'Mahsulotlar',
-  oziq: 'Mahsulotlar',
-  gift: "Sovg'alar",
-  electronics: 'Elektronika',
+  local: 'Mahalliy xizmatlar',
 };
 
 export function storeTypeTitle(type: string | null | undefined): string {

@@ -164,7 +164,7 @@ class _MoreServicesCard extends StatelessWidget {
       borderRadius: radius,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => context.push(AppRoutes.homeCategories),
+        onTap: () => context.push(AppRoutes.moreServices),
         borderRadius: radius,
         child: LayoutBuilder(
           builder: (context, constraints) {

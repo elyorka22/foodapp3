@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../l10n/app_strings.dart';
 import '../../features/auth/presentation/complete_profile_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
@@ -20,6 +19,7 @@ import '../../features/restaurants/presentation/all_restaurants_screen.dart';
 import '../../features/restaurants/presentation/category_products_screen.dart';
 import '../../features/restaurants/presentation/restaurant_detail_screen.dart';
 import '../../features/restaurants/presentation/home_categories_screen.dart';
+import '../../features/restaurants/presentation/unique_shops_screen.dart';
 import '../../features/restaurants/presentation/restaurants_screen.dart';
 import '../../features/shell/main_shell_screen.dart';
 import '../../features/splash/presentation/splash_page.dart';
@@ -103,6 +103,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
+                path: AppRoutes.moreServices,
+                builder: (_, __) => const UniqueShopsScreen(),
+              ),
+              GoRoute(
                 path: AppRoutes.restaurants,
                 builder: (_, __) => const RestaurantsScreen(),
                 routes: [
@@ -130,42 +134,9 @@ final routerProvider = Provider<GoRouter>((ref) {
                 ),
                 routes: [
                   GoRoute(
-                    path: 'grocery',
-                    builder: (_, __) =>
-                        const StoreTypeDirectoryScreen(typeSlug: 'grocery'),
-                  ),
-                  GoRoute(
                     path: 'flowers',
                     builder: (_, __) =>
                         const StoreTypeDirectoryScreen(typeSlug: 'flowers'),
-                  ),
-                  GoRoute(
-                    path: 'cosmetics',
-                    builder: (_, __) => const StoreTypeDirectoryScreen(
-                      typeSlug: 'perfume',
-                      titleOverride: AppStrings.homeServiceCosmetics,
-                    ),
-                  ),
-                  GoRoute(
-                    path: 'perfume',
-                    builder: (_, __) =>
-                        const StoreTypeDirectoryScreen(typeSlug: 'perfume'),
-                  ),
-                  GoRoute(
-                    path: 'pharmacy',
-                    builder: (_, __) =>
-                        const StoreTypeDirectoryScreen(typeSlug: 'pharmacy'),
-                  ),
-                  GoRoute(
-                    path: 'gift',
-                    builder: (_, __) =>
-                        const StoreTypeDirectoryScreen(typeSlug: 'gift'),
-                  ),
-                  GoRoute(
-                    path: 'electronics',
-                    builder: (_, __) => const StoreTypeDirectoryScreen(
-                      typeSlug: 'electronics',
-                    ),
                   ),
                   GoRoute(
                     path: ':slug',

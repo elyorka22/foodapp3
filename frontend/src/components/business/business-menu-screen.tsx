@@ -32,6 +32,7 @@ type MenuCategory = {
 export type BusinessMenuDetail = {
   id: string;
   name: string;
+  description?: string | null;
   kind?: string;
   isOpen?: boolean;
   closesAt?: string | null;

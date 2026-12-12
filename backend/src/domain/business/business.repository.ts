@@ -112,7 +112,8 @@ export class BusinessRepository {
       ];
     }
 
-    let orderBy: Prisma.BusinessOrderByWithRelationInput = { createdAt: 'desc' };
+    let orderBy: Prisma.BusinessOrderByWithRelationInput =
+      query.type === 'local' ? { name: 'asc' } : { createdAt: 'desc' };
     if (query.sort === 'rating') orderBy = { averageRating: 'desc' };
     else if (query.sort === 'fastest') orderBy = { avgPrepMinutes: 'asc' };
     else if (query.sort === 'popular') orderBy = { reviewCount: 'desc' };

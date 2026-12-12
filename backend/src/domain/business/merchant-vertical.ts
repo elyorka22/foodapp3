@@ -1,6 +1,6 @@
 import { BusinessMenuMode, Prisma } from '@prisma/client';
 
-/** Restaurant = food delivery; Store = marketplace merchants (grocery, pharmacy, …). */
+/** Restaurant = food delivery. Store = flowers and local shops. */
 export type MerchantVertical = 'restaurant' | 'store';
 
 /**
@@ -14,7 +14,13 @@ export function businessWhereForVertical(
   if (vertical === 'restaurant') {
     return {
       OR: [
-        { businessType: { menuMode: BusinessMenuMode.GLOBAL_DISH } },
+        {
+          businessType: {
+            menuMode: BusinessMenuMode.GLOBAL_DISH,
+            isActive: true,
+            deletedAt: null,
+          },
+        },
         // Legacy rows without a type
         { businessTypeId: null },
       ],
@@ -23,6 +29,8 @@ export function businessWhereForVertical(
 
   return {
     businessType: {
+      isActive: true,
+      deletedAt: null,
       menuMode: {
         in: [BusinessMenuMode.OWN_CATEGORIES, BusinessMenuMode.SHARED_CATALOG],
       },

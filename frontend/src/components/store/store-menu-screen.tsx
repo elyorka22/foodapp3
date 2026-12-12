@@ -12,6 +12,7 @@ import { useHomeBanners } from '@/hooks/use-home-data';
 import { BannerSlotCarousel } from '@/components/home/banner-slot-carousel';
 import type { BusinessMenuDetail } from '@/components/business/business-menu-screen';
 import type { MenuProduct } from '@/components/restaurant/product-card';
+import { LocalShopMenu } from '@/components/store/local-shop-menu';
 import { StoreCategoryGrid } from '@/components/store/store-category-grid';
 import { StoreProductCard } from '@/components/store/store-product-card';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -174,6 +175,12 @@ export function StoreMenuScreen({ slug, backHref = '/' }: Props) {
           </button>
         )}
       </main>
+    );
+  }
+
+  if ((business.businessType?.slug ?? '').toLowerCase() === 'local') {
+    return (
+      <LocalShopMenu business={business} products={allProducts} backHref={backHref} />
     );
   }
 

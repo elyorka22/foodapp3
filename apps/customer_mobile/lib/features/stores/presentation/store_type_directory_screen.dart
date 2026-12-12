@@ -17,11 +17,7 @@ import '../providers/stores_provider.dart';
 
 const _typeTitles = <String, String>{
   'flowers': AppStrings.homeServiceFlowers,
-  'perfume': AppStrings.homeServiceCosmetics,
-  'pharmacy': AppStrings.homeServicePharmacy,
-  'grocery': AppStrings.homeServiceProducts,
-  'gift': "Sovg'alar",
-  'electronics': 'Elektronika',
+  'local': AppStrings.homeMoreServices,
 };
 
 /// Vertical shop directory for one store type (flowers, grocery, …).

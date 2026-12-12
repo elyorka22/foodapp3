@@ -15,6 +15,7 @@ export type HomeRestaurant = {
   id: string;
   name: string;
   slug: string;
+  kind?: string;
   description?: string | null;
   logoUrl?: string | null;
   coverUrl?: string | null;
@@ -99,6 +100,21 @@ export function useDishSearch(search?: string | null) {
     },
     enabled: q.length > 0 && (Boolean(citySlug) || !cityLoading),
     staleTime: 15_000,
+  });
+}
+
+export function useUniqueShops() {
+  const { selectedCity, isLoading: cityLoading } = useSelectedCity();
+  const citySlug = selectedCity?.slug ?? getSelectedCitySlug();
+  return useQuery({
+    queryKey: ['unique-shops', citySlug],
+    queryFn: () => {
+      const params = new URLSearchParams({ limit: '50', type: 'local' });
+      if (citySlug) params.set('city', citySlug);
+      return api<{ data: HomeRestaurant[] }>(`/businesses?${params.toString()}`);
+    },
+    staleTime: 30_000,
+    enabled: Boolean(citySlug) || !cityLoading,
   });
 }
 

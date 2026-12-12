@@ -57,6 +57,7 @@ class RestaurantModel {
     this.minutesUntilClose,
     this.catalogMode,
     this.kind,
+    this.businessTypeSlug,
     this.phone,
     this.address,
     this.categories,
@@ -87,6 +88,7 @@ class RestaurantModel {
   final int? minutesUntilClose;
   final String? catalogMode;
   final String? kind;
+  final String? businessTypeSlug;
   final String? phone;
   final String? address;
   final List<RestaurantCategoryModel>? categories;
@@ -123,6 +125,7 @@ class RestaurantModel {
       minutesUntilClose: parseIntOrNull(json['minutesUntilClose']),
       catalogMode: json['catalogMode'] as String? ?? 'CATALOG',
       kind: json['kind'] as String?,
+      businessTypeSlug: parseString(btMap?['slug']),
       phone: json['phone'] as String?,
       address: json['address'] as String?,
       allCategoriesImageUrl: parseString(btMap?['allCategoriesImageUrl']),

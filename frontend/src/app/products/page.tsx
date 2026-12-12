@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 
-/** Legacy /products → grocery marketplace store list. */
+/** Old grocery link. The home page is the store list now. */
 export default function ProductsPage() {
-  redirect('/stores/grocery');
+  redirect('/');
 }

@@ -29,11 +29,12 @@ function tileClass(name: string): string {
 type Props = {
   restaurant: HomeRestaurant;
   index?: number;
+  href?: string;
 };
 
-export function RestaurantListCard({ restaurant }: Props) {
+export function RestaurantListCard({ restaurant, href }: Props) {
   const imageUrl = resolveImageUrl(restaurant.logoUrl);
-  const href = restaurantPublicPath(restaurant);
+  const link = href ?? restaurantPublicPath(restaurant);
   const delivery = restaurantDeliveryLabel(restaurant);
   const minOrder =
     restaurant.minOrderAmount != null && restaurant.minOrderAmount !== ''
@@ -47,8 +48,8 @@ export function RestaurantListCard({ restaurant }: Props) {
   const description = restaurant.description?.trim() ?? '';
 
   return (
-    <Link href={href} className="flex items-center gap-3 py-1 active:opacity-80">
-      <div className="relative h-[100px] w-[155px] shrink-0 overflow-hidden rounded-2xl bg-zinc-200">
+    <Link href={link} className="flex items-center gap-3 py-1 active:opacity-80">
+      <div className="relative h-[95px] w-[150px] shrink-0 overflow-hidden rounded-2xl bg-zinc-200">
         {imageUrl ? (
           // Logos are small remote files; a plain img keeps the row simple.
           // eslint-disable-next-line @next/next/no-img-element

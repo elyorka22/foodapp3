@@ -12,7 +12,6 @@ import { HomeRestaurantsCarousel } from '@/components/home/home-restaurants-caro
 import {
   HomeServiceGrid,
   homeFlowerType,
-  homeGiftType,
 } from '@/components/home/home-service-grid';
 import { restaurantCategoryName, restaurantServiceSlug, useBusinessTypes } from '@/hooks/use-business-types';
 import { isServiceClosed, useCityServices } from '@/hooks/use-city-services';
@@ -28,22 +27,17 @@ export default function HomePage() {
     restaurantServiceSlug(typesQuery.data),
   );
   const flowerType = homeFlowerType(typesQuery.data ?? []);
-  const giftType = homeGiftType(typesQuery.data ?? []);
   const flowerSlug = flowerType?.slug ?? 'flowers';
-  const giftSlug = giftType?.slug ?? 'gift';
   const flowerClosed = isServiceClosed(servicesQuery.data, flowerSlug);
-  const giftClosed = isServiceClosed(servicesQuery.data, giftSlug);
 
   const bannersQuery = useHomeBanners();
   const restaurantsQuery = useHomeRestaurants();
   const flowersQuery = useHomeStores(flowerSlug);
-  const giftsQuery = useHomeStores(giftSlug);
 
   const restaurants = restaurantsQuery.data?.data ?? [];
   const restaurantsTotal =
     restaurantsQuery.data?.meta?.total ?? restaurants.length;
   const flowers = flowersQuery.data ?? [];
-  const gifts = giftsQuery.data ?? [];
   const hasRestaurantError = restaurantsQuery.isError;
   const showRestaurantEmpty =
     !restaurantsQuery.isLoading &&
@@ -87,15 +81,6 @@ export default function HomePage() {
             seeAllHref={`/stores/${flowerSlug}`}
             partners={flowers}
             isLoading={flowersQuery.isLoading}
-          />
-        ) : null}
-
-        {!giftClosed ? (
-          <HomePartnerCarousel
-            title={giftType?.name?.trim() || uz.homeServiceGifts}
-            seeAllHref={`/stores/${giftSlug}`}
-            partners={gifts}
-            isLoading={giftsQuery.isLoading}
           />
         ) : null}
 

@@ -71,13 +71,9 @@ async function main() {
     homeGridRow: 1 | 2;
     menuMode: 'GLOBAL_DISH' | 'OWN_CATEGORIES' | 'SHARED_CATALOG';
   }> = [
-    { name: "Oziq-ovqat", slug: 'grocery', icon: '🥬', sortOrder: 1, homeGridRow: 2, menuMode: 'SHARED_CATALOG' },
-    { name: "Gul do'konlari", slug: 'flowers', icon: '💐', sortOrder: 2, homeGridRow: 1, menuMode: 'OWN_CATEGORIES' },
-    { name: 'Parfyumeriya', slug: 'perfume', icon: '🧴', sortOrder: 3, homeGridRow: 1, menuMode: 'SHARED_CATALOG' },
-    { name: "Sovg'alar", slug: 'gift', icon: '🎁', sortOrder: 4, homeGridRow: 1, menuMode: 'OWN_CATEGORIES' },
-    { name: 'Dorixona', slug: 'pharmacy', icon: '💊', sortOrder: 5, homeGridRow: 1, menuMode: 'SHARED_CATALOG' },
-    { name: 'Elektronika', slug: 'electronics', icon: '💻', sortOrder: 6, homeGridRow: 1, menuMode: 'OWN_CATEGORIES' },
     { name: 'Restoran', slug: 'restaurant', icon: '🍽', sortOrder: 0, homeGridRow: 2, menuMode: 'GLOBAL_DISH' },
+    { name: "Gul do'konlari", slug: 'flowers', icon: '💐', sortOrder: 2, homeGridRow: 1, menuMode: 'OWN_CATEGORIES' },
+    { name: 'Mahalliy xizmatlar', slug: 'local', icon: '🏪', sortOrder: 3, homeGridRow: 1, menuMode: 'OWN_CATEGORIES' },
   ];
 
   const typeMap: Record<string, string> = {};
@@ -107,6 +103,14 @@ async function main() {
     });
     typeMap[t.slug] = row.id;
   }
+
+  await prisma.businessType.updateMany({
+    where: {
+      slug: { notIn: ['restaurant', 'flowers', 'local'] },
+      deletedAt: null,
+    },
+    data: { isActive: false, deletedAt: new Date() },
+  });
 
   const restaurant = await prisma.business.upsert({
     where: { slug: 'demo-pizza' },
@@ -200,29 +204,10 @@ async function main() {
     string,
     Array<{ name: string; slug: string; sortOrder: number }>
   > = {
-    grocery: [
-      { name: 'Sut mahsulotlari', slug: 'dairy', sortOrder: 0 },
-      { name: "Go'sht", slug: 'meat', sortOrder: 1 },
-      { name: 'Meva-sabzavot', slug: 'produce', sortOrder: 2 },
-      { name: 'Non', slug: 'bread', sortOrder: 3 },
-      { name: 'Ichimliklar', slug: 'drinks', sortOrder: 4 },
-      { name: 'Bakaleya', slug: 'pantry', sortOrder: 5 },
-      { name: 'Muzlatilgan', slug: 'frozen', sortOrder: 6 },
-    ],
     flowers: [
       { name: 'Buketlar', slug: 'bouquets', sortOrder: 0 },
       { name: 'Gul donalari', slug: 'stems', sortOrder: 1 },
       { name: "Xona o'simliklari", slug: 'plants', sortOrder: 2 },
-    ],
-    perfume: [
-      { name: 'Atirlar', slug: 'fragrance', sortOrder: 0 },
-      { name: 'Parvarish', slug: 'skincare', sortOrder: 1 },
-      { name: 'Makiyaj', slug: 'makeup', sortOrder: 2 },
-    ],
-    pharmacy: [
-      { name: 'Dori-darmon', slug: 'medicine', sortOrder: 0 },
-      { name: 'Vitaminlar', slug: 'vitamins', sortOrder: 1 },
-      { name: 'Gigiyena', slug: 'hygiene', sortOrder: 2 },
     ],
   };
 

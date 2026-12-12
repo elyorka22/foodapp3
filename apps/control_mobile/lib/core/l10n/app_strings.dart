@@ -69,11 +69,11 @@ abstract final class AppStrings {
       'Banner — bosh sahifa orolidagi keng polosa. Kategoriya rasmlari — shu yerdagi kartochkalar.';
   static const homeServiceCardsTitle = 'Kategoriya rasmlari';
   static const homeServiceCardsHint =
-      'Chapda baland restoran kartasi, o‘ngda gullar va «Ko‘proq xizmatlar». «Ko‘proq xizmatlar»da ikkita rasm yonma-yon, biri ikkinchisini biroz yopadi. Har birining o‘z joylashuvi bor.';
-  static const homeMoreImageTop = "Ko'proq xizmatlar · orqa";
-  static const homeMoreImageBottom = "Ko'proq xizmatlar · old";
+      'Chapda baland restoran kartasi, o‘ngda gullar va «Mahalliy xizmatlar». «Mahalliy xizmatlar»da ikkita rasm yonma-yon, biri ikkinchisini biroz yopadi. Har birining o‘z joylashuvi bor.';
+  static const homeMoreImageTop = 'Mahalliy xizmatlar · orqa';
+  static const homeMoreImageBottom = 'Mahalliy xizmatlar · old';
   static const homeServiceMorePage =
-      '«Ko‘proq xizmatlar» sahifasidagi kartalar';
+      '«Mahalliy xizmatlar» sahifasidagi kartalar';
   static const homeServiceLivePreview = 'Jonli ko‘rinish (sayt kabi)';
   static const homeServiceLivePreviewHint =
       'Plitkani bosing — pastda shu kategoriya sozlamalari ochiladi.';
@@ -183,7 +183,7 @@ abstract final class AppStrings {
   static const businessTypeRequired = 'Biznes turini tanlang';
   static const businessTypeImmutableHint =
       'Diqqat: biznes turi yaratilgandan keyin o‘zgartirilmaydi. '
-      'Restoran yoki do‘konni to‘g‘ri tanlang.';
+      'Restoran, gullar yoki mahalliy xizmatlarni to‘g‘ri tanlang.';
   static const businessTypeLockedHint =
       'Biznes turi o‘zgartirilmaydi. Yangi tur kerak bo‘lsa — yangi biznes yarating.';
   static const latitudeLabel = 'Kenglik';
