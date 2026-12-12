@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Request } from 'express';
 import { validateImageUpload } from '../../common/utils/file-upload.util';
+import { shrinkImage } from '../../common/utils/shrink-image';
 import { StorageFolder, StorageService } from '../storage/storage.service';
 
 @Injectable()
@@ -19,10 +20,13 @@ export class UploadService {
     file: Express.Multer.File,
     req?: Request,
   ): Promise<{ url: string; key: string; filename: string }> {
-    const mime = validateImageUpload(file);
-    const contentType = this.storage.contentTypeFromMime(mime);
+    validateImageUpload(file);
     const folder = this.inferFolder(req);
-    const result = await this.storage.upload(file.buffer, contentType, folder);
+    const shrunk = await shrinkImage(file.buffer, 1280);
+    const thumb = await shrinkImage(file.buffer, 640);
+    const result = await this.storage.upload(shrunk, 'image/webp', folder);
+    const thumbKey = result.key.replace(/\.webp$/, '-w640.webp');
+    await this.storage.uploadWithKey(thumb, 'image/webp', thumbKey);
     return { url: result.url, key: result.key, filename: result.key };
   }
 }

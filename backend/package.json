@@ -16,6 +16,7 @@
     "prisma:seed": "ts-node prisma/seed.ts",
     "prisma:studio": "prisma studio",
     "migrate:images": "ts-node ../scripts/migrate-local-images.ts",
+    "thumbs": "ts-node --compiler-options {\"module\":\"CommonJS\"} scripts/make-thumbs.ts",
     "test": "node -r ts-node/register/transpile-only --test src/common/utils/slug.util.spec.ts src/common/utils/time-format.util.spec.ts src/common/utils/restaurant-hours.util.spec.ts src/common/utils/notification-retention.util.spec.ts src/modules/users/users.password-hardening.spec.ts src/modules/restaurants/restaurants.owner-password.spec.ts src/modules/auth/staff-login-client.policy.spec.ts src/modules/auth/auth.login-client.spec.ts"
   },
   "dependencies": {
@@ -45,6 +46,7 @@
     "prisma": "6.19.3",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
+    "sharp": "^0.33.5",
     "socket.io": "^4.8.1",
     "uuid": "^11.0.3"
   },

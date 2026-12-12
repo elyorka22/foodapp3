@@ -39,6 +39,7 @@ class CourierOrderModel {
     this.customerName,
     this.customerPhone,
     this.customerAddress,
+    this.customerComment,
     this.customerLat,
     this.customerLng,
     this.restaurantLat,
@@ -70,6 +71,7 @@ class CourierOrderModel {
   final String? customerName;
   final String? customerPhone;
   final String? customerAddress;
+  final String? customerComment;
   final double? customerLat;
   final double? customerLng;
   final double? restaurantLat;
@@ -170,6 +172,7 @@ class CourierOrderModel {
       customerName: guest?['customerName'] as String? ?? courierUser?['fullName'] as String?,
       customerPhone: guest?['phone'] as String?,
       customerAddress: guest?['deliveryAddress'] as String? ?? address?['line1'] as String?,
+      customerComment: guest?['comment'] as String?,
       customerLat: customerLat,
       customerLng: customerLng,
       restaurantLat: parseDouble(json['restaurantLatitude']) ??

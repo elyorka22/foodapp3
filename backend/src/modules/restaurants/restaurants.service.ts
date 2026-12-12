@@ -346,7 +346,7 @@ export class RestaurantsService {
         products: {
           where: { isAvailable: true, deletedAt: null },
           include: {
-            images: { orderBy: { sortOrder: 'asc' } },
+            images: { orderBy: { sortOrder: 'asc' }, take: 1 },
             sizes: { orderBy: { sortOrder: 'asc' } },
             dishCategory: true,
             productCategory: true,
@@ -387,7 +387,7 @@ export class RestaurantsService {
         include: {
           product: {
             include: {
-              images: { orderBy: { sortOrder: 'asc' } },
+              images: { orderBy: { sortOrder: 'asc' }, take: 1 },
               sizes: { orderBy: { sortOrder: 'asc' } },
               dishCategory: true,
               productCategory: true,
@@ -412,7 +412,7 @@ export class RestaurantsService {
       productRows = [...fromOffers, ...productRows];
     }
 
-    const products = sortMenuProducts(productRows, restaurantMenu);
+    const products = sortMenuProducts(productRows, restaurantMenu).map(slimMenuProduct);
 
     const menuCategories = buildMenuCategoriesFromProducts(products, restaurantMenu);
     const typeScopedCategories =
@@ -1550,4 +1550,31 @@ export class RestaurantsService {
     const scope = userBusinessId(user);
     if (scope !== businessId) throw new ForbiddenException();
   }
+}
+
+function slimMenuProduct(row: {
+  id: string;
+  name: string;
+  price: number;
+  comparePrice?: number | null;
+  saleUnit?: string | null;
+  dishCategoryId?: string | null;
+  productCategoryId?: string | null;
+  isAvailable?: boolean;
+  images?: Array<{ url?: string | null }>;
+  sizes?: unknown;
+}) {
+  const imageUrl = row.images?.find((image) => image?.url)?.url ?? null;
+  return {
+    id: row.id,
+    name: row.name,
+    price: row.price,
+    comparePrice: row.comparePrice ?? null,
+    saleUnit: row.saleUnit ?? 'dona',
+    imageUrl,
+    dishCategoryId: row.dishCategoryId ?? null,
+    productCategoryId: row.productCategoryId ?? null,
+    isAvailable: row.isAvailable !== false,
+    sizes: row.sizes ?? [],
+  };
 }

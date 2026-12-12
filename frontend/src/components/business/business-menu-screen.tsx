@@ -105,7 +105,7 @@ export function BusinessMenuScreen({ slug, backHref = '/' }: Props) {
   const { data: fallbackProducts } = useQuery({
     queryKey: ['business-products', business?.id],
     queryFn: () => api<MenuProduct[]>(`/products?restaurantId=${business!.id}`),
-    enabled: Boolean(business?.id),
+    enabled: Boolean(business?.id) && business?.products == null,
     staleTime: 60_000,
   });
 
@@ -203,6 +203,7 @@ export function BusinessMenuScreen({ slug, backHref = '/' }: Props) {
   return (
     <div className="mx-auto min-h-screen max-w-lg bg-background pb-24">
       <RestaurantMenuHeader
+        businessId={business.id}
         title={business.name}
         logoUrl={business.logoUrl}
         coverUrl={business.coverUrl}

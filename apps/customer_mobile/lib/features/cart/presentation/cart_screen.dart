@@ -22,13 +22,22 @@ class CartScreen extends ConsumerStatefulWidget {
 }
 
 class _CartScreenState extends ConsumerState<CartScreen> {
+  late final TextEditingController _comment;
+
   @override
   void initState() {
     super.initState();
+    _comment = TextEditingController(text: ref.read(checkoutProvider).comment);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       ref.read(activeOrderProvider.notifier).reload();
     });
+  }
+
+  @override
+  void dispose() {
+    _comment.dispose();
+    super.dispose();
   }
 
   @override
@@ -105,6 +114,16 @@ class _CartScreenState extends ConsumerState<CartScreen> {
             style: AppTypography.subtitle.copyWith(fontSize: 18, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: AppSpacing.lg),
+          CustomerTextField(
+            controller: _comment,
+            placeholder: AppStrings.commentOptional,
+            maxLines: 3,
+            maxLength: 500,
+            textCapitalization: TextCapitalization.sentences,
+            keyboardType: TextInputType.multiline,
+            onChanged: (value) => ref.read(checkoutProvider.notifier).setComment(value),
+          ),
+          const SizedBox(height: AppSpacing.lg),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -113,6 +132,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                   label: AppStrings.clear,
                   variant: FoodAppButtonVariant.secondary,
                   onPressed: () {
+                    _comment.clear();
                     ref.read(cartProvider.notifier).clear();
                     ref.read(checkoutProvider.notifier).reset();
                   },

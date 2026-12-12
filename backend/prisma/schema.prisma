@@ -620,16 +620,17 @@ model Customer {
   @@map("customers")
 }
 
-/// A product a signed-in customer saved with the heart.
+/// A product or a whole place a signed-in customer saved with the heart.
+/// productId is empty when the heart is on the place itself.
 model CustomerFavorite {
   id         String   @id @default(uuid()) @db.Uuid
   customerId String   @map("customer_id") @db.Uuid
-  productId  String   @map("product_id") @db.Uuid
+  productId  String?  @map("product_id") @db.Uuid
   businessId String   @map("restaurant_id") @db.Uuid
   createdAt  DateTime @default(now()) @map("created_at")
 
   customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  product  Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  product  Product? @relation(fields: [productId], references: [id], onDelete: Cascade)
   business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
 
   @@unique([customerId, productId])

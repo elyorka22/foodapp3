@@ -14,7 +14,18 @@ class LocationService {
 
   final LocationStorage _storage;
 
-  static const _gpsTimeout = Duration(seconds: 12);
+  static const _gpsTimeout = Duration(seconds: 8);
+
+  DeliveryLocation? readCached() {
+    final cached = _storage.load();
+    if (cached == null) return null;
+    return DeliveryLocation(
+      latitude: cached.latitude,
+      longitude: cached.longitude,
+      address: cached.address,
+      source: LocationSource.cached,
+    );
+  }
   LocationFailure? _lastFailure;
 
   LocationFailure? get lastFailure => _lastFailure;
@@ -79,7 +90,7 @@ class LocationService {
 
       final position = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high,
+          accuracy: LocationAccuracy.medium,
           timeLimit: _gpsTimeout,
         ),
       );

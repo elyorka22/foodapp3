@@ -38,6 +38,12 @@ abstract final class AppStrings {
   static const noFavorites = "Hali sevimlilar yo'q";
   static const favoritesNeedAccount =
       'Sevimlilarni saqlash uchun avval akkauntga kiring';
+  static const cityUnavailable = 'Shahar';
+  static const replaceCartTitle = 'Savatni tozalash?';
+  static const replaceCartBody =
+      "Savatda boshqa joydan taomlar bor. Yangi joy qo'shilsa, eski savat o'chadi.";
+  static const replaceCartYes = 'Tozalash';
+  static const replaceCartNo = 'Bekor';
 
   static const searchRestaurants = 'Restoran qidirish';
   static const searchDishes = 'Taom qidirish';

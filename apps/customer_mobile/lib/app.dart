@@ -6,6 +6,7 @@ import 'core/push/push_bootstrap.dart';
 import 'core/router/app_router.dart';
 import 'core/system/edge_to_edge.dart';
 import 'core/theme/app_theme.dart';
+import 'features/home/home_warmup.dart';
 
 class FoodApp extends ConsumerWidget {
   const FoodApp({super.key});
@@ -13,6 +14,7 @@ class FoodApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
+    ref.watch(homeWarmupProvider);
     return PushBootstrap(
       child: MaterialApp.router(
         title: AppConfig.appName,

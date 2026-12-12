@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -30,13 +32,28 @@ class AllRestaurantsScreen extends ConsumerStatefulWidget {
 class _AllRestaurantsScreenState extends ConsumerState<AllRestaurantsScreen> {
   final _searchController = TextEditingController();
   bool _searchOpen = false;
-  String _query = '';
+  String _search = '';
+  Timer? _searchTimer;
   String? _activeCategory;
 
   @override
   void dispose() {
+    _searchTimer?.cancel();
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _onSearchChanged(String value) {
+    _searchTimer?.cancel();
+    final trimmed = value.trim();
+    if (trimmed.length < 2) {
+      setState(() => _search = '');
+      return;
+    }
+    _searchTimer = Timer(const Duration(milliseconds: 300), () {
+      if (!mounted) return;
+      setState(() => _search = trimmed);
+    });
   }
 
   List<RestaurantModel> _filter(List<RestaurantModel> source) {
@@ -58,7 +75,7 @@ class _AllRestaurantsScreenState extends ConsumerState<AllRestaurantsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final search = _query.trim();
+    final search = _search;
     final restaurants = ref.watch(restaurantsListProvider(null));
     final dishes = search.isEmpty ? null : ref.watch(dishSearchProvider(search));
     final banners = ref.watch(bannersProvider);
@@ -110,7 +127,7 @@ class _AllRestaurantsScreenState extends ConsumerState<AllRestaurantsScreen> {
                           borderSide: BorderSide.none,
                         ),
                       ),
-                      onChanged: (v) => setState(() => _query = v),
+                      onChanged: _onSearchChanged,
                     ),
                   ),
                 ),

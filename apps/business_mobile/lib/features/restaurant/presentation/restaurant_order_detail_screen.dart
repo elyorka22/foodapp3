@@ -159,6 +159,12 @@ class _OrderDetailBody extends StatelessWidget {
           ),
           child: OrderItemsList(items: order.items),
         ),
+        if (order.customerComment != null && order.customerComment!.trim().isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.md),
+          Text(AppStrings.orderComment, style: AppTypography.caption),
+          const SizedBox(height: 4),
+          Text(order.customerComment!, style: AppTypography.body),
+        ],
         const SizedBox(height: AppSpacing.md),
         _SummaryRow(
           label: AppStrings.orderAmount,

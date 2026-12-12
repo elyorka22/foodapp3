@@ -9,12 +9,14 @@ class CircleIconButton extends StatelessWidget {
     required this.onTap,
     this.size = 40,
     this.iconSize = 22,
+    this.iconColor,
   });
 
   final IconData icon;
   final VoidCallback onTap;
   final double size;
   final double iconSize;
+  final Color? iconColor;
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +44,7 @@ class CircleIconButton extends StatelessWidget {
             ],
           ),
           alignment: Alignment.center,
-          child: Icon(icon, size: iconSize, color: AppColors.textPrimary),
+          child: Icon(icon, size: iconSize, color: iconColor ?? AppColors.textPrimary),
         ),
       ),
     );

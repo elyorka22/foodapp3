@@ -73,6 +73,7 @@ abstract final class AppStrings {
   static const back = 'Orqaga';
   static const orderTotal = 'Jami summa';
   static const customerPhone = 'Mijoz telefoni';
+  static const orderComment = 'Izoh';
 
   static const dispatchAuto = 'Avto: kuryerlar o\'zlari qabul qiladi';
   static const dispatchManager = 'Menejer kuryer biriktiradi';

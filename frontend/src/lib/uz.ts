@@ -1,6 +1,7 @@
 /** Uzbek UI strings for customer-facing app */
 export const uz = {
   cityName: 'CHUST',
+  cityUnavailable: 'Shahar',
   citySubtitle: "Shahar bo'ylab yetkazish",
   searchPlaceholder: "Restoranlar, taomlar va mahsulotlarni qidiring...",
   searchAria: 'Qidiruv',

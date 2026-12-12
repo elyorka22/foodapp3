@@ -12,6 +12,7 @@ export type FulfillmentMethod = 'delivery' | 'pickup';
 
 type CheckoutState = {
   phone: string;
+  comment: string;
   promoCode: string;
   promoDiscount: number;
   promoMessage: string;
@@ -23,6 +24,7 @@ type CheckoutState = {
   deliveryFee: number | null;
   billableDistanceKm: number | null;
   setPhone: (phone: string) => void;
+  setComment: (comment: string) => void;
   setPromoCode: (code: string) => void;
   setPromoResult: (discount: number, message: string) => void;
   setOffer: (discount: number, label: string, freeDelivery: boolean) => void;
@@ -38,6 +40,7 @@ type CheckoutState = {
 
 const initialState = {
   phone: '',
+  comment: '',
   promoCode: '',
   promoDiscount: 0,
   promoMessage: '',
@@ -55,6 +58,7 @@ export const useCheckoutStore = create<CheckoutState>()(
     (set) => ({
       ...initialState,
       setPhone: (phone) => set({ phone }),
+      setComment: (comment) => set({ comment }),
       setPromoCode: (promoCode) => set({ promoCode }),
       setPromoResult: (promoDiscount, promoMessage) => set({ promoDiscount, promoMessage }),
       setOffer: (offerDiscount, offerLabel, freeDelivery) =>

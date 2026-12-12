@@ -26,11 +26,12 @@ export default function FavoritesPage() {
       ) : (
         <ul className="mt-4 space-y-3">
           {items.map((item) => {
-            const imageUrl = resolveImageUrl(item.product.imageUrl);
+            const imageUrl = resolveImageUrl(item.product?.imageUrl);
             const href =
               item.business.kind === 'RESTAURANT'
                 ? `/restaurants/${item.business.slug}`
                 : `/shops/${item.business.slug}`;
+            const title = item.product?.name || item.business.name;
             return (
               <li key={item.id}>
                 <div className="flex items-center gap-3 rounded-2xl bg-white p-2.5">
@@ -45,14 +46,18 @@ export default function FavoritesPage() {
                     </span>
                     <span className="min-w-0">
                       <span className="block truncate text-[15px] font-bold text-zinc-900">
-                        {item.product.name}
+                        {title}
                       </span>
-                      <span className="mt-0.5 block truncate text-[13px] text-zinc-500">
-                        {item.business.name}
-                      </span>
-                      <span className="mt-1 block text-[14px] font-bold text-primary">
-                        {formatSum(item.product.price)}
-                      </span>
+                      {item.product ? (
+                        <span className="mt-0.5 block truncate text-[13px] text-zinc-500">
+                          {item.business.name}
+                        </span>
+                      ) : null}
+                      {item.product ? (
+                        <span className="mt-1 block text-[14px] font-bold text-primary">
+                          {formatSum(item.product.price)}
+                        </span>
+                      ) : null}
                     </span>
                   </Link>
                   <button
@@ -60,7 +65,11 @@ export default function FavoritesPage() {
                     aria-label={uz.favoritesAria}
                     className="flex h-10 w-10 items-center justify-center text-rose-600"
                     onClick={() => {
-                      void favorites?.toggle(item.productId, item.businessId);
+                      if (item.productId) {
+                        void favorites?.toggle(item.productId, item.businessId);
+                      } else {
+                        void favorites?.togglePlace(item.businessId);
+                      }
                     }}
                   >
                     <Heart size={20} fill="#e11d48" color="#e11d48" />

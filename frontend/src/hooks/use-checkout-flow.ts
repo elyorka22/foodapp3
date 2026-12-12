@@ -124,40 +124,64 @@ export function useCheckoutFlow() {
       setError(uz.locationSendFailed);
       return;
     }
-    setGettingGps(true);
     setDeliveryError(null);
     setError('');
-    checkout.clearDeliveryQuote();
+
+    const saved = checkout.deliveryLocation;
+    const hasSaved = saved.lat != null && saved.lng != null;
+
+    const quoteAt = async (lat: number, lng: number) => {
+      setDeliveryLoading(true);
+      try {
+        const quote = await fetchDeliveryQuote({
+          restaurantId,
+          latitude: lat,
+          longitude: lng,
+        });
+        checkout.setDeliveryQuote(quote.deliveryFee, quote.billableDistanceKm, {
+          address: '',
+          lat,
+          lng,
+        });
+        setDeliveryError(null);
+      } catch (err) {
+        const message = err instanceof Error ? err.message : uz.orderFailed;
+        setDeliveryError(message);
+        setError(message);
+      } finally {
+        setDeliveryLoading(false);
+      }
+    };
+
+    if (hasSaved && saved.lat != null && saved.lng != null) {
+      void quoteAt(saved.lat, saved.lng);
+    } else {
+      setGettingGps(true);
+      checkout.clearDeliveryQuote();
+    }
 
     navigator.geolocation.getCurrentPosition(
-      async (pos) => {
+      (pos) => {
         const lat = pos.coords.latitude;
         const lng = pos.coords.longitude;
-        const location = { address: '', lat, lng };
         setGettingGps(false);
-        setDeliveryLoading(true);
-        try {
-          const quote = await fetchDeliveryQuote({
-            restaurantId,
-            latitude: lat,
-            longitude: lng,
-          });
-          checkout.setDeliveryQuote(quote.deliveryFee, quote.billableDistanceKm, location);
-          setDeliveryError(null);
-        } catch (err) {
-          const message = err instanceof Error ? err.message : uz.orderFailed;
-          setDeliveryError(message);
-          setError(message);
-        } finally {
-          setDeliveryLoading(false);
-        }
+        const samePlace =
+          hasSaved &&
+          saved.lat != null &&
+          saved.lng != null &&
+          Math.abs(saved.lat - lat) < 0.002 &&
+          Math.abs(saved.lng - lng) < 0.002;
+        if (samePlace) return;
+        void quoteAt(lat, lng);
       },
       () => {
         setGettingGps(false);
-        setDeliveryError(uz.locationSendFailed);
-        setError(uz.locationSendFailed);
+        if (!hasSaved) {
+          setDeliveryError(uz.locationSendFailed);
+          setError(uz.locationSendFailed);
+        }
       },
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 },
     );
   };
 
@@ -202,6 +226,7 @@ export function useCheckoutFlow() {
             latitude,
             longitude,
             fulfillment: 'delivery',
+            comment: checkout.comment.trim() || undefined,
             promoCode: checkout.promoCode.trim() || undefined,
             items: items.map((i) => ({
               productId: i.productId,

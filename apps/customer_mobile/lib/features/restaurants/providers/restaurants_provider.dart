@@ -42,17 +42,41 @@ class RestaurantsListNotifier
   }
 }
 
-final restaurantDetailProvider =
-    FutureProvider.autoDispose.family<RestaurantModel, String>((ref, slug) {
-  return ref.watch(restaurantsRepositoryProvider).fetchRestaurantDetail(slug);
-});
-
-final restaurantProductsProvider =
-    FutureProvider.autoDispose.family<List<ProductModel>, String>(
-  (ref, restaurantId) {
-    return ref.watch(restaurantsRepositoryProvider).fetchProducts(restaurantId);
-  },
+final restaurantDetailProvider = AsyncNotifierProvider.autoDispose
+    .family<RestaurantDetailNotifier, RestaurantModel, String>(
+  RestaurantDetailNotifier.new,
 );
+
+class RestaurantDetailNotifier
+    extends AutoDisposeFamilyAsyncNotifier<RestaurantModel, String> {
+  @override
+  Future<RestaurantModel> build(String slug) {
+    final repo = ref.watch(restaurantsRepositoryProvider);
+    return showCachedThenRefresh(
+      cached: repo.cachedRestaurant(slug),
+      load: () => repo.fetchRestaurantDetail(slug),
+      publish: (value) => state = AsyncData(value),
+    );
+  }
+}
+
+final restaurantProductsProvider = AsyncNotifierProvider.autoDispose
+    .family<RestaurantProductsNotifier, List<ProductModel>, String>(
+  RestaurantProductsNotifier.new,
+);
+
+class RestaurantProductsNotifier
+    extends AutoDisposeFamilyAsyncNotifier<List<ProductModel>, String> {
+  @override
+  Future<List<ProductModel>> build(String restaurantId) {
+    final repo = ref.watch(restaurantsRepositoryProvider);
+    return showCachedThenRefresh(
+      cached: repo.cachedProducts(restaurantId),
+      load: () => repo.fetchProducts(restaurantId),
+      publish: (value) => state = AsyncData(value),
+    );
+  }
+}
 
 final uniqueShopsProvider =
     FutureProvider.autoDispose<List<RestaurantModel>>((ref) {

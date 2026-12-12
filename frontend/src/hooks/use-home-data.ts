@@ -94,7 +94,7 @@ export function useDishSearch(search?: string | null) {
   return useQuery({
     queryKey: ['dish-search', citySlug, q],
     queryFn: () => {
-      const params = new URLSearchParams({ search: q, limit: '40' });
+      const params = new URLSearchParams({ search: q, limit: '20' });
       if (citySlug) params.set('city', citySlug);
       return api<{ data: DishSearchHit[] }>(`/products?${params.toString()}`);
     },

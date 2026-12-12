@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/l10n/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
@@ -19,29 +20,50 @@ class CitySelector extends ConsumerWidget {
     final citiesAsync = ref.watch(citiesProvider);
     final selected = ref.watch(selectedCityProvider);
 
+    final shown = selected?.name.trim();
+    final label = shown != null && shown.isNotEmpty ? shown : AppStrings.cityUnavailable;
+
     return citiesAsync.when(
-      loading: () => Container(
-        height: 30,
-        width: 120,
-        decoration: BoxDecoration(
-          color: AppColors.border,
-          borderRadius: BorderRadius.circular(8),
-        ),
-      ),
+      loading: () {
+        if (shown != null && shown.isNotEmpty) {
+          return _CityButton(
+            label: shown,
+            centered: centered,
+            color: color,
+          );
+        }
+        return Container(
+          height: 30,
+          width: 120,
+          decoration: BoxDecoration(
+            color: AppColors.border,
+            borderRadius: BorderRadius.circular(8),
+          ),
+        );
+      },
       error: (_, __) => _CityButton(
-        label: selected?.name ?? 'Chust',
+        label: label,
         centered: centered,
         color: color,
-        onTap: () {},
+        onTap: () => ref.invalidate(citiesProvider),
       ),
-      data: (cities) => _CityButton(
-        label: selected?.name ?? (cities.isNotEmpty ? cities.first.name : 'Chust'),
-        centered: centered,
-        color: color,
-        onTap: cities.length <= 1
-            ? null
-            : () => _openCitySheet(context, ref, cities, selected?.slug),
-      ),
+      data: (cities) {
+        final resolved = _cityFromList(cities, selected);
+        final storedName = ref.read(selectedCityNameProvider);
+        if (resolved != null && storedName != resolved.name) {
+          Future.microtask(
+            () => ref.read(selectedCitySlugProvider.notifier).remember(resolved),
+          );
+        }
+        return _CityButton(
+          label: resolved?.name ?? label,
+          centered: centered,
+          color: color,
+          onTap: cities.length <= 1
+              ? null
+              : () => _openCitySheet(context, ref, cities, resolved?.slug),
+        );
+      },
     );
   }
 
@@ -90,7 +112,7 @@ class CitySelector extends ConsumerWidget {
                     onTap: () async {
                       await ref
                           .read(selectedCitySlugProvider.notifier)
-                          .selectSlug(city.slug);
+                          .remember(city);
                       if (ctx.mounted) Navigator.pop(ctx);
                     },
                   ),
@@ -103,6 +125,19 @@ class CitySelector extends ConsumerWidget {
       },
     );
   }
+}
+
+CityModel? _cityFromList(List<CityModel> cities, CityModel? selected) {
+  if (cities.isEmpty) return selected;
+  if (selected != null) {
+    for (final city in cities) {
+      if (city.slug == selected.slug) return city;
+    }
+  }
+  for (final city in cities) {
+    if (city.isDefault) return city;
+  }
+  return cities.first;
 }
 
 class _CityButton extends StatelessWidget {

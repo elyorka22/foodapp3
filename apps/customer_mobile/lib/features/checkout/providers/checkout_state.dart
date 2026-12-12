@@ -3,6 +3,7 @@ enum FulfillmentMethod { delivery, pickup }
 class CheckoutState {
   const CheckoutState({
     this.phone = '',
+    this.comment = '',
     this.promoCode = '',
     this.promoDiscount = 0,
     this.promoMessage = '',
@@ -23,6 +24,7 @@ class CheckoutState {
   });
 
   final String phone;
+  final String comment;
   final String promoCode;
   final num promoDiscount;
   final String promoMessage;
@@ -50,6 +52,7 @@ class CheckoutState {
 
   CheckoutState copyWith({
     String? phone,
+    String? comment,
     String? promoCode,
     num? promoDiscount,
     String? promoMessage,
@@ -72,6 +75,7 @@ class CheckoutState {
   }) {
     return CheckoutState(
       phone: phone ?? this.phone,
+      comment: comment ?? this.comment,
       promoCode: promoCode ?? this.promoCode,
       promoDiscount: promoDiscount ?? this.promoDiscount,
       promoMessage: promoMessage ?? this.promoMessage,

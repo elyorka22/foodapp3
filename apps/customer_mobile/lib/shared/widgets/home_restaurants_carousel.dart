@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -8,6 +7,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/image_url.dart';
+import 'sized_net_image.dart';
 import '../../core/utils/restaurant_card_meta.dart';
 import '../models/restaurant_model.dart';
 import 'home_section_header.dart';
@@ -118,11 +118,10 @@ class _RestaurantCard extends StatelessWidget {
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: imageUrl != null
-                    ? CachedNetworkImage(
-                        imageUrl: imageUrl,
-                        fit: BoxFit.cover,
-                        errorWidget: (_, __, ___) =>
-                            _Fallback(name: restaurant.name, index: index),
+                    ? SizedNetImage(
+                        url: imageUrl,
+                        logicalWidth: width,
+                        fallback: _Fallback(name: restaurant.name, index: index),
                       )
                     : _Fallback(name: restaurant.name, index: index),
               ),

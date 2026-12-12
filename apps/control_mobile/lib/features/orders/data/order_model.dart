@@ -10,6 +10,7 @@ class ControlOrder {
     this.subtotal = 0,
     this.deliveryFee = 0,
     this.customerPhone,
+    this.customerComment,
     this.businessName,
     this.businessTypeId,
     this.businessTypeSlug,
@@ -27,6 +28,7 @@ class ControlOrder {
   final num subtotal;
   final num deliveryFee;
   final String? customerPhone;
+  final String? customerComment;
   final String? businessName;
   final String? businessTypeId;
   final String? businessTypeSlug;
@@ -65,6 +67,7 @@ class ControlOrder {
       subtotal: parseNum(json['subtotal']),
       deliveryFee: parseNum(json['deliveryFee']),
       customerPhone: guest?['phone'] as String?,
+      customerComment: guest?['comment'] as String?,
       businessName: merchant?['name'] as String?,
       businessTypeId: merchant?['businessTypeId'] as String? ??
           businessType?['id'] as String?,

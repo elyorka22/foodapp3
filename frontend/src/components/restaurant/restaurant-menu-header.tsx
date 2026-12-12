@@ -2,7 +2,8 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { ChevronRight, Heart, PersonStanding, Search, X } from 'lucide-react';
+import { ChevronRight, PersonStanding, Search, X } from 'lucide-react';
+import { PlaceHeartButton } from '@/components/favorites/place-heart-button';
 import { BusinessAvailabilityBadge } from '@/components/business/business-availability-badge';
 import { resolveImageUrl } from '@/lib/image-url';
 import { restaurantDeliveryLabel } from '@/lib/restaurant-card-meta';
@@ -22,6 +23,7 @@ type Props = {
   searchValue?: string;
   onSearchToggle?: () => void;
   onSearchChange?: (value: string) => void;
+  businessId?: string;
 };
 
 export function RestaurantMenuHeader({
@@ -38,6 +40,7 @@ export function RestaurantMenuHeader({
   searchValue = '',
   onSearchToggle,
   onSearchChange,
+  businessId,
 }: Props) {
   const cover = resolveImageUrl(coverUrl ?? logoUrl);
   const logo = resolveImageUrl(logoUrl);
@@ -133,13 +136,7 @@ export function RestaurantMenuHeader({
                 {title}
               </h1>
             </div>
-            <button
-              type="button"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-zinc-400 active:bg-zinc-100"
-              aria-label={uz.favoritesAria}
-            >
-              <Heart size={20} strokeWidth={2} />
-            </button>
+            {businessId ? <PlaceHeartButton businessId={businessId} /> : null}
           </div>
 
           <div className="mt-3 flex items-center gap-2 text-[13px] font-medium text-zinc-600">

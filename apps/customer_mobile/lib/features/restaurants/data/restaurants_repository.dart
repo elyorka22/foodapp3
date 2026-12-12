@@ -91,11 +91,26 @@ class RestaurantsRepository {
     ).data;
   }
 
+  RestaurantModel? cachedRestaurant(String slugOrId) {
+    final raw = _cache.read('restaurant.$slugOrId');
+    if (raw is! Map) return null;
+    try {
+      return RestaurantModel.fromJson(Map<String, dynamic>.from(raw));
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<RestaurantModel> fetchRestaurantDetail(String slugOrId) async {
     final res = await _dio.get<Map<String, dynamic>>(
       ApiPaths.restaurantDetail(slugOrId),
     );
+    await _cache.write('restaurant.$slugOrId', res.data);
     return RestaurantModel.fromJson(res.data!);
+  }
+
+  List<ProductModel>? cachedProducts(String restaurantId) {
+    return _cache.readList('menu.$restaurantId', ProductModel.fromJson);
   }
 
   Future<List<DishSearchHit>> searchDishes(String query, {String? citySlug}) async {
@@ -103,7 +118,7 @@ class RestaurantsRepository {
       ApiPaths.products,
       queryParameters: {
         'search': query,
-        'limit': 40,
+        'limit': 20,
         if (citySlug != null && citySlug.isNotEmpty) 'city': citySlug,
       },
     );
@@ -117,10 +132,12 @@ class RestaurantsRepository {
     final res = await _dio.get<List<dynamic>>(
       ApiPaths.productsByRestaurant(restaurantId),
     );
-    return (res.data ?? [])
+    final list = (res.data ?? [])
         .whereType<Map>()
         .map((e) => ProductModel.fromJson(Map<String, dynamic>.from(e)))
         .toList();
+    await _cache.write('menu.$restaurantId', res.data ?? []);
+    return list;
   }
 
   Future<List<ProductCategoryModel>> fetchCategories(String businessId) async {

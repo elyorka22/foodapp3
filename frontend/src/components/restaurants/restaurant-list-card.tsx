@@ -1,9 +1,10 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import { Bolt } from 'lucide-react';
 import { clsx } from 'clsx';
-import { resolveImageUrl } from '@/lib/image-url';
+import { resolveImageUrl, sizedImageUrl, thumbImageUrl } from '@/lib/image-url';
 import { formatSum } from '@/lib/format-sum';
 import { restaurantDeliveryLabel } from '@/lib/restaurant-card-meta';
 import { restaurantPublicPath } from '@/lib/restaurant-url';
@@ -34,6 +35,13 @@ type Props = {
 
 export function RestaurantListCard({ restaurant, href }: Props) {
   const imageUrl = resolveImageUrl(restaurant.logoUrl);
+  const [step, setStep] = useState<'thumb' | 'media' | 'full'>('thumb');
+  const shown =
+    step === 'thumb'
+      ? thumbImageUrl(restaurant.logoUrl) ?? imageUrl
+      : step === 'media'
+        ? sizedImageUrl(restaurant.logoUrl, 320) ?? imageUrl
+        : imageUrl;
   const link = href ?? restaurantPublicPath(restaurant);
   const delivery = restaurantDeliveryLabel(restaurant);
   const minOrder =
@@ -53,7 +61,12 @@ export function RestaurantListCard({ restaurant, href }: Props) {
         {imageUrl ? (
           // Logos are small remote files; a plain img keeps the row simple.
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={imageUrl} alt="" className="h-full w-full object-cover" />
+          <img
+            src={shown ?? undefined}
+            alt=""
+            className="h-full w-full object-cover"
+            onError={() => setStep((current) => (current === 'thumb' ? 'media' : 'full'))}
+          />
         ) : (
           <div
             className={clsx(

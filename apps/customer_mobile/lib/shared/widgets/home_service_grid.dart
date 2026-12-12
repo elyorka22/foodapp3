@@ -37,13 +37,6 @@ class HomeServiceGrid extends ConsumerWidget {
       }
     }
 
-    // Stock pictures live in the app. Wait for saved card images so they
-    // are not flashed and then replaced.
-    final settingsReady = settingsAsync.hasValue || settingsAsync.hasError;
-    if ((typesAsync.isLoading && types.isEmpty) || !settingsReady) {
-      return const _GridSkeleton();
-    }
-
     String etaFor(BusinessTypeModel? type, String fallback) {
       final text = type?.description?.trim();
       if (text != null && text.isNotEmpty) return text;
@@ -110,36 +103,6 @@ class HomeServiceGrid extends ConsumerWidget {
                 Expanded(
                   child: _MoreServicesCard(back: back, front: front),
                 ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _GridSkeleton extends StatelessWidget {
-  const _GridSkeleton();
-
-  @override
-  Widget build(BuildContext context) {
-    final color = AppColors.background;
-    final radius = BorderRadius.circular(22);
-    return SizedBox(
-      height: HomeServiceGrid._gridHeight,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(child: DecoratedBox(decoration: BoxDecoration(color: color, borderRadius: radius))),
-          const SizedBox(width: HomeServiceGrid._gap),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: DecoratedBox(decoration: BoxDecoration(color: color, borderRadius: radius))),
-                const SizedBox(height: HomeServiceGrid._gap),
-                Expanded(child: DecoratedBox(decoration: BoxDecoration(color: color, borderRadius: radius))),
               ],
             ),
           ),

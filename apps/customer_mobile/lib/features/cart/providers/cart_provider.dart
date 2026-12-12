@@ -25,6 +25,10 @@ class CartNotifier extends Notifier<List<CartItemModel>> {
 
   String? get businessId => _businessId;
 
+  bool replacesCart(String businessId) {
+    return _businessId != null && _businessId != businessId && state.isNotEmpty;
+  }
+
   void addItem({
     required String productId,
     required String name,
@@ -34,9 +38,7 @@ class CartNotifier extends Notifier<List<CartItemModel>> {
     String? sizeId,
     int qty = 1,
   }) {
-    if (_businessId != null && _businessId != businessId) {
-      state = [];
-    }
+    if (replacesCart(businessId)) return;
     _businessId = businessId;
 
     final existing = state.where((i) => _sameLine(i, productId, sizeId)).firstOrNull;

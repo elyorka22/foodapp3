@@ -14,7 +14,7 @@ type CitySelectorProps = {
 };
 
 export function CitySelector({ className, light = false, onOpenChange }: CitySelectorProps) {
-  const { cities, selectedCity, selectCity, isLoading } = useSelectedCity();
+  const { cities, selectedCity, selectCity, isLoading, isError, reloadCities } = useSelectedCity();
   const [open, setOpen] = useState(false);
 
   const changeOpen = (next: boolean) => {
@@ -23,8 +23,25 @@ export function CitySelector({ className, light = false, onOpenChange }: CitySel
   };
   const centered = Boolean(className?.includes('home-city-center'));
 
-  const label = selectedCity?.name ?? uz.cityName;
+  const label = selectedCity?.name ?? (isError || isLoading ? uz.cityUnavailable : uz.cityName);
   const canPick = cities.length > 1;
+
+  if (isError && !canPick) {
+    return (
+      <button
+        type="button"
+        onClick={() => void reloadCities()}
+        className={clsx(
+          'truncate font-extrabold leading-tight tracking-tight',
+          light ? 'text-white' : 'text-zinc-900',
+          centered ? 'text-[22px]' : 'text-[26px]',
+          className,
+        )}
+      >
+        {label}
+      </button>
+    );
+  }
 
   if (isLoading || !canPick) {
     return (

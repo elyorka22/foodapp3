@@ -10,6 +10,7 @@ import '../../../shared/models/restaurant_model.dart';
 import '../../../shared/widgets/store_category_grid.dart';
 import 'local_shop_menu.dart';
 import '../../../shared/widgets/store_product_card.dart';
+import '../../cart/cart_replace.dart';
 import '../../cart/providers/cart_provider.dart';
 import '../../restaurants/providers/restaurants_provider.dart';
 
@@ -88,8 +89,11 @@ class _StoreMenuBodyState extends ConsumerState<_StoreMenuBody> {
   @override
   Widget build(BuildContext context) {
     final business = widget.business;
-    final productsAsync = ref.watch(restaurantProductsProvider(business.id));
-    final allProducts = business.products ?? productsAsync.value ?? [];
+    final embedded = business.products;
+    final productsAsync = embedded != null
+        ? null
+        : ref.watch(restaurantProductsProvider(business.id));
+    final allProducts = embedded ?? productsAsync?.value ?? const <ProductModel>[];
     final searched = _searched(allProducts);
     final categories = business.categories ?? [];
     final closed = business.isOpen == false;
@@ -367,7 +371,9 @@ class _StoreMenuBodyState extends ConsumerState<_StoreMenuBody> {
     );
   }
 
-  void _add(ProductModel p) {
+  Future<void> _add(ProductModel p) async {
+    if (!await confirmCartForBusiness(context, ref, widget.business.id)) return;
+    if (!mounted) return;
     ref.read(cartProvider.notifier).addItem(
           productId: p.id,
           name: p.name,

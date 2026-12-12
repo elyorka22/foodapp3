@@ -47,4 +47,24 @@ class FavoritesNotifier extends AsyncNotifier<List<FavoriteItem>> {
     ref.invalidateSelf();
     await future;
   }
+
+  Future<void> togglePlace(String businessId) async {
+    final current = List<FavoriteItem>.from(state.valueOrNull ?? []);
+    final exists = current.any((item) => item.isPlace && item.businessId == businessId);
+    if (exists) {
+      state = AsyncData(
+        current.where((item) => !(item.isPlace && item.businessId == businessId)).toList(),
+      );
+      try {
+        await ref.read(favoritesRepositoryProvider).removePlace(businessId);
+      } catch (error) {
+        state = AsyncData(current);
+        rethrow;
+      }
+      return;
+    }
+    await ref.read(favoritesRepositoryProvider).addPlace(businessId);
+    ref.invalidateSelf();
+    await future;
+  }
 }

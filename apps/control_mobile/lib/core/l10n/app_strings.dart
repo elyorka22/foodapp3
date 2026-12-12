@@ -175,6 +175,7 @@ abstract final class AppStrings {
   static const confirmRejectBusiness =
       'Biznesni rad etmoqchimisiz?';
   static const phoneLabel = 'Telefon';
+  static const orderComment = 'Izoh';
   static const nameLabel = 'Nomi';
   static const addressLabel = 'Manzil';
   static const addBusiness = 'Biznes qo‘shish';

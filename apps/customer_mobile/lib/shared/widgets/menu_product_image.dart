@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import '../../core/utils/image_url.dart';
 import '../../core/utils/menu_product_image_style.dart';
 
 class MenuProductImage extends StatefulWidget {
@@ -33,7 +34,9 @@ class _MenuProductImageState extends State<MenuProductImage> {
 
   void _resolveFit() {
     _detachListener();
-    final provider = CachedNetworkImageProvider(widget.imageUrl);
+    final provider = CachedNetworkImageProvider(
+      thumbImageUrl(widget.imageUrl) ?? widget.imageUrl,
+    );
     _stream = provider.resolve(const ImageConfiguration());
     _listener = ImageStreamListener((info, _) {
       if (!mounted) return;
@@ -67,10 +70,21 @@ class _MenuProductImageState extends State<MenuProductImage> {
     return ColoredBox(
       color: Colors.white,
       child: CachedNetworkImage(
-        imageUrl: widget.imageUrl,
+        imageUrl: thumbImageUrl(widget.imageUrl) ?? widget.imageUrl,
         fit: _fit,
         width: double.infinity,
         height: double.infinity,
+        memCacheWidth: 480,
+        errorWidget: (_, __, ___) => CachedNetworkImage(
+          imageUrl: displayImageUrl(widget.imageUrl, width: 480) ?? widget.imageUrl,
+          fit: _fit,
+          memCacheWidth: 480,
+          errorWidget: (_, __, ___) => CachedNetworkImage(
+            imageUrl: widget.imageUrl,
+            fit: _fit,
+            memCacheWidth: 480,
+          ),
+        ),
       ),
     );
   }

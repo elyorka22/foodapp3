@@ -47,7 +47,7 @@ export function StoreTypeDirectory({ type }: Props) {
           </Link>
           <div className="min-w-0 flex-1">
             <p className="truncate text-[13px] font-semibold text-zinc-500">
-              {selectedCity?.name ?? uz.cityName}
+              {selectedCity?.name ?? uz.cityUnavailable}
             </p>
             <h1 className="truncate text-[22px] font-extrabold tracking-tight text-zinc-900">
               {title}

@@ -36,6 +36,7 @@ class StaffOrderModel {
     this.deliveryFee = 0,
     this.discountAmount = 0,
     this.customerPhone,
+    this.customerComment,
     this.restaurantName,
     this.restaurantId,
     this.courierRequestedAt,
@@ -53,6 +54,7 @@ class StaffOrderModel {
   final num deliveryFee;
   final num discountAmount;
   final String? customerPhone;
+  final String? customerComment;
   final String? restaurantName;
   final String? restaurantId;
   final DateTime? courierRequestedAt;
@@ -140,6 +142,7 @@ class StaffOrderModel {
       deliveryFee: parseNum(json['deliveryFee']),
       discountAmount: parseNum(json['discountAmount']),
       customerPhone: guest?['phone'] as String?,
+      customerComment: guest?['comment'] as String?,
       restaurantName: restaurant?['name'] as String? ?? business?['name'] as String?,
       restaurantId: restaurant?['id'] as String? ?? business?['id'] as String?,
       courierRequestedAt: json['courierRequestedAt'] != null

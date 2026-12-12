@@ -5,7 +5,7 @@ import { clsx } from 'clsx';
 import { resolveImageUrl } from '@/lib/image-url';
 import { formatSum } from '@/lib/format-sum';
 import { uz } from '@/lib/uz';
-import { useCartStore } from '@/store/cart';
+import { addToCart as addLine, useCartStore } from '@/store/cart';
 import { MenuProductImage } from '@/components/restaurant/menu-product-image';
 import { ProductHeartButton } from '@/components/favorites/product-heart-button';
 import type { MenuProduct } from '@/components/restaurant/product-card';
@@ -39,7 +39,6 @@ export function StoreProductCard({
   const quantity = useCartStore(
     (s) => s.items.find((i) => i.productId === product.id)?.quantity ?? 0,
   );
-  const addItem = useCartStore((s) => s.addItem);
   const decrementItem = useCartStore((s) => s.decrementItem);
 
   const imageUrl = productImage(product);
@@ -56,7 +55,7 @@ export function StoreProductCard({
     e.preventDefault();
     e.stopPropagation();
     if (disabled) return;
-    addItem({
+    addLine({
       productId: product.id,
       name: product.name,
       price,

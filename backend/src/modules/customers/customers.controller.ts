@@ -121,6 +121,17 @@ export class CustomersController {
     return this.customers.addFavorite(customer.sub, dto);
   }
 
+  @Delete('me/favorites/place/:businessId')
+  @UseGuards(CustomerJwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Remove a saved place' })
+  removePlaceFavorite(
+    @CurrentCustomer() customer: CustomerJwtPayload,
+    @Param('businessId') businessId: string,
+  ) {
+    return this.customers.removePlaceFavorite(customer.sub, businessId);
+  }
+
   @Delete('me/favorites/:productId')
   @UseGuards(CustomerJwtAuthGuard)
   @ApiBearerAuth()

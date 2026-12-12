@@ -20,6 +20,16 @@ class _SplashPageState extends ConsumerState<SplashPage> {
   var _animationDone = false;
   var _navigated = false;
 
+  @override
+  void initState() {
+    super.initState();
+    _userFuture.then((user) {
+      if (user == null) return;
+      _animationDone = true;
+      _tryNavigate();
+    });
+  }
+
   Future<CustomerUserModel?> _loadUser() async {
     try {
       return await ref.read(authStateProvider.future).timeout(

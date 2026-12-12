@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -10,6 +9,7 @@ import '../../core/theme/app_typography.dart';
 import '../../core/utils/image_url.dart';
 import '../models/business_model.dart';
 import 'home_section_header.dart';
+import 'sized_net_image.dart';
 
 const _fallbacks = [
   Color(0xFF3F3F46),
@@ -118,11 +118,10 @@ class _PartnerCard extends StatelessWidget {
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: imageUrl != null
-                    ? CachedNetworkImage(
-                        imageUrl: imageUrl,
-                        fit: BoxFit.cover,
-                        errorWidget: (_, __, ___) =>
-                            _Fallback(name: store.name, index: index),
+                    ? SizedNetImage(
+                        url: imageUrl,
+                        logicalWidth: width,
+                        fallback: _Fallback(name: store.name, index: index),
                       )
                     : _Fallback(name: store.name, index: index),
               ),

@@ -113,6 +113,8 @@ class CourierOrderCard extends StatelessWidget {
             ),
           if (order.customerAddress != null && order.customerAddress!.trim().isNotEmpty)
             _InfoLine(icon: Icons.location_on_outlined, label: order.customerAddress!),
+          if (order.customerComment != null && order.customerComment!.trim().isNotEmpty)
+            _InfoLine(icon: Icons.chat_bubble_outline, label: order.customerComment!),
           const SizedBox(height: AppSpacing.md),
           if (_hasCustomerCoords)
             FoodAppButton(

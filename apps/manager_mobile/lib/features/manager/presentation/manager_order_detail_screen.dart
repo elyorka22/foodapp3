@@ -259,6 +259,12 @@ class _ManagerOrderDetailBody extends StatelessWidget {
           const SizedBox(height: 4),
           Text(order.restaurantName!, style: AppTypography.body),
         ],
+        if (order.customerComment != null && order.customerComment!.trim().isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.md),
+          Text(AppStrings.orderComment, style: AppTypography.caption),
+          const SizedBox(height: 4),
+          Text(order.customerComment!, style: AppTypography.body),
+        ],
         if (order.customerPhone != null) ...[
           const SizedBox(height: AppSpacing.md),
           Text(AppStrings.customerPhone, style: AppTypography.caption),

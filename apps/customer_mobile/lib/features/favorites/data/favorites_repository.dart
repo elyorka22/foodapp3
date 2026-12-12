@@ -34,6 +34,8 @@ class FavoriteItem {
   final String businessSlug;
   final String businessKind;
 
+  bool get isPlace => productId.isEmpty;
+
   factory FavoriteItem.fromJson(Map<String, dynamic> json) {
     final product = json['product'] is Map
         ? Map<String, dynamic>.from(json['product'] as Map)
@@ -44,7 +46,7 @@ class FavoriteItem {
     return FavoriteItem(
       productId: parseString(json['productId']) ?? '',
       businessId: parseString(json['businessId']) ?? '',
-      name: parseString(product['name']) ?? '',
+      name: parseString(product['name']) ?? parseString(business['name']) ?? '',
       price: parseNum(product['price']),
       comparePrice: product['comparePrice'] != null
           ? parseNum(product['comparePrice'])
@@ -87,6 +89,19 @@ class FavoritesRepository {
   Future<void> remove(String productId) async {
     await _dio.delete<Map<String, dynamic>>(
       '${ApiPaths.customerFavorites}/$productId',
+    );
+  }
+
+  Future<void> addPlace(String businessId) async {
+    await _dio.post<Map<String, dynamic>>(
+      ApiPaths.customerFavorites,
+      data: {'businessId': businessId},
+    );
+  }
+
+  Future<void> removePlace(String businessId) async {
+    await _dio.delete<Map<String, dynamic>>(
+      '${ApiPaths.customerFavorites}/place/$businessId',
     );
   }
 }

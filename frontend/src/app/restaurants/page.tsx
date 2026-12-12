@@ -1,6 +1,6 @@
 'use client';
 
-import { useDeferredValue, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowUp,
@@ -36,7 +36,17 @@ export default function RestaurantsPage() {
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
-  const deferredSearch = useDeferredValue(query.trim());
+  const [deferredSearch, setDeferredSearch] = useState('');
+
+  useEffect(() => {
+    const trimmed = query.trim();
+    if (trimmed.length < 2) {
+      setDeferredSearch('');
+      return;
+    }
+    const timer = window.setTimeout(() => setDeferredSearch(trimmed), 300);
+    return () => window.clearTimeout(timer);
+  }, [query]);
 
   const searching = deferredSearch.length > 0;
   const restaurantsQuery = useHomeRestaurants();

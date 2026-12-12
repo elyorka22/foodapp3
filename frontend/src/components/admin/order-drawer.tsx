@@ -154,6 +154,11 @@ export function OrderDrawer({
 
             <Section title="Delivery">
               <p className="text-sm">{data.address?.line1 ?? data.guestOrder?.deliveryAddress}</p>
+              {data.guestOrder?.comment ? (
+                <p className="mt-2 text-sm">
+                  Comment: <span className="font-medium">{data.guestOrder.comment}</span>
+                </p>
+              ) : null}
               {data.distanceKm != null && (
                 <p className="mt-2 text-sm">
                   Distance: <span className="font-medium">{Number(data.distanceKm)} km</span>

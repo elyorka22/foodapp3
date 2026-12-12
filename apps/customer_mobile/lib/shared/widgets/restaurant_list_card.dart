@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'sized_net_image.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/format_sum.dart';
@@ -127,12 +128,10 @@ class _Logo extends StatelessWidget {
         height: 95,
         child: resolved == null || resolved.isEmpty
             ? fallback
-            : Image.network(
-                resolved,
-                fit: BoxFit.cover,
-                width: 150,
-                height: 95,
-                errorBuilder: (_, __, ___) => fallback,
+            : SizedNetImage(
+                url: resolved,
+                logicalWidth: 150,
+                fallback: fallback,
               ),
       ),
     );

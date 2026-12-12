@@ -21,6 +21,10 @@ class CheckoutNotifier extends Notifier<CheckoutState> {
   @override
   CheckoutState build() => const CheckoutState();
 
+  void setComment(String value) {
+    state = state.copyWith(comment: value);
+  }
+
   void setPhone(String value) {
     final fullPhone = normalizePhone(value);
     if (!isValidUzPhone(fullPhone)) {
@@ -114,26 +118,92 @@ class CheckoutNotifier extends Notifier<CheckoutState> {
     } catch (_) {}
   }
 
+  bool _moved(double lat1, double lng1, double lat2, double lng2) {
+    return (lat1 - lat2).abs() > 0.002 || (lng1 - lng2).abs() > 0.002;
+  }
+
+  Future<void> _applyQuote(String businessId, double latitude, double longitude) async {
+    try {
+      final quote = await ref.read(ordersRepositoryProvider).fetchDeliveryQuote(
+            restaurantId: businessId,
+            latitude: latitude,
+            longitude: longitude,
+          );
+      state = state.copyWith(
+        lat: latitude,
+        lng: longitude,
+        deliveryFee: quote.deliveryFee,
+        billableDistanceKm: quote.billableDistanceKm,
+        deliveryLoading: false,
+        sendingLocation: false,
+        deliveryError: null,
+      );
+    } on DioException catch (e) {
+      final err = e.error;
+      final msg = err is ApiException ? err.message : e.message;
+      state = state.copyWith(
+        deliveryLoading: false,
+        sendingLocation: false,
+        deliveryError: msg ?? AppStrings.orderFailed,
+        error: msg ?? AppStrings.orderFailed,
+      );
+    } catch (_) {
+      state = state.copyWith(
+        deliveryLoading: false,
+        sendingLocation: false,
+        deliveryError: AppStrings.orderFailed,
+        error: AppStrings.orderFailed,
+      );
+    }
+  }
+
   Future<void> requestDeliveryQuote() async {
     final businessId = ref.read(cartProvider.notifier).businessId;
     if (businessId == null) return;
 
-    state = state.copyWith(
-      sendingLocation: true,
-      clearDelivery: true,
-      clearError: true,
-    );
+    final location = ref.read(locationServiceProvider);
+    final cached = location.readCached();
+    if (cached != null && cached.isValid) {
+      state = state.copyWith(
+        lat: cached.latitude,
+        lng: cached.longitude,
+        sendingLocation: false,
+        deliveryLoading: true,
+        clearError: true,
+      );
+      await _applyQuote(businessId, cached.latitude, cached.longitude);
+    } else {
+      state = state.copyWith(
+        sendingLocation: true,
+        clearDelivery: true,
+        clearError: true,
+      );
+    }
 
-    final result = await ref.read(locationServiceProvider).resolveForCheckout(
-          forceRefresh: true,
-        );
-
-    final loc = result.location;
+    final fresh = await location.resolveForCheckout(forceRefresh: true);
+    final loc = fresh.location;
     if (loc == null || !loc.isValid) {
+      if (state.deliveryFee == null) {
+        state = state.copyWith(
+          sendingLocation: false,
+          error: AppStrings.locationSendFailed,
+          deliveryError: AppStrings.locationSendFailed,
+        );
+      } else {
+        state = state.copyWith(sendingLocation: false);
+      }
+      return;
+    }
+
+    final samePlace = cached != null &&
+        cached.isValid &&
+        !_moved(cached.latitude, cached.longitude, loc.latitude, loc.longitude) &&
+        state.deliveryFee != null;
+    if (samePlace) {
       state = state.copyWith(
         sendingLocation: false,
-        error: AppStrings.locationSendFailed,
-        deliveryError: AppStrings.locationSendFailed,
+        lat: loc.latitude,
+        lng: loc.longitude,
       );
       return;
     }
@@ -144,34 +214,7 @@ class CheckoutNotifier extends Notifier<CheckoutState> {
       lng: loc.longitude,
       deliveryLoading: true,
     );
-
-    try {
-      final quote = await ref.read(ordersRepositoryProvider).fetchDeliveryQuote(
-            restaurantId: businessId,
-            latitude: loc.latitude,
-            longitude: loc.longitude,
-          );
-      state = state.copyWith(
-        deliveryFee: quote.deliveryFee,
-        billableDistanceKm: quote.billableDistanceKm,
-        deliveryLoading: false,
-        deliveryError: null,
-      );
-    } on DioException catch (e) {
-      final err = e.error;
-      final msg = err is ApiException ? err.message : e.message;
-      state = state.copyWith(
-        deliveryLoading: false,
-        deliveryError: msg ?? AppStrings.orderFailed,
-        error: msg ?? AppStrings.orderFailed,
-      );
-    } catch (_) {
-      state = state.copyWith(
-        deliveryLoading: false,
-        deliveryError: AppStrings.orderFailed,
-        error: AppStrings.orderFailed,
-      );
-    }
+    await _applyQuote(businessId, loc.latitude, loc.longitude);
   }
 
   Future<String?> submitOrder() async {
@@ -210,6 +253,7 @@ class CheckoutNotifier extends Notifier<CheckoutState> {
               latitude: latitude,
               longitude: longitude,
               fulfillment: 'delivery',
+              comment: state.comment.trim().isEmpty ? null : state.comment.trim(),
               customerId: customerId,
               deviceId: deviceId,
               promoCode: state.promoCode.trim().isEmpty ? null : state.promoCode.trim(),

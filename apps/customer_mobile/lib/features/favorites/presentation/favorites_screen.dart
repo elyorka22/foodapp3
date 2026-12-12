@@ -110,23 +110,25 @@ class _FavoriteRow extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
-                      item.businessName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 13,
+                    if (!item.isPlace) ...[
+                      Text(
+                        item.businessName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 13,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      formatSum(item.price),
-                      style: const TextStyle(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w700,
+                      const SizedBox(height: 4),
+                      Text(
+                        formatSum(item.price),
+                        style: const TextStyle(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),
@@ -135,10 +137,14 @@ class _FavoriteRow extends ConsumerWidget {
                   final user = ref.read(authStateProvider).valueOrNull;
                   if (user == null) return;
                   try {
-                    await ref.read(favoritesProvider.notifier).toggle(
-                          productId: item.productId,
-                          businessId: item.businessId,
-                        );
+                    if (item.isPlace) {
+                      await ref.read(favoritesProvider.notifier).togglePlace(item.businessId);
+                    } else {
+                      await ref.read(favoritesProvider.notifier).toggle(
+                            productId: item.productId,
+                            businessId: item.businessId,
+                          );
+                    }
                   } catch (_) {
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(

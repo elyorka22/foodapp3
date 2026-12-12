@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 
 /// Retries idempotent requests on transient network failures.
 class RetryInterceptor extends Interceptor {
-  RetryInterceptor(this._dio, {this.maxRetries = 2});
+  RetryInterceptor(this._dio, {this.maxRetries = 1});
 
   final Dio _dio;
   final int maxRetries;

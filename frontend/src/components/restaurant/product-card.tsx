@@ -7,7 +7,7 @@ import { clsx } from 'clsx';
 import { resolveImageUrl } from '@/lib/image-url';
 import { formatSum } from '@/lib/format-sum';
 import { uz } from '@/lib/uz';
-import { useCartStore } from '@/store/cart';
+import { addToCart as addLine, useCartStore } from '@/store/cart';
 import { MenuProductImage } from '@/components/restaurant/menu-product-image';
 
 export type MenuProduct = {
@@ -66,7 +66,6 @@ export function ProductCard({ product, restaurantId, restaurantName, disabled }:
         ? 0
         : s.items.find((i) => i.productId === product.id && !i.sizeId)?.quantity ?? 0,
   );
-  const addItem = useCartStore((s) => s.addItem);
   const decrementItem = useCartStore((s) => s.decrementItem);
 
   const imageUrl = productImage(product);
@@ -107,7 +106,7 @@ export function ProductCard({ product, restaurantId, restaurantName, disabled }:
       setSheetMode('size');
       return;
     }
-    addItem({
+    addLine({
       productId: product.id,
       name: product.name,
       price,
@@ -292,7 +291,7 @@ export function ProductCard({ product, restaurantId, restaurantName, disabled }:
               onClick={() => {
                 if (disabled) return;
                 if (sheetMode === 'info') {
-                  addItem(
+                  addLine(
                     {
                       productId: product.id,
                       name: product.name,
@@ -308,7 +307,7 @@ export function ProductCard({ product, restaurantId, restaurantName, disabled }:
                 }
                 const size = sizes.find((row) => row.id === pickedId) ?? sizes[0];
                 if (!size) return;
-                addItem(
+                addLine(
                   {
                     productId: product.id,
                     sizeId: size.id,

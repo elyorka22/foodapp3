@@ -1,6 +1,9 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+String encodeJson(Object? value) => jsonEncode(value);
 
 /// Last successful JSON responses, so a screen can open without waiting for the network.
 class JsonCache {
@@ -20,7 +23,8 @@ class JsonCache {
 
   Future<void> write(String key, Object? value) async {
     try {
-      await _prefs.setString('foodapp.cache.$key', jsonEncode(value));
+      final encoded = await compute(encodeJson, value);
+      await _prefs.setString('foodapp.cache.$key', encoded);
     } catch (_) {}
   }
 

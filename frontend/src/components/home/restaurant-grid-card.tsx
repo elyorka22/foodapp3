@@ -2,13 +2,12 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { Heart } from 'lucide-react';
+import { PlaceHeartButton } from '@/components/favorites/place-heart-button';
 import { clsx } from 'clsx';
 import { resolveImageUrl } from '@/lib/image-url';
 import { categoryImageStyle } from '@/lib/category-image-style';
 import { restaurantDeliveryLabel } from '@/lib/restaurant-card-meta';
 import { restaurantPublicPath } from '@/lib/restaurant-url';
-import { uz } from '@/lib/uz';
 import type { HomeRestaurant } from '@/hooks/use-home-data';
 
 const FALLBACK_BACKGROUNDS = [
@@ -81,17 +80,11 @@ export function RestaurantGridCard({
           </h3>
         </div>
 
-        <button
-          type="button"
-          className="absolute bottom-2.5 left-2.5 flex h-[34px] w-[34px] items-center justify-center rounded-full bg-white/25 text-white shadow-sm backdrop-blur-md transition group-hover:bg-white/35"
-          aria-label={uz.favoritesAria}
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-          }}
-        >
-          <Heart size={17} strokeWidth={2} />
-        </button>
+        <PlaceHeartButton
+          businessId={restaurant.id}
+          light
+          className="absolute bottom-2.5 left-2.5"
+        />
 
         <span className="absolute bottom-2.5 right-2.5 rounded-full bg-primary px-2.5 py-1.5 text-[12px] font-extrabold text-white shadow-[0_3px_12px_rgba(0,0,0,0.35)]">
           {delivery}

@@ -1,10 +1,11 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsUUID } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsOptional, IsUUID } from 'class-validator';
 
 export class SaveFavoriteDto {
-  @ApiProperty()
+  @ApiPropertyOptional({ description: 'Omit to save the whole place' })
+  @IsOptional()
   @IsUUID()
-  productId: string;
+  productId?: string;
 
   @ApiProperty()
   @IsUUID()

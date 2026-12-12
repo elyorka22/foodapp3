@@ -12,6 +12,7 @@ import '../../../shared/widgets/menu_product_card.dart';
 import '../../../shared/widgets/product_info_sheet.dart';
 import '../../../shared/widgets/product_size_sheet.dart';
 import '../../../shared/widgets/restaurant_category_tabs.dart';
+import '../../cart/cart_replace.dart';
 import '../../cart/providers/cart_provider.dart';
 import '../../restaurants/providers/restaurants_provider.dart';
 
@@ -49,11 +50,11 @@ class _LocalShopMenuState extends ConsumerState<LocalShopMenu> {
   @override
   Widget build(BuildContext context) {
     final business = widget.business;
-    final productsAsync = ref.watch(restaurantProductsProvider(business.id));
-    final embedded = business.products ?? const <ProductModel>[];
-    final allProducts = embedded.isNotEmpty
-        ? embedded
-        : (productsAsync.value ?? const <ProductModel>[]);
+    final embedded = business.products;
+    final productsAsync = embedded != null
+        ? null
+        : ref.watch(restaurantProductsProvider(business.id));
+    final allProducts = embedded ?? productsAsync?.value ?? const <ProductModel>[];
     final categories = _sortedCategories();
     final showChips = categories.length >= 2;
     final products = _productsFor(allProducts, categories);
@@ -288,9 +289,11 @@ class _LocalShopMenuState extends ConsumerState<LocalShopMenu> {
     return note != null && note.isNotEmpty;
   }
 
-  void _openDetails(ProductModel product) {
+  Future<void> _openDetails(ProductModel product) async {
+    if (!await confirmCartForBusiness(context, ref, widget.business.id)) return;
+    if (!mounted) return;
     if (product.sizes.length >= 2) {
-      _add(product);
+      _add(product, alreadyConfirmed: true);
       return;
     }
     openProductInfoSheet(
@@ -310,7 +313,11 @@ class _LocalShopMenuState extends ConsumerState<LocalShopMenu> {
     );
   }
 
-  void _add(ProductModel product) {
+  Future<void> _add(ProductModel product, {bool alreadyConfirmed = false}) async {
+    if (!alreadyConfirmed) {
+      if (!await confirmCartForBusiness(context, ref, widget.business.id)) return;
+      if (!mounted) return;
+    }
     if (product.sizes.length >= 2) {
       openProductSizeSheet(
         context: context,

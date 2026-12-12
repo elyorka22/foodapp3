@@ -123,6 +123,13 @@ class NewOrderIncomingCard extends StatelessWidget {
                         ),
                       if (extra > 0)
                         Text('+$extra ta yana', style: AppTypography.bodySmall),
+                      if (order.customerComment != null &&
+                          order.customerComment!.trim().isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        Text(AppStrings.orderComment, style: AppTypography.caption),
+                        const SizedBox(height: 2),
+                        Text(order.customerComment!, style: AppTypography.body),
+                      ],
                       const SizedBox(height: 12),
                       FoodAppButton(
                         label: AppStrings.acceptOrder,

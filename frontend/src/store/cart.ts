@@ -37,8 +37,7 @@ export const useCartStore = create<CartState>()(
       items: [],
       addItem: (item, qty = 1) => {
         const state = get();
-        if (state.restaurantId && state.restaurantId !== item.restaurantId) {
-          set({ restaurantId: item.restaurantId, items: [{ ...item, quantity: qty }] });
+        if (state.restaurantId && state.restaurantId !== item.restaurantId && state.items.length > 0) {
           return;
         }
         const existing = state.items.find((i) => sameLine(i, item.productId, item.sizeId));
@@ -77,3 +76,19 @@ export const useCartStore = create<CartState>()(
     { name: 'food-cart' },
   ),
 );
+
+export function addToCart(item: Omit<CartItem, 'quantity'>, qty = 1) {
+  const cart = useCartStore.getState();
+  if (
+    cart.restaurantId &&
+    cart.restaurantId !== item.restaurantId &&
+    cart.items.length > 0
+  ) {
+    const ok = window.confirm(
+      "Savatda boshqa joydan taomlar bor. Yangi joy qo'shilsa, eski savat o'chadi.",
+    );
+    if (!ok) return;
+    cart.clear();
+  }
+  cart.addItem(item, qty);
+}

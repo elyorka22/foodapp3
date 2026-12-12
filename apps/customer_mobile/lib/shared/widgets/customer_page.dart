@@ -92,6 +92,7 @@ class CustomerTextField extends StatelessWidget {
     this.maxLines = 1,
     this.maxLength,
     this.textCapitalization = TextCapitalization.none,
+    this.onChanged,
   });
 
   final TextEditingController controller;
@@ -100,6 +101,7 @@ class CustomerTextField extends StatelessWidget {
   final int maxLines;
   final int? maxLength;
   final TextCapitalization textCapitalization;
+  final ValueChanged<String>? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -109,6 +111,7 @@ class CustomerTextField extends StatelessWidget {
       maxLines: maxLines,
       maxLength: maxLength,
       textCapitalization: textCapitalization,
+      onChanged: onChanged,
       style: AppTypography.body,
       decoration: InputDecoration(
         hintText: placeholder,
@@ -124,6 +127,7 @@ class CustomerTextField extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: Color(0xFFE4E4E7)),
         ),
+        counterText: maxLength == null ? null : '',
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: AppColors.primary, width: 1.5),

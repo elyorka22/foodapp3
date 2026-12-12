@@ -256,7 +256,7 @@ export class ProductsService {
   }) {
     const search = params.search.trim();
     const page = params.page ?? 1;
-    const limit = Math.min(params.limit ?? 40, 48);
+    const limit = Math.min(params.limit ?? 20, 20);
     const skip = (page - 1) * limit;
     const vertical = businessWhereForVertical('restaurant');
     const cityWhere = businessWhereForCity({ citySlug: params.city });

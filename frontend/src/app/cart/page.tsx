@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useCartStore } from '@/store/cart';
+import { useCheckoutStore } from '@/store/checkout';
 import { EmptyState } from '@/components/ui/empty-state';
 import { CheckoutProductCard } from '@/components/checkout/checkout-product-card';
 import { CheckoutDualActionBar } from '@/components/checkout/checkout-dual-action-bar';
@@ -15,6 +16,8 @@ import { useActiveOrder } from '@/hooks/use-active-order';
 
 export default function CartPage() {
   const { items, total, addItem, decrementItem, removeItem } = useCartStore();
+  const comment = useCheckoutStore((s) => s.comment);
+  const setComment = useCheckoutStore((s) => s.setComment);
   const { clearAll, goToDetails } = useCheckoutFlow();
   const { isActive: hasActiveOrder } = useActiveOrder();
 
@@ -83,6 +86,15 @@ export default function CartPage() {
               <span className="text-[20px] font-bold text-zinc-900">{formatSum(total())}</span>
             </div>
           </div>
+
+          <textarea
+            value={comment}
+            rows={3}
+            maxLength={500}
+            placeholder={uz.commentOptional}
+            onChange={(event) => setComment(event.target.value)}
+            className="w-full rounded-[22px] border border-zinc-200 bg-white px-4 py-3 text-[15px] text-zinc-900 outline-none focus:border-zinc-400"
+          />
         </div>
       </main>
 

@@ -5,7 +5,7 @@ class SplashScreen extends StatefulWidget {
   const SplashScreen({
     super.key,
     this.onAnimationComplete,
-    this.duration = const Duration(milliseconds: 1200),
+    this.duration = const Duration(milliseconds: 400),
     this.brandLabel = 'FoodApp',
   });
 

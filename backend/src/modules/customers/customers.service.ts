@@ -234,8 +234,8 @@ export class CustomersService {
     const rows = await this.prisma.customerFavorite.findMany({
       where: {
         customerId,
-        product: { deletedAt: null },
         business: { deletedAt: null, isActive: true },
+        OR: [{ productId: null }, { product: { deletedAt: null } }],
       },
       orderBy: { createdAt: 'desc' },
       include: {
@@ -251,6 +251,15 @@ export class CustomersService {
 
     return {
       items: rows.map((row) => {
+        if (!row.product) {
+          return {
+            id: row.id,
+            productId: null,
+            businessId: row.businessId,
+            product: null,
+            business: row.business,
+          };
+        }
         const offer = row.product.offers.find((item) => item.businessId === row.businessId);
         const price = offer?.price ?? row.product.price;
         const comparePrice = offer?.comparePrice ?? row.product.comparePrice;
@@ -276,6 +285,9 @@ export class CustomersService {
   }
 
   async addFavorite(customerId: string, dto: SaveFavoriteDto) {
+    if (!dto.productId) {
+      return this.addPlaceFavorite(customerId, dto.businessId);
+    }
     const product = await this.prisma.product.findFirst({
       where: { id: dto.productId, deletedAt: null },
     });
@@ -300,9 +312,33 @@ export class CustomersService {
     return { id: saved.id, productId: saved.productId, businessId: saved.businessId };
   }
 
+  async addPlaceFavorite(customerId: string, businessId: string) {
+    const business = await this.prisma.business.findFirst({
+      where: { id: businessId, deletedAt: null, isActive: true },
+    });
+    if (!business) throw new NotFoundException('Joy topilmadi');
+    const existing = await this.prisma.customerFavorite.findFirst({
+      where: { customerId, businessId, productId: null },
+    });
+    if (existing) {
+      return { id: existing.id, productId: null, businessId };
+    }
+    const saved = await this.prisma.customerFavorite.create({
+      data: { customerId, businessId, productId: null },
+    });
+    return { id: saved.id, productId: null, businessId: saved.businessId };
+  }
+
   async removeFavorite(customerId: string, productId: string) {
     await this.prisma.customerFavorite.deleteMany({
       where: { customerId, productId },
+    });
+    return { ok: true };
+  }
+
+  async removePlaceFavorite(customerId: string, businessId: string) {
+    await this.prisma.customerFavorite.deleteMany({
+      where: { customerId, businessId, productId: null },
     });
     return { ok: true };
   }

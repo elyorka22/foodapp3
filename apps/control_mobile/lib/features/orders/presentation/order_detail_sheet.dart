@@ -142,6 +142,7 @@ class _OrderDetailSheetState extends ConsumerState<OrderDetailSheet> {
         const SizedBox(height: 12),
         _infoRow(AppStrings.navBusinesses, _order.businessName),
         _infoRow(AppStrings.phoneLabel, _order.customerPhone),
+        _infoRow(AppStrings.orderComment, _order.customerComment),
         _infoRow(AppStrings.navCouriers, _order.courierName),
         if (_order.createdAt != null)
           _infoRow('Vaqt', formatDateTime(_order.createdAt)),

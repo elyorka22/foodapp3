@@ -2,7 +2,7 @@ import { api } from '@/lib/api';
 
 export type FavoriteItem = {
   id: string;
-  productId: string;
+  productId: string | null;
   businessId: string;
   product: {
     id: string;
@@ -13,7 +13,7 @@ export type FavoriteItem = {
     description?: string | null;
     imageUrl?: string | null;
     isAvailable?: boolean;
-  };
+  } | null;
   business: {
     id: string;
     name: string;
@@ -28,7 +28,7 @@ export function listFavorites(token: string) {
 
 export function addFavorite(
   token: string,
-  body: { productId: string; businessId: string },
+  body: { productId?: string; businessId: string },
 ) {
   return api('/customers/me/favorites', {
     method: 'POST',
@@ -39,6 +39,13 @@ export function addFavorite(
 
 export function removeFavorite(token: string, productId: string) {
   return api(`/customers/me/favorites/${productId}`, {
+    method: 'DELETE',
+    token,
+  });
+}
+
+export function removePlaceFavorite(token: string, businessId: string) {
+  return api(`/customers/me/favorites/place/${businessId}`, {
     method: 'DELETE',
     token,
   });

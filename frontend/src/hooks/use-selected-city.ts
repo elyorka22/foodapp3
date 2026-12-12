@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { getSelectedCitySlug, setSelectedCitySlug } from '@/lib/city-selection';
+import { getSelectedCityName, getSelectedCitySlug, setSelectedCitySlug } from '@/lib/city-selection';
 import { useCities, type City } from '@/hooks/use-cities';
 
 function pickDefaultCity(cities: City[]): City | null {
@@ -27,24 +27,28 @@ export function useSelectedCity() {
     const initial = pickDefaultCity(cities);
     if (initial) {
       setSelectedSlugState(initial.slug);
-      if (!getSelectedCitySlug()) {
-        setSelectedCitySlug(initial.slug);
-      }
+      setSelectedCitySlug(initial.slug, initial.name);
     }
   }, [cities]);
 
   const selectedCity = useMemo(() => {
-    if (!cities.length) return null;
     const slug = selectedSlug ?? getSelectedCitySlug();
-    if (slug) {
-      const match = cities.find((c) => c.slug === slug);
-      if (match) return match;
+    if (cities.length) {
+      if (slug) {
+        const match = cities.find((c) => c.slug === slug);
+        if (match) return match;
+      }
+      return pickDefaultCity(cities);
     }
-    return pickDefaultCity(cities);
+    const savedName = getSelectedCityName();
+    if (slug && savedName) {
+      return { id: '', name: savedName, slug, isDefault: false, sortOrder: 0 };
+    }
+    return null;
   }, [cities, selectedSlug]);
 
   const selectCity = useCallback((city: City) => {
-    setSelectedCitySlug(city.slug);
+    setSelectedCitySlug(city.slug, city.name);
     setSelectedSlugState(city.slug);
   }, []);
 
@@ -54,5 +58,6 @@ export function useSelectedCity() {
     selectCity,
     isLoading: citiesQuery.isLoading,
     isError: citiesQuery.isError,
+    reloadCities: () => citiesQuery.refetch(),
   };
 }

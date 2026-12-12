@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
@@ -6,6 +5,8 @@ import '../../core/utils/image_framing.dart';
 import '../../core/utils/image_url.dart';
 import '../../core/utils/restaurant_card_meta.dart';
 import '../../shared/models/restaurant_model.dart';
+import 'place_favorite_button.dart';
+import 'sized_net_image.dart';
 
 /// Full-bleed restaurant tile for 2-column home grids (image + overlay title + time pill).
 class FoodAppRestaurantCard extends StatelessWidget {
@@ -61,22 +62,9 @@ class FoodAppRestaurantCard extends StatelessWidget {
                 Positioned(
                   left: 10,
                   bottom: 10,
-                  child: Material(
-                    color: Colors.white.withValues(alpha: 0.22),
-                    shape: const CircleBorder(),
-                    child: InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: () {},
-                      child: const SizedBox(
-                        width: 34,
-                        height: 34,
-                        child: Icon(
-                          Icons.favorite_border_rounded,
-                          size: 18,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
+                  child: PlaceFavoriteButton(
+                    businessId: restaurant.id,
+                    onCover: true,
                   ),
                 ),
                 Positioned(
@@ -114,22 +102,20 @@ class FoodAppRestaurantCard extends StatelessWidget {
   }
 
   Widget _cover() {
-    final resolved = resolveImageUrl(restaurant.coverUrl ?? restaurant.logoUrl);
-    if (resolved != null && resolved.isNotEmpty) {
+    final cover = restaurant.coverUrl ?? restaurant.logoUrl;
+    if (resolveImageUrl(cover) != null) {
       return applyImageFraming(
         imageScale: restaurant.coverScale,
         imagePositionX: restaurant.coverPositionX,
         imagePositionY: restaurant.coverPositionY,
-        child: CachedNetworkImage(
-          imageUrl: resolved,
-          fit: BoxFit.cover,
-          width: double.infinity,
-          height: double.infinity,
+        child: SizedNetImage(
+          url: cover,
+          logicalWidth: 280,
           alignment: Alignment(
             ((restaurant.coverPositionX ?? 50) / 50) - 1,
             ((restaurant.coverPositionY ?? 50) / 50) - 1,
           ),
-          errorWidget: (_, __, ___) => _placeholder(),
+          fallback: _placeholder(),
         ),
       );
     }

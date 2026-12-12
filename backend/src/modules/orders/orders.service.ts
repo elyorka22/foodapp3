@@ -270,6 +270,7 @@ export class OrdersService {
       await this.customers.assertCustomerCanOrder(dto.customerId);
     }
 
+    const note = dto.comment?.trim() || null;
     const orderNumber = generateOrderNumber();
     const trackingToken = generateTrackingToken();
     const deliveryAddress = isPickup
@@ -290,9 +291,8 @@ export class OrdersService {
           latitude: customerLat,
           longitude: customerLng,
           comment: isPickup
-            ? [dto.comment?.trim(), 'Fulfillment: pickup'].filter(Boolean).join(' · ') ||
-              'Fulfillment: pickup'
-            : dto.comment,
+            ? [note, 'Fulfillment: pickup'].filter(Boolean).join(' · ') || 'Fulfillment: pickup'
+            : note,
         },
       });
 
@@ -322,7 +322,7 @@ export class OrdersService {
               line1: deliveryAddress,
               latitude: dto.latitude,
               longitude: dto.longitude,
-              notes: dto.comment,
+              notes: note,
             },
           },
         },

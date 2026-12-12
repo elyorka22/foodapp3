@@ -12,9 +12,11 @@ import '../../../shared/models/restaurant_model.dart';
 import '../../../shared/widgets/banner_slot_carousel.dart';
 import '../../../shared/widgets/circle_icon_button.dart';
 import '../../../shared/widgets/menu_product_card.dart';
+import '../../../shared/widgets/place_favorite_button.dart';
 import '../../../shared/widgets/product_info_sheet.dart';
 import '../../../shared/widgets/product_size_sheet.dart';
 import '../../../shared/widgets/restaurant_category_tabs.dart';
+import '../../cart/cart_replace.dart';
 import '../../cart/providers/cart_provider.dart';
 import '../providers/dish_categories_provider.dart';
 import '../providers/restaurants_provider.dart';
@@ -170,7 +172,10 @@ class _RestaurantDetailBodyState extends ConsumerState<_RestaurantDetailBody> {
   @override
   Widget build(BuildContext context) {
     final restaurant = widget.restaurant;
-    final productsAsync = ref.watch(restaurantProductsProvider(restaurant.id));
+    final embedded = restaurant.products;
+    final productsAsync = embedded != null
+        ? null
+        : ref.watch(restaurantProductsProvider(restaurant.id));
     final bannersAsync = ref.watch(bannersProvider);
     final controlCategories =
         ref.watch(dishCategoriesProvider).valueOrNull;
@@ -179,7 +184,7 @@ class _RestaurantDetailBodyState extends ConsumerState<_RestaurantDetailBody> {
       controlCategories,
     );
     final allProducts = _productsInCategoryOrder(
-      restaurant.products ?? productsAsync.value ?? [],
+      embedded ?? productsAsync?.value ?? const <ProductModel>[],
       categories,
     );
     final products = _filterProducts(allProducts);
@@ -235,10 +240,7 @@ class _RestaurantDetailBodyState extends ConsumerState<_RestaurantDetailBody> {
                           }),
                         ),
                         const SizedBox(width: AppSpacing.sm),
-                        CircleIconButton(
-                          icon: Icons.favorite_border_rounded,
-                          onTap: () {},
-                        ),
+                        PlaceFavoriteButton(businessId: restaurant.id),
                       ],
                     ),
                     if (_searchOpen) ...[
@@ -391,9 +393,11 @@ class _RestaurantDetailBodyState extends ConsumerState<_RestaurantDetailBody> {
     return note != null && note.isNotEmpty;
   }
 
-  void _openDetails(WidgetRef ref, ProductModel p) {
+  Future<void> _openDetails(WidgetRef ref, ProductModel p) async {
+    if (!await confirmCartForBusiness(context, ref, widget.restaurant.id)) return;
+    if (!mounted) return;
     if (p.sizes.length >= 2) {
-      _add(ref, p);
+      _add(ref, p, alreadyConfirmed: true);
       return;
     }
     openProductInfoSheet(
@@ -413,7 +417,11 @@ class _RestaurantDetailBodyState extends ConsumerState<_RestaurantDetailBody> {
     );
   }
 
-  void _add(WidgetRef ref, ProductModel p) {
+  Future<void> _add(WidgetRef ref, ProductModel p, {bool alreadyConfirmed = false}) async {
+    if (!alreadyConfirmed) {
+      if (!await confirmCartForBusiness(context, ref, widget.restaurant.id)) return;
+      if (!mounted) return;
+    }
     if (p.sizes.length >= 2) {
       openProductSizeSheet(
         context: context,

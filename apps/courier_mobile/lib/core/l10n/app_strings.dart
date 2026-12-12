@@ -27,6 +27,7 @@ abstract final class AppStrings {
   static const rejectOrder = 'Rad etish';
   static const acceptOrder = 'Qabul qilish';
   static const customerAddressLabel = 'Mijoz manzili';
+  static const orderComment = 'Izoh';
   static const approxWeight = "Taxminan 2 kg";
   static const cashPayment = 'Naqd';
   static const youEarned = 'Siz topdingiz';
