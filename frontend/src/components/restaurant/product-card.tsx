@@ -57,7 +57,7 @@ function discountAmount(price: number, compare: number): number | null {
 export function ProductCard({ product, restaurantId, restaurantName, disabled }: Props) {
   const sizes = (product.sizes ?? []).filter((size) => size.id && size.label);
   const chooseSize = sizes.length >= 2;
-  const [sheetOpen, setSheetOpen] = useState(false);
+  const [sheetMode, setSheetMode] = useState<'size' | 'info' | null>(null);
   const [pickedId, setPickedId] = useState(sizes[0]?.id ?? '');
   const [sheetQty, setSheetQty] = useState(1);
   const quantity = useCartStore(
@@ -82,6 +82,20 @@ export function ProductCard({ product, restaurantId, restaurantName, disabled }:
   const hasDiscount = compare != null && compare > price;
   const discount = hasDiscount ? discountAmount(price, compare!) : null;
   const weight = parseWeight(product.description);
+  const note = product.description?.trim() ?? '';
+  const canOpenDetails = chooseSize || note.length > 0;
+
+  const openDetails = () => {
+    if (chooseSize) {
+      setPickedId(sizes[0]?.id ?? '');
+      setSheetQty(1);
+      setSheetMode('size');
+      return;
+    }
+    if (!note) return;
+    setSheetQty(1);
+    setSheetMode('info');
+  };
 
   const addToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -90,7 +104,7 @@ export function ProductCard({ product, restaurantId, restaurantName, disabled }:
     if (chooseSize) {
       setPickedId(sizes[0]?.id ?? '');
       setSheetQty(1);
-      setSheetOpen(true);
+      setSheetMode('size');
       return;
     }
     addItem({
@@ -174,42 +188,58 @@ export function ProductCard({ product, restaurantId, restaurantName, disabled }:
         )}
       </div>
 
-      <div className="mt-2 rounded-2xl bg-zinc-200/80 px-2.5 py-2">
-        <h3 className="line-clamp-2 text-[15px] font-extrabold leading-tight text-zinc-900">
-          {product.name}
-        </h3>
-        {weight ? (
-          <p className="mt-0.5 text-xs text-zinc-500">{weight}</p>
-        ) : product.description?.trim() ? (
-          <p className="mt-0.5 line-clamp-2 text-xs leading-snug text-zinc-500">
-            {product.description.trim()}
-          </p>
-        ) : null}
-        <p className="mt-1 text-[15px] font-extrabold leading-tight text-zinc-900">
-          {chooseSize ? `${formatSum(price)} ${uz.priceFrom}` : formatSum(price)}
-          {product.saleUnit && product.saleUnit !== 'dona' ? (
-            <span className="ml-1 text-[12px] font-medium text-zinc-500">/ {product.saleUnit}</span>
-          ) : null}
-        </p>
-        {hasDiscount && (
-          <p className="text-[13px] text-orange-500 line-through">{formatSum(compare!)}</p>
-        )}
-      </div>
-      {sheetOpen ? (
+      {canOpenDetails ? (
+        <button
+          type="button"
+          onClick={openDetails}
+          className="mt-2 w-full rounded-2xl bg-zinc-200/80 px-2.5 py-2 text-left"
+        >
+          <CardText
+            name={product.name}
+            weight={weight}
+            note={note}
+            priceLabel={chooseSize ? `${formatSum(price)} ${uz.priceFrom}` : formatSum(price)}
+            saleUnit={product.saleUnit}
+            hasDiscount={hasDiscount}
+            compare={compare}
+          />
+        </button>
+      ) : (
+        <div className="mt-2 rounded-2xl bg-zinc-200/80 px-2.5 py-2">
+          <CardText
+            name={product.name}
+            weight={weight}
+            note={note}
+            priceLabel={chooseSize ? `${formatSum(price)} ${uz.priceFrom}` : formatSum(price)}
+            saleUnit={product.saleUnit}
+            hasDiscount={hasDiscount}
+            compare={compare}
+          />
+        </div>
+      )}
+      {sheetMode ? (
         <div
           className="fixed inset-0 z-50 flex items-end justify-center bg-black/40"
-          onClick={() => setSheetOpen(false)}
+          onClick={() => setSheetMode(null)}
         >
           <div
             className="w-full max-w-lg rounded-t-3xl bg-white p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]"
             onClick={(event) => event.stopPropagation()}
           >
             <h3 className="text-lg font-extrabold text-zinc-900">{product.name}</h3>
-            {product.description?.trim() ? (
-              <p className="mt-1 text-sm text-zinc-500">{product.description.trim()}</p>
+            {note ? <p className="mt-1 text-sm text-zinc-500">{note}</p> : null}
+            {sheetMode === 'info' ? (
+              <p className="mt-4 text-sm font-bold text-zinc-900">
+                {formatSum(price * sheetQty)}
+                {hasDiscount && compare != null ? (
+                  <span className="ml-2 text-[13px] font-medium text-orange-500 line-through">
+                    {formatSum(compare * sheetQty)}
+                  </span>
+                ) : null}
+              </p>
             ) : null}
-            <p className="mt-4 text-sm font-semibold text-zinc-900">{uz.chooseSize}</p>
-            <div className="mt-2 flex flex-wrap gap-2">
+            {sheetMode === 'size' ? (
+            <div className="mt-4 flex flex-wrap gap-2">
               {sizes.map((size) => {
                 const selected = size.id === pickedId;
                 return (
@@ -235,6 +265,7 @@ export function ProductCard({ product, restaurantId, restaurantName, disabled }:
                 );
               })}
             </div>
+            ) : null}
             <div className="mt-4 flex items-center gap-3">
               <button
                 type="button"
@@ -257,7 +288,24 @@ export function ProductCard({ product, restaurantId, restaurantName, disabled }:
             <button
               type="button"
               className="mt-4 w-full rounded-2xl bg-zinc-900 py-3 text-base font-bold text-white"
+              disabled={disabled}
               onClick={() => {
+                if (disabled) return;
+                if (sheetMode === 'info') {
+                  addItem(
+                    {
+                      productId: product.id,
+                      name: product.name,
+                      price,
+                      restaurantId,
+                      imageUrl: imageUrl ?? null,
+                      restaurantName: restaurantName ?? null,
+                    },
+                    sheetQty,
+                  );
+                  setSheetMode(null);
+                  return;
+                }
                 const size = sizes.find((row) => row.id === pickedId) ?? sizes[0];
                 if (!size) return;
                 addItem(
@@ -272,7 +320,7 @@ export function ProductCard({ product, restaurantId, restaurantName, disabled }:
                   },
                   sheetQty,
                 );
-                setSheetOpen(false);
+                setSheetMode(null);
               }}
             >
               {uz.addToCart}
@@ -281,5 +329,43 @@ export function ProductCard({ product, restaurantId, restaurantName, disabled }:
         </div>
       ) : null}
     </article>
+  );
+}
+
+function CardText({
+  name,
+  weight,
+  note,
+  priceLabel,
+  saleUnit,
+  hasDiscount,
+  compare,
+}: {
+  name: string;
+  weight: string | null;
+  note: string;
+  priceLabel: string;
+  saleUnit?: string | null;
+  hasDiscount: boolean;
+  compare: number | null;
+}) {
+  return (
+    <>
+      <p className="line-clamp-2 text-[15px] font-extrabold leading-tight text-zinc-900">{name}</p>
+      {weight ? (
+        <p className="mt-0.5 text-xs text-zinc-500">{weight}</p>
+      ) : note ? (
+        <p className="mt-0.5 line-clamp-1 text-xs leading-snug text-zinc-500">{note}</p>
+      ) : null}
+      <p className="mt-1 text-[15px] font-extrabold leading-tight text-zinc-900">
+        {priceLabel}
+        {saleUnit && saleUnit !== 'dona' ? (
+          <span className="ml-1 text-[12px] font-medium text-zinc-500">/ {saleUnit}</span>
+        ) : null}
+      </p>
+      {hasDiscount && compare != null ? (
+        <p className="text-[13px] text-orange-500 line-through">{formatSum(compare)}</p>
+      ) : null}
+    </>
   );
 }

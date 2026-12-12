@@ -74,8 +74,6 @@ class _ProductSizePickerState extends State<ProductSizePicker> {
               style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
             ),
           ),
-        Text(AppStrings.chooseSize, style: AppTypography.subtitle),
-        const SizedBox(height: AppSpacing.sm),
         Wrap(
           spacing: 8,
           runSpacing: 8,

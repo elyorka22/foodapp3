@@ -11,6 +11,7 @@ import '../../../shared/models/restaurant_model.dart';
 import '../../../shared/widgets/banner_slot_carousel.dart';
 import '../../../shared/widgets/circle_icon_button.dart';
 import '../../../shared/widgets/menu_product_card.dart';
+import '../../../shared/widgets/product_info_sheet.dart';
 import '../../../shared/widgets/product_size_sheet.dart';
 import '../../../shared/widgets/restaurant_category_tabs.dart';
 import '../../cart/providers/cart_provider.dart';
@@ -302,6 +303,7 @@ class _RestaurantDetailBodyState extends ConsumerState<_RestaurantDetailBody> {
       businessId: widget.restaurant.id,
       onAdd: () => _add(ref, p),
       onRemove: () => ref.read(cartProvider.notifier).decrement(p.id),
+      onOpenDetails: _canOpenDetails(p) ? () => _openDetails(ref, p) : null,
     );
   }
 
@@ -322,6 +324,34 @@ class _RestaurantDetailBodyState extends ConsumerState<_RestaurantDetailBody> {
       );
     }
     return rows;
+  }
+
+  bool _canOpenDetails(ProductModel p) {
+    if (p.sizes.length >= 2) return true;
+    final note = p.description?.trim();
+    return note != null && note.isNotEmpty;
+  }
+
+  void _openDetails(WidgetRef ref, ProductModel p) {
+    if (p.sizes.length >= 2) {
+      _add(ref, p);
+      return;
+    }
+    openProductInfoSheet(
+      context: context,
+      product: p,
+      disabled: widget.restaurant.isOpen == false,
+      onAdd: (quantity) {
+        ref.read(cartProvider.notifier).addItem(
+              productId: p.id,
+              name: p.name,
+              price: p.price,
+              qty: quantity,
+              businessId: widget.restaurant.id,
+              businessName: widget.restaurant.name,
+            );
+      },
+    );
   }
 
   void _add(WidgetRef ref, ProductModel p) {

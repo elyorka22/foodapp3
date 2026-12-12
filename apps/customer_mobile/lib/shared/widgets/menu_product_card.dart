@@ -27,6 +27,7 @@ class MenuProductCard extends StatelessWidget {
     required this.disabled,
     required this.onAdd,
     required this.onRemove,
+    required this.onOpenDetails,
     required this.businessId,
   });
 
@@ -35,6 +36,7 @@ class MenuProductCard extends StatelessWidget {
   final bool disabled;
   final VoidCallback onAdd;
   final VoidCallback onRemove;
+  final VoidCallback? onOpenDetails;
   final String businessId;
 
   @override
@@ -122,12 +124,13 @@ class MenuProductCard extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: const Color(0xFFE4E4E7),
+        Material(
+          color: const Color(0xFFE4E4E7),
+          borderRadius: BorderRadius.circular(14),
+          child: InkWell(
             borderRadius: BorderRadius.circular(14),
-          ),
-          child: Padding(
+            onTap: onOpenDetails,
+            child: Padding(
             padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -148,7 +151,7 @@ class MenuProductCard extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 3),
                     child: Text(
                       description,
-                      maxLines: 2,
+                      maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.caption.copyWith(
                         color: AppColors.textSecondary,
@@ -205,6 +208,7 @@ class MenuProductCard extends StatelessWidget {
                     ),
                   ),
               ],
+            ),
             ),
           ),
         ),
