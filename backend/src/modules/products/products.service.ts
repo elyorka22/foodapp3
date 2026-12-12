@@ -12,6 +12,7 @@ import { paginate, paginatedResponse } from '../../common/dto/pagination.dto';
 import { JwtPayload } from '../../common/decorators/current-user.decorator';
 import { userBusinessId, resolveBusinessId } from '../../domain/business/business-id.util';
 import { businessWhereForVertical } from '../../domain/business/merchant-vertical';
+import { businessWhereForCity } from '../../common/utils/city-scope.util';
 import { resolveSlugForCreate, resolveSlugForUpdate, slugifyName } from '../../common/utils/slug.util';
 import { mapProductSizes } from '../../common/utils/product-sizes.util';
 import { CreateProductDto, ProductSizeInputDto } from './dto/create-product.dto';
@@ -233,6 +234,60 @@ export class ProductsService {
           sizes: { orderBy: { sortOrder: 'asc' } },
           dishCategory: true,
           business: { select: { id: true, name: true, slug: true, logoUrl: true } },
+        },
+      }),
+      this.prisma.product.count({ where }),
+    ]);
+
+    return paginatedResponse(
+      data.map((p) => this.mapProduct(p)),
+      total,
+      page,
+      limit,
+    );
+  }
+
+  /** Dishes from every restaurant in the city. Used by the ready-meals search. */
+  async searchPublicDishes(params: {
+    search: string;
+    city?: string;
+    page?: number;
+    limit?: number;
+  }) {
+    const search = params.search.trim();
+    const page = params.page ?? 1;
+    const limit = Math.min(params.limit ?? 40, 48);
+    const skip = (page - 1) * limit;
+    const vertical = businessWhereForVertical('restaurant');
+    const cityWhere = businessWhereForCity({ citySlug: params.city });
+    const businessAnd: Prisma.BusinessWhereInput[] = [
+      {
+        deletedAt: null,
+        isActive: true,
+        approvalStatus: 'APPROVED',
+      },
+    ];
+    if (vertical) businessAnd.push(vertical);
+    if (cityWhere) businessAnd.push(cityWhere);
+
+    const where: Prisma.ProductWhereInput = {
+      deletedAt: null,
+      isAvailable: true,
+      businessId: { not: null },
+      name: { contains: search, mode: 'insensitive' },
+      business: { AND: businessAnd },
+    };
+
+    const [data, total] = await Promise.all([
+      this.prisma.product.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: [{ name: 'asc' }],
+        include: {
+          images: { orderBy: { sortOrder: 'asc' }, take: 1 },
+          sizes: { orderBy: { sortOrder: 'asc' } },
+          business: { select: { id: true, name: true, slug: true } },
         },
       }),
       this.prisma.product.count({ where }),

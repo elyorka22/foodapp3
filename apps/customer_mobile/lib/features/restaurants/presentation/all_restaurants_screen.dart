@@ -9,12 +9,12 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/image_framing.dart';
 import '../../../core/utils/safe_area_padding.dart';
 import '../../../features/cities/providers/city_services_provider.dart';
-import '../../../features/cities/providers/selected_city_provider.dart';
 import '../../../shared/models/business_model.dart';
 import '../../../shared/models/dish_category_model.dart';
 import '../../../shared/models/restaurant_model.dart';
 import '../../stores/providers/stores_provider.dart';
 import '../../../shared/widgets/home_promo_banners.dart';
+import '../../../shared/widgets/menu_product_card.dart';
 import '../../../shared/widgets/restaurant_list_card.dart';
 import '../providers/dish_categories_provider.dart';
 import '../providers/restaurants_provider.dart';
@@ -59,12 +59,10 @@ class _AllRestaurantsScreenState extends ConsumerState<AllRestaurantsScreen> {
   @override
   Widget build(BuildContext context) {
     final search = _query.trim();
-    final restaurants = ref.watch(
-      restaurantsListProvider(search.isEmpty ? null : search),
-    );
+    final restaurants = ref.watch(restaurantsListProvider(null));
+    final dishes = search.isEmpty ? null : ref.watch(dishSearchProvider(search));
     final banners = ref.watch(bannersProvider);
     final categories = ref.watch(dishCategoriesProvider);
-    final city = ref.watch(selectedCityProvider);
     final types = ref.watch(businessTypesProvider).valueOrNull ?? const <BusinessTypeModel>[];
     String restaurantSlug = '';
     for (final type in types) {
@@ -82,13 +80,14 @@ class _AllRestaurantsScreenState extends ConsumerState<AllRestaurantsScreen> {
         child: RefreshIndicator(
           onRefresh: () async {
             ref.invalidate(restaurantsListProvider);
+            ref.invalidate(dishSearchProvider);
             ref.invalidate(dishCategoriesProvider);
             ref.invalidate(bannersProvider);
           },
           child: CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
-              SliverToBoxAdapter(child: _header(city?.name)),
+              SliverToBoxAdapter(child: _header()),
               if (_searchOpen)
                 SliverToBoxAdapter(
                   child: Padding(
@@ -102,7 +101,7 @@ class _AllRestaurantsScreenState extends ConsumerState<AllRestaurantsScreen> {
                       controller: _searchController,
                       autofocus: true,
                       decoration: InputDecoration(
-                        hintText: AppStrings.searchRestaurants,
+                        hintText: AppStrings.searchDishes,
                         prefixIcon: const Icon(Icons.search),
                         filled: true,
                         fillColor: const Color(0xFFF4F4F5),
@@ -115,19 +114,72 @@ class _AllRestaurantsScreenState extends ConsumerState<AllRestaurantsScreen> {
                     ),
                   ),
                 ),
-              SliverToBoxAdapter(
-                child: categories.when(
-                  data: (list) => _cuisineRow(list),
-                  loading: () => const SizedBox(height: 8),
-                  error: (_, __) => const SizedBox.shrink(),
+              if (search.isEmpty)
+                SliverToBoxAdapter(
+                  child: categories.when(
+                    data: (list) => _cuisineRow(list),
+                    loading: () => const SizedBox(height: 8),
+                    error: (_, __) => const SizedBox.shrink(),
+                  ),
                 ),
-              ),
-              SliverToBoxAdapter(
-                child: DishPicksStrip(
-                  banners: banners.valueOrNull ?? const [],
+              if (search.isEmpty)
+                SliverToBoxAdapter(
+                  child: DishPicksStrip(
+                    banners: banners.valueOrNull ?? const [],
+                  ),
                 ),
-              ),
-              restaurants.when(
+              if (dishes != null)
+                dishes.when(
+                  data: (list) {
+                    final hits = list
+                        .where((hit) => hit.restaurantSlug.isNotEmpty)
+                        .toList();
+                    if (hits.isEmpty) {
+                      return SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.all(AppSpacing.xl),
+                          child: Text(
+                            AppStrings.searchNoResults,
+                            style: AppTypography.body,
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      );
+                    }
+                    return SliverPadding(
+                      padding: scrollSafePadding(
+                        context,
+                        base: const EdgeInsets.fromLTRB(
+                          AppSpacing.lg,
+                          AppSpacing.md,
+                          AppSpacing.lg,
+                          AppSpacing.xl,
+                        ),
+                      ),
+                      sliver: SliverList(
+                        delegate: SliverChildListDelegate(_dishRows(hits)),
+                      ),
+                    );
+                  },
+                  loading: () => const SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.all(48),
+                      child: Center(child: CircularProgressIndicator()),
+                    ),
+                  ),
+                  error: (e, _) => SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.xl),
+                      child: Text(
+                        ApiException.formatError(e),
+                        style: AppTypography.bodySmall,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+                )
+              else
+                restaurants.when(
                 data: (list) {
                   final filtered = _filter(list);
                   if (filtered.isEmpty) {
@@ -189,6 +241,41 @@ class _AllRestaurantsScreenState extends ConsumerState<AllRestaurantsScreen> {
     );
   }
 
+  List<Widget> _dishRows(List<DishSearchHit> hits) {
+    final rows = <Widget>[];
+    for (var i = 0; i < hits.length; i += 2) {
+      if (rows.isNotEmpty) rows.add(const SizedBox(height: 12));
+      final right = i + 1 < hits.length ? _dishCard(hits[i + 1]) : const SizedBox.shrink();
+      rows.add(
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: _dishCard(hits[i])),
+            const SizedBox(width: 12),
+            Expanded(child: right),
+          ],
+        ),
+      );
+    }
+    return rows;
+  }
+
+  Widget _dishCard(DishSearchHit hit) {
+    final slug = hit.restaurantSlug;
+    void openRestaurant() => context.push('/restaurants/$slug');
+    return MenuProductCard(
+      product: hit.product,
+      quantity: 0,
+      disabled: false,
+      businessId: hit.restaurantId,
+      placeName: hit.restaurantName,
+      showCartButton: false,
+      onAdd: () {},
+      onRemove: () {},
+      onOpenDetails: openRestaurant,
+    );
+  }
+
   String _pageTitle() {
     final types = ref.watch(businessTypesProvider).valueOrNull ?? const <BusinessTypeModel>[];
     for (final type in types) {
@@ -199,7 +286,7 @@ class _AllRestaurantsScreenState extends ConsumerState<AllRestaurantsScreen> {
     return AppStrings.restaurants;
   }
 
-  Widget _header(String? cityName) {
+  Widget _header() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.sm,
@@ -214,27 +301,14 @@ class _AllRestaurantsScreenState extends ConsumerState<AllRestaurantsScreen> {
             icon: const Icon(Icons.chevron_left, size: 28),
           ),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  cityName ?? AppStrings.navHome,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.caption.copyWith(
-                    color: AppColors.textSecondary,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13,
-                  ),
-                ),
-                Text(
-                  _pageTitle(),
-                  style: AppTypography.title.copyWith(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 20,
-                  ),
-                ),
-              ],
+            child: Text(
+              _pageTitle(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.title.copyWith(
+                fontWeight: FontWeight.w800,
+                fontSize: 20,
+              ),
             ),
           ),
           IconButton(

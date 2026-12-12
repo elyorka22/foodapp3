@@ -33,7 +33,7 @@ class RestaurantListCard extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             _Logo(restaurant: restaurant),
             const SizedBox(width: 12),
@@ -120,8 +120,8 @@ class _Logo extends StatelessWidget {
       ),
     );
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
+    final logo = ClipRRect(
+      borderRadius: BorderRadius.circular(12),
       child: SizedBox(
         width: 104,
         height: 68,
@@ -133,6 +133,17 @@ class _Logo extends StatelessWidget {
                 errorBuilder: (_, __, ___) => fallback,
               ),
       ),
+    );
+
+    return Container(
+      width: 160,
+      height: 112,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: const Color(0xFFE4E4E7),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: logo,
     );
   }
 }

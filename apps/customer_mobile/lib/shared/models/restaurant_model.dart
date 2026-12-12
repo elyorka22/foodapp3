@@ -231,6 +231,32 @@ class ProductModel {
   }
 }
 
+/// A dish from the ready-meals search, with the restaurant it belongs to.
+class DishSearchHit {
+  const DishSearchHit({
+    required this.product,
+    required this.restaurantId,
+    required this.restaurantName,
+    required this.restaurantSlug,
+  });
+
+  final ProductModel product;
+  final String restaurantId;
+  final String restaurantName;
+  final String restaurantSlug;
+
+  factory DishSearchHit.fromJson(Map<String, dynamic> json) {
+    final business = json['business'];
+    final map = business is Map ? Map<String, dynamic>.from(business) : <String, dynamic>{};
+    return DishSearchHit(
+      product: ProductModel.fromJson(json),
+      restaurantId: parseString(map['id']) ?? '',
+      restaurantName: parseString(map['name']) ?? '',
+      restaurantSlug: parseString(map['slug']) ?? '',
+    );
+  }
+}
+
 class ProductCategoryModel {
   const ProductCategoryModel({
     required this.id,

@@ -40,6 +40,7 @@ abstract final class AppStrings {
       'Sevimlilarni saqlash uchun avval akkauntga kiring';
 
   static const searchRestaurants = 'Restoran qidirish';
+  static const searchDishes = 'Taom qidirish';
   static const searchStores = "Do'kon qidirish";
   static const searchInShops = "Do'konlardan qidirish";
   static String searchInMenu(String name) => '$name ichidan qidirish';

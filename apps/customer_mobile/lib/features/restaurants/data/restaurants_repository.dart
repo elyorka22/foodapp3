@@ -83,6 +83,21 @@ class RestaurantsRepository {
     return RestaurantModel.fromJson(res.data!);
   }
 
+  Future<List<DishSearchHit>> searchDishes(String query, {String? citySlug}) async {
+    final res = await _dio.get<Map<String, dynamic>>(
+      ApiPaths.products,
+      queryParameters: {
+        'search': query,
+        'limit': 40,
+        if (citySlug != null && citySlug.isNotEmpty) 'city': citySlug,
+      },
+    );
+    return PaginatedResponse.fromJson(
+      res.data!,
+      DishSearchHit.fromJson,
+    ).data;
+  }
+
   Future<List<ProductModel>> fetchProducts(String restaurantId) async {
     final res = await _dio.get<List<dynamic>>(
       ApiPaths.productsByRestaurant(restaurantId),

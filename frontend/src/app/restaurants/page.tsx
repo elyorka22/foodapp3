@@ -17,8 +17,8 @@ import { restaurantCategoryName, restaurantServiceSlug, useBusinessTypes } from 
 import { isServiceClosed, useCityServices } from '@/hooks/use-city-services';
 import { ServiceClosedPage } from '@/components/home/service-unavailable-dialog';
 import { useDishCategories } from '@/hooks/use-dish-categories';
-import { useHomeBanners, useHomeRestaurants } from '@/hooks/use-home-data';
-import { useSelectedCity } from '@/hooks/use-selected-city';
+import { useDishSearch, useHomeBanners, useHomeRestaurants } from '@/hooks/use-home-data';
+import { DishSearchCard } from '@/components/restaurants/dish-search-card';
 import { CoverFramedImage } from '@/components/ui/cover-framed-image';
 import { resolveImageUrl } from '@/lib/image-url';
 import { uz } from '@/lib/uz';
@@ -33,14 +33,14 @@ export default function RestaurantsPage() {
   );
   const categoriesQuery = useDishCategories();
   const bannersQuery = useHomeBanners();
-  const { selectedCity } = useSelectedCity();
-
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
   const deferredSearch = useDeferredValue(query.trim());
 
-  const restaurantsQuery = useHomeRestaurants(deferredSearch || null);
+  const searching = deferredSearch.length > 0;
+  const restaurantsQuery = useHomeRestaurants();
+  const dishSearch = useDishSearch(searching ? deferredSearch : null);
   const restaurants = restaurantsQuery.data?.data ?? [];
   const categories = (categoriesQuery.data ?? []).filter((c) => c.isActive !== false);
 
@@ -88,14 +88,9 @@ export default function RestaurantsPage() {
           >
             <ChevronLeft size={24} strokeWidth={2} />
           </Link>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[13px] font-semibold text-zinc-500">
-              {selectedCity?.name ?? uz.cityName}
-            </p>
-            <h1 className="truncate text-[20px] font-extrabold tracking-tight text-zinc-900">
-              {pageTitle}
-            </h1>
-          </div>
+          <h1 className="min-w-0 flex-1 truncate text-[20px] font-extrabold tracking-tight text-zinc-900">
+            {pageTitle}
+          </h1>
           <button
             type="button"
             onClick={() => setSearchOpen((v) => !v)}
@@ -113,7 +108,7 @@ export default function RestaurantsPage() {
               autoFocus
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={uz.searchRestaurants}
+              placeholder={uz.searchDishes}
               className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-zinc-400"
             />
           </label>
@@ -121,7 +116,7 @@ export default function RestaurantsPage() {
       </header>
 
       {/* Cuisine circles */}
-      {categories.length > 0 ? (
+      {!searching && categories.length > 0 ? (
         <div className="mt-2 flex gap-3 overflow-x-auto px-4 pb-1 scrollbar-hide">
           {categories.map((cat) => {
             const active = activeCategory === cat.slug;
@@ -166,7 +161,7 @@ export default function RestaurantsPage() {
       ) : null}
 
       {/* Promo collections */}
-      {promoBanners.length > 0 ? (
+      {!searching && promoBanners.length > 0 ? (
         <section className="mt-5">
           <h2 className="mb-3 px-4 text-[18px] font-extrabold tracking-tight text-zinc-900">
             {uz.discountsAndPicks}
@@ -212,11 +207,46 @@ export default function RestaurantsPage() {
         </section>
       ) : null}
 
-      <section className="mt-4 space-y-3 px-4">
-        {restaurantsQuery.isLoading &&
+      <section className={searching ? 'mt-4 px-4' : 'mt-4 space-y-3 px-4'}>
+        {searching ? (
+          <>
+            {dishSearch.isLoading && (
+              <div className="grid grid-cols-2 gap-3">
+                {[1, 2, 3, 4].map((i) => (
+                  <Skeleton key={i} className="aspect-square rounded-[18px] shadow-none" />
+                ))}
+              </div>
+            )}
+            {dishSearch.isError && (
+              <EmptyState
+                icon={UtensilsCrossed}
+                title={uz.searchNoResults}
+                description={
+                  dishSearch.error instanceof Error ? dishSearch.error.message : uz.checkConnection
+                }
+                action={
+                  <Button type="button" size="sm" onClick={() => dishSearch.refetch()}>
+                    {uz.retry}
+                  </Button>
+                }
+              />
+            )}
+            {!dishSearch.isLoading && !dishSearch.isError && (dishSearch.data?.data.length ?? 0) === 0 && (
+              <EmptyState icon={UtensilsCrossed} title={uz.searchNoResults} />
+            )}
+            {!dishSearch.isLoading && !dishSearch.isError && (
+              <div className="grid grid-cols-2 gap-x-3 gap-y-3 pb-4">
+                {(dishSearch.data?.data ?? []).map((dish) => (
+                  <DishSearchCard key={dish.id} dish={dish} />
+                ))}
+              </div>
+            )}
+          </>
+        ) : null}
+        {!searching && restaurantsQuery.isLoading &&
           [1, 2, 3].map((i) => (
-            <div key={i} className="flex items-start gap-3">
-              <Skeleton className="h-[68px] w-[104px] shrink-0 rounded-2xl shadow-none" />
+            <div key={i} className="flex items-center gap-3">
+              <Skeleton className="h-[112px] w-[160px] shrink-0 rounded-2xl shadow-none" />
               <div className="flex-1 space-y-2 pt-1">
                 <Skeleton className="h-4 w-40 shadow-none" />
                 <Skeleton className="h-3 w-56 shadow-none" />
@@ -224,7 +254,7 @@ export default function RestaurantsPage() {
             </div>
           ))}
 
-        {restaurantsQuery.isError && (
+        {!searching && restaurantsQuery.isError && (
           <EmptyState
             icon={UtensilsCrossed}
             title={uz.restaurantsLoadError}
@@ -241,13 +271,15 @@ export default function RestaurantsPage() {
           />
         )}
 
-        {!restaurantsQuery.isLoading &&
+        {!searching &&
+          !restaurantsQuery.isLoading &&
           !restaurantsQuery.isError &&
           filtered.map((r) => (
             <RestaurantListCard key={r.id} restaurant={r} />
           ))}
 
-        {!restaurantsQuery.isLoading &&
+        {!searching &&
+          !restaurantsQuery.isLoading &&
           !restaurantsQuery.isError &&
           filtered.length === 0 && (
             <EmptyState

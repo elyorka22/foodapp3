@@ -47,16 +47,20 @@ export function RestaurantListCard({ restaurant }: Props) {
   const description = restaurant.description?.trim() ?? '';
 
   return (
-    <Link href={href} className="flex items-start gap-3 py-1 active:opacity-80">
-      <div className="relative h-[68px] w-[104px] shrink-0 overflow-hidden rounded-2xl bg-zinc-200">
+    <Link href={href} className="flex items-center gap-3 py-1 active:opacity-80">
+      <div className="flex h-[112px] w-[160px] shrink-0 items-center justify-center rounded-2xl bg-zinc-200">
         {imageUrl ? (
           // Logos are small remote files; a plain img keeps the row simple.
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={imageUrl} alt="" className="h-full w-full object-cover" />
+          <img
+            src={imageUrl}
+            alt=""
+            className="h-[68px] w-[104px] rounded-xl object-cover"
+          />
         ) : (
           <div
             className={clsx(
-              'flex h-full w-full items-center justify-center text-[22px] font-extrabold text-white',
+              'flex h-[68px] w-[104px] items-center justify-center rounded-xl text-[22px] font-extrabold text-white',
               tileClass(restaurant.name),
             )}
           >

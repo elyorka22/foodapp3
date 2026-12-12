@@ -29,6 +29,8 @@ class MenuProductCard extends StatelessWidget {
     required this.onRemove,
     required this.onOpenDetails,
     required this.businessId,
+    this.showCartButton = true,
+    this.placeName,
   });
 
   final ProductModel product;
@@ -38,6 +40,8 @@ class MenuProductCard extends StatelessWidget {
   final VoidCallback onRemove;
   final VoidCallback? onOpenDetails;
   final String businessId;
+  final bool showCartButton;
+  final String? placeName;
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +61,7 @@ class MenuProductCard extends StatelessWidget {
       }
     }
 
-    return Column(
+    final card = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -108,18 +112,19 @@ class MenuProductCard extends StatelessWidget {
                     ),
                   ),
                 ),
-              Positioned(
-                right: 8,
-                bottom: 8,
-                child: chooseSize || quantity == 0
-                    ? _AddButton(disabled: disabled, onTap: onAdd)
-                    : _QtyControls(
-                        quantity: quantity,
-                        disabled: disabled,
-                        onAdd: onAdd,
-                        onRemove: onRemove,
-                      ),
-              ),
+              if (showCartButton)
+                Positioned(
+                  right: 8,
+                  bottom: 8,
+                  child: chooseSize || quantity == 0
+                      ? _AddButton(disabled: disabled, onTap: onAdd)
+                      : _QtyControls(
+                          quantity: quantity,
+                          disabled: disabled,
+                          onAdd: onAdd,
+                          onRemove: onRemove,
+                        ),
+                ),
             ],
           ),
         ),
@@ -146,6 +151,20 @@ class MenuProductCard extends StatelessWidget {
                     color: AppColors.textPrimary,
                   ),
                 ),
+                if (placeName != null && placeName!.trim().isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      placeName!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.textSecondary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
                 if (description != null && description.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 3),
@@ -213,6 +232,15 @@ class MenuProductCard extends StatelessWidget {
           ),
         ),
       ],
+    );
+    if (showCartButton || onOpenDetails == null) return card;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onOpenDetails,
+        borderRadius: BorderRadius.circular(16),
+        child: card,
+      ),
     );
   }
 }

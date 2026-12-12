@@ -129,9 +129,20 @@ export class ProductsController {
     @Query('categoryId') categoryId?: string,
     @Query('dishCategoryId') dishCategoryId?: string,
     @Query('categorySlug') categorySlug?: string,
+    @Query('search') search?: string,
+    @Query('city') city?: string,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
   ) {
+    const dishSearch = search?.trim();
+    if (dishSearch && !dishCategoryId && !categorySlug && !businessId && !restaurantId) {
+      return this.products.searchPublicDishes({
+        search: dishSearch,
+        city,
+        page: page ? parseInt(page, 10) : undefined,
+        limit: limit ? parseInt(limit, 10) : undefined,
+      });
+    }
     if (dishCategoryId || categorySlug) {
       return this.products.findByDishCategory({
         dishCategoryId,

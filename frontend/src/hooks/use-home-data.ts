@@ -69,6 +69,39 @@ export function useHomeBanners() {
   });
 }
 
+export type DishSearchHit = {
+  id: string;
+  name: string;
+  price: string | number;
+  comparePrice?: string | number | null;
+  saleUnit?: string | null;
+  description?: string | null;
+  images?: { url: string; isPrimary?: boolean }[];
+  sizes?: {
+    id: string;
+    label: string;
+    price: string | number;
+    comparePrice?: string | number | null;
+  }[];
+  business?: { id: string; name: string; slug: string } | null;
+};
+
+export function useDishSearch(search?: string | null) {
+  const { selectedCity, isLoading: cityLoading } = useSelectedCity();
+  const citySlug = selectedCity?.slug ?? getSelectedCitySlug();
+  const q = search?.trim() || '';
+  return useQuery({
+    queryKey: ['dish-search', citySlug, q],
+    queryFn: () => {
+      const params = new URLSearchParams({ search: q, limit: '40' });
+      if (citySlug) params.set('city', citySlug);
+      return api<{ data: DishSearchHit[] }>(`/products?${params.toString()}`);
+    },
+    enabled: q.length > 0 && (Boolean(citySlug) || !cityLoading),
+    staleTime: 15_000,
+  });
+}
+
 export function useHomeRestaurants(search?: string | null) {
   const { selectedCity, isLoading: cityLoading } = useSelectedCity();
   const citySlug = selectedCity?.slug ?? getSelectedCitySlug();

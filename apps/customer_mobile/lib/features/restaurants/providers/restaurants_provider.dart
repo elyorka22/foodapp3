@@ -53,3 +53,12 @@ final restaurantProductsProvider =
     return ref.watch(restaurantsRepositoryProvider).fetchProducts(restaurantId);
   },
 );
+
+final dishSearchProvider =
+    FutureProvider.autoDispose.family<List<DishSearchHit>, String>((ref, query) {
+  final citySlug = ref.watch(selectedCitySlugProvider);
+  return ref.watch(restaurantsRepositoryProvider).searchDishes(
+        query,
+        citySlug: citySlug,
+      );
+});

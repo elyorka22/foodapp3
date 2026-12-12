@@ -31,6 +31,8 @@ export const uz = {
   restaurants: 'Restoranlar',
   allRestaurants: 'Barcha restoranlar',
   searchRestaurants: 'Restoran qidirish',
+  searchDishes: 'Taom qidirish',
+  searchNoResults: 'Hech narsa topilmadi',
   discountsAndPicks: 'Chegirmalar va to‘plamlar',
   discountsShort: 'Chegirmalar',
   filterFast: 'Tez',
