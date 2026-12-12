@@ -47,8 +47,8 @@ class RestaurantListCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.subtitle.copyWith(
                       fontWeight: FontWeight.w800,
-                      fontSize: 16,
-                      height: 1.2,
+                      fontSize: 20,
+                      height: 1.15,
                     ),
                   ),
                   if (description.isNotEmpty) ...[
@@ -60,7 +60,7 @@ class RestaurantListCard extends StatelessWidget {
                       style: AppTypography.caption.copyWith(
                         color: AppColors.textSecondary,
                         fontWeight: FontWeight.w500,
-                        fontSize: 13,
+                        fontSize: 16,
                         height: 1.25,
                       ),
                     ),
@@ -70,7 +70,7 @@ class RestaurantListCard extends StatelessWidget {
                     children: [
                       const Icon(
                         Icons.bolt_rounded,
-                        size: 16,
+                        size: 18,
                         color: AppColors.textMuted,
                       ),
                       const SizedBox(width: 4),
@@ -82,7 +82,7 @@ class RestaurantListCard extends StatelessWidget {
                           style: AppTypography.caption.copyWith(
                             color: AppColors.textSecondary,
                             fontWeight: FontWeight.w600,
-                            fontSize: 13,
+                            fontSize: 16,
                           ),
                         ),
                       ),

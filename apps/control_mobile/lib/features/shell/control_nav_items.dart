@@ -200,7 +200,7 @@ List<ControlNavSection> buildControlNavSections(
           scope: ControlVerticalScope.marketplace(type),
           restaurant: false,
           sharedCatalog: type.menuMode == 'SHARED_CATALOG',
-          showProducts: (type.slug ?? '').toLowerCase() != 'flowers',
+          showProducts: _showsProductTab(type.slug),
         ),
       ),
     ControlNavSection(
@@ -319,4 +319,10 @@ List<ControlNavSection> buildControlNavSections(
       ],
     ),
   ];
+}
+
+/// Flowers and local shops edit products inside each place, not on a shared tab.
+bool _showsProductTab(String? slug) {
+  final key = (slug ?? '').toLowerCase();
+  return key != 'flowers' && key != 'local';
 }

@@ -67,16 +67,16 @@ export function RestaurantListCard({ restaurant, href }: Props) {
       </div>
 
       <div className="min-w-0 flex-1 pt-0.5">
-        <h3 className="line-clamp-2 text-[16px] font-extrabold leading-tight text-zinc-900">
+        <h3 className="line-clamp-2 text-[20px] font-extrabold leading-tight text-zinc-900">
           {restaurant.name}
         </h3>
         {description ? (
-          <p className="mt-1 line-clamp-2 text-[13px] font-medium leading-snug text-zinc-500">
+          <p className="mt-1 line-clamp-2 text-[16px] font-medium leading-snug text-zinc-500">
             {description}
           </p>
         ) : null}
-        <p className="mt-1.5 flex items-center gap-1 text-[13px] font-semibold text-zinc-500">
-          <Bolt size={15} className="shrink-0 text-zinc-400" aria-hidden />
+        <p className="mt-1.5 flex items-center gap-1 text-[16px] font-semibold text-zinc-500">
+          <Bolt size={18} className="shrink-0 text-zinc-400" aria-hidden />
           <span className="truncate">
             {delivery}
             {minLabel ? ` · ${minLabel}` : ''}

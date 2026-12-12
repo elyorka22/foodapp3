@@ -30,6 +30,14 @@ void main() {
         menuMode: 'OWN_CATEGORIES',
         sortOrder: 2,
       ),
+      ControlBusinessType(
+        id: '5',
+        name: 'Mahalliy xizmatlar',
+        isActive: true,
+        slug: 'local',
+        menuMode: 'OWN_CATEGORIES',
+        sortOrder: 3,
+      ),
     ]);
 
     expect(sections.map((s) => s.label).toList(), contains('Restoranlar'));
@@ -76,6 +84,13 @@ void main() {
           .where((e) => e.branchIndex == ControlBranches.catalog)
           .length,
       1,
+    );
+
+    final local = sections.firstWhere((s) => s.label == 'Mahalliy xizmatlar');
+    expect(local.entries.length, 2);
+    expect(
+      local.entries.where((e) => e.catalogIntent == CatalogNavIntent.products),
+      isEmpty,
     );
   });
 }
