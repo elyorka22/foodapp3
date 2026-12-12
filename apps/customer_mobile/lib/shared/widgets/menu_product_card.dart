@@ -172,7 +172,7 @@ class MenuProductCard extends StatelessWidget {
                 Text.rich(
                   TextSpan(
                     text: chooseSize
-                        ? '${AppStrings.priceFrom} ${formatSum(shownPrice)}'
+                        ? '${formatSum(shownPrice)} ${AppStrings.priceFrom}'
                         : formatSum(product.price),
                     children: [
                       if (product.saleUnit != null &&

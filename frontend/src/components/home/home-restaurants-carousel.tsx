@@ -78,7 +78,7 @@ export function HomeRestaurantsCarousel({
         <div className="-mr-4 flex gap-3 overflow-x-auto pr-4 pb-1 scrollbar-hide">
           {restaurants.map((restaurant, index) => {
             const imageUrl = resolveImageUrl(
-              restaurant.coverUrl ?? restaurant.logoUrl,
+              restaurant.coverUrl,
             );
             const href = restaurantPublicPath(restaurant);
             const delivery = restaurantDeliveryLabel(restaurant);

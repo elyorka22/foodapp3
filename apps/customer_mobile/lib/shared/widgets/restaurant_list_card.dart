@@ -105,7 +105,7 @@ class _Logo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final resolved = resolveImageUrl(restaurant.logoUrl ?? restaurant.coverUrl);
+    final resolved = resolveImageUrl(restaurant.logoUrl);
     final letter = restaurant.name.isNotEmpty ? restaurant.name[0].toUpperCase() : 'R';
     final fallback = ColoredBox(
       color: _tileColor(restaurant.name),

@@ -32,7 +32,7 @@ type Props = {
 };
 
 export function RestaurantListCard({ restaurant }: Props) {
-  const imageUrl = resolveImageUrl(restaurant.logoUrl ?? restaurant.coverUrl);
+  const imageUrl = resolveImageUrl(restaurant.logoUrl);
   const href = restaurantPublicPath(restaurant);
   const delivery = restaurantDeliveryLabel(restaurant);
   const minOrder =

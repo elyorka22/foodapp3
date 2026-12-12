@@ -91,7 +91,7 @@ class _RestaurantCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final imageUrl = resolveImageUrl(restaurant.coverUrl ?? restaurant.logoUrl);
+    final imageUrl = resolveImageUrl(restaurant.coverUrl);
     final delivery = restaurantDeliveryLabel(restaurant);
     final minOrder = restaurant.minOrderAmount;
     String? minLabel;

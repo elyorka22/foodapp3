@@ -186,7 +186,7 @@ export function ProductCard({ product, restaurantId, restaurantName, disabled }:
           </p>
         ) : null}
         <p className="mt-1 text-[15px] font-extrabold leading-tight text-zinc-900">
-          {chooseSize ? `${uz.priceFrom} ${formatSum(price)}` : formatSum(price)}
+          {chooseSize ? `${formatSum(price)} ${uz.priceFrom}` : formatSum(price)}
           {product.saleUnit && product.saleUnit !== 'dona' ? (
             <span className="ml-1 text-[12px] font-medium text-zinc-500">/ {product.saleUnit}</span>
           ) : null}
