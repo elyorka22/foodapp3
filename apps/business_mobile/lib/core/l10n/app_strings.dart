@@ -204,6 +204,9 @@ abstract final class AppStrings {
   static const holiday = 'Dam olish kuni';
   static const addHoliday = 'Qo\'shish';
   static const placeName = 'Nomi';
+  static const logo = 'Logo';
+  static const homeBanner = 'Bosh sahifa banneri';
+  static const homeBannerHint = 'Asosiy ekrandagi karuselda ko\'rinadi';
   static String prepMinutes(int minutes) => '$minutes daqiqa';
 
   static String orderStatusLabel(String status) {

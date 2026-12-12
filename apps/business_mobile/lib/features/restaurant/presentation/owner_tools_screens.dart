@@ -1,12 +1,19 @@
+import 'dart:io';
+
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/format_sum.dart';
+import '../../../core/utils/image_url.dart';
 import '../../../shared/widgets/food_app_button.dart';
+import '../../menu/data/upload_repository.dart';
 import '../data/restaurant_repository.dart';
 import '../../orders/data/orders_repository.dart';
 
@@ -30,8 +37,14 @@ class _OwnerPlaceScreenState extends ConsumerState<OwnerPlaceScreen> {
   final _name = TextEditingController();
   final _phone = TextEditingController();
   final _description = TextEditingController();
+  final _picker = ImagePicker();
   String? _id;
+  String? _logoUrl;
+  String? _coverUrl;
+  String? _logoFile;
+  String? _coverFile;
   bool _loading = true;
+  bool _saving = false;
 
   @override
   void initState() {
@@ -46,7 +59,29 @@ class _OwnerPlaceScreenState extends ConsumerState<OwnerPlaceScreen> {
     _name.text = place?.name ?? '';
     _phone.text = place?.phone ?? '';
     _description.text = place?.description ?? '';
+    _logoUrl = place?.logoUrl;
+    _coverUrl = place?.coverUrl;
     setState(() => _loading = false);
+  }
+
+  Future<void> _pickLogo() async {
+    final file = await _picker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 85,
+      maxWidth: 800,
+    );
+    if (file == null || !mounted) return;
+    setState(() => _logoFile = file.path);
+  }
+
+  Future<void> _pickCover() async {
+    final file = await _picker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 85,
+      maxWidth: 1600,
+    );
+    if (file == null || !mounted) return;
+    setState(() => _coverFile = file.path);
   }
 
   @override
@@ -59,17 +94,40 @@ class _OwnerPlaceScreenState extends ConsumerState<OwnerPlaceScreen> {
 
   Future<void> _save() async {
     final id = _id;
-    if (id == null) return;
+    if (id == null || _saving) return;
+    setState(() => _saving = true);
     try {
+      var logoUrl = _logoUrl;
+      var coverUrl = _coverUrl;
+      final uploads = ref.read(uploadRepositoryProvider);
+      final logoFile = _logoFile;
+      if (logoFile != null) {
+        logoUrl = await uploads.uploadImage(logoFile);
+      }
+      final coverFile = _coverFile;
+      if (coverFile != null) {
+        coverUrl = await uploads.uploadImage(coverFile);
+      }
       await ref.read(restaurantRepositoryProvider).updatePlace(
             id: id,
             name: _name.text.trim(),
             phone: _phone.text.trim(),
             description: _description.text.trim(),
+            logoUrl: logoUrl,
+            coverUrl: coverUrl,
           );
-      if (mounted) _toast(context, AppStrings.saved);
+      if (!mounted) return;
+      setState(() {
+        _logoUrl = logoUrl;
+        _coverUrl = coverUrl;
+        _logoFile = null;
+        _coverFile = null;
+      });
+      _toast(context, AppStrings.saved);
     } catch (e) {
       if (mounted) _toast(context, ApiException.formatError(e));
+    } finally {
+      if (mounted) setState(() => _saving = false);
     }
   }
 
@@ -88,9 +146,87 @@ class _OwnerPlaceScreenState extends ConsumerState<OwnerPlaceScreen> {
                 const SizedBox(height: AppSpacing.md),
                 TextField(controller: _description, decoration: const InputDecoration(labelText: AppStrings.description)),
                 const SizedBox(height: AppSpacing.lg),
-                FoodAppButton(label: AppStrings.saved, onPressed: _save),
+                Text(AppStrings.logo, style: AppTypography.subtitle),
+                const SizedBox(height: AppSpacing.sm),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: _PlaceImageTile(
+                    imageUrl: _logoUrl,
+                    localPath: _logoFile,
+                    width: 96,
+                    height: 96,
+                    radius: 48,
+                    onPick: _saving ? null : _pickLogo,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                Text(AppStrings.homeBanner, style: AppTypography.subtitle),
+                const SizedBox(height: 4),
+                Text(AppStrings.homeBannerHint, style: AppTypography.caption),
+                const SizedBox(height: AppSpacing.sm),
+                _PlaceImageTile(
+                  imageUrl: _coverUrl,
+                  localPath: _coverFile,
+                  width: double.infinity,
+                  height: 160,
+                  radius: 16,
+                  onPick: _saving ? null : _pickCover,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                FoodAppButton(
+                  label: AppStrings.save,
+                  isLoading: _saving,
+                  onPressed: _saving ? null : _save,
+                ),
               ],
             ),
+    );
+  }
+}
+
+class _PlaceImageTile extends StatelessWidget {
+  const _PlaceImageTile({
+    required this.imageUrl,
+    required this.localPath,
+    required this.width,
+    required this.height,
+    required this.radius,
+    required this.onPick,
+  });
+
+  final String? imageUrl;
+  final String? localPath;
+  final double width;
+  final double height;
+  final double radius;
+  final VoidCallback? onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final resolved = localPath ?? resolveImageUrl(imageUrl);
+    return InkWell(
+      onTap: onPick,
+      borderRadius: BorderRadius.circular(radius),
+      child: Container(
+        width: width,
+        height: height,
+        decoration: BoxDecoration(
+          color: AppColors.primarySoft,
+          borderRadius: BorderRadius.circular(radius),
+          border: Border.all(color: AppColors.border),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: resolved == null
+            ? const Center(child: Icon(Icons.add_photo_alternate_outlined, size: 32))
+            : localPath != null
+                ? Image.file(File(localPath!), fit: BoxFit.cover, width: width, height: height)
+                : CachedNetworkImage(
+                    imageUrl: resolved,
+                    fit: BoxFit.cover,
+                    width: width,
+                    height: height,
+                  ),
+      ),
     );
   }
 }

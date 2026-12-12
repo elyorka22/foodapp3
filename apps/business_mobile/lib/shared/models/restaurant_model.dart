@@ -9,6 +9,8 @@ class RestaurantModel {
     this.branchAddress,
     this.isActive = true,
     this.description,
+    this.logoUrl,
+    this.coverUrl,
     this.latitude,
     this.longitude,
     this.ownerLogin,
@@ -24,6 +26,8 @@ class RestaurantModel {
   final String? branchAddress;
   final bool isActive;
   final String? description;
+  final String? logoUrl;
+  final String? coverUrl;
   final double? latitude;
   final double? longitude;
   final String? ownerLogin;
@@ -41,6 +45,8 @@ class RestaurantModel {
     String? branchAddress,
     bool? isActive,
     String? description,
+    String? logoUrl,
+    String? coverUrl,
     double? latitude,
     double? longitude,
     String? ownerLogin,
@@ -56,6 +62,8 @@ class RestaurantModel {
       branchAddress: branchAddress ?? this.branchAddress,
       isActive: isActive ?? this.isActive,
       description: description ?? this.description,
+      logoUrl: logoUrl ?? this.logoUrl,
+      coverUrl: coverUrl ?? this.coverUrl,
       latitude: latitude ?? this.latitude,
       longitude: longitude ?? this.longitude,
       ownerLogin: ownerLogin ?? this.ownerLogin,
@@ -75,6 +83,8 @@ class RestaurantModel {
       branchAddress: branch?['address'] as String? ?? json['branchAddress'] as String?,
       isActive: json['isActive'] as bool? ?? true,
       description: json['description'] as String?,
+      logoUrl: json['logoUrl'] as String?,
+      coverUrl: json['coverUrl'] as String?,
       latitude: _toDouble(branch?['latitude'] ?? json['latitude']),
       longitude: _toDouble(branch?['longitude'] ?? json['longitude']),
       ownerLogin: json['ownerLogin'] as String?,

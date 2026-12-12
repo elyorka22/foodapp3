@@ -127,12 +127,14 @@ class RestaurantRepository {
     String? phone,
     String? description,
     String? logoUrl,
+    String? coverUrl,
   }) async {
     await _dio.patch(ApiPaths.restaurant(id), data: {
       'name': name,
       if (phone != null && phone.isNotEmpty) 'phone': phone,
       if (description != null) 'description': description,
       if (logoUrl != null && logoUrl.isNotEmpty) 'logoUrl': logoUrl,
+      if (coverUrl != null && coverUrl.isNotEmpty) 'coverUrl': coverUrl,
     });
   }
 
