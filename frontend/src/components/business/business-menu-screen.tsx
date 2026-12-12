@@ -9,6 +9,7 @@ import { isRestaurantKind } from '@/lib/business-kind';
 import { resolveImageUrl } from '@/lib/image-url';
 import { useCartStore } from '@/store/cart';
 import { useHomeBanners } from '@/hooks/use-home-data';
+import { useDishCategories } from '@/hooks/use-dish-categories';
 import { BannerSlotCarousel } from '@/components/home/banner-slot-carousel';
 import { RestaurantMenuHeader } from '@/components/restaurant/restaurant-menu-header';
 import { RestaurantCategoryTabs } from '@/components/restaurant/restaurant-category-tabs';
@@ -21,6 +22,7 @@ type MenuCategory = {
   id: string;
   name: string;
   slug?: string;
+  sortOrder?: number;
   imageUrl?: string | null;
   imageScale?: number | null;
   imagePositionX?: number | null;
@@ -87,6 +89,7 @@ export function BusinessMenuScreen({ slug, backHref = '/' }: Props) {
   });
 
   const bannersQuery = useHomeBanners();
+  const dishCategories = useDishCategories();
   const restaurant = isRestaurantKind(business?.kind);
 
   const restaurantBanners = useMemo(() => {
@@ -107,8 +110,19 @@ export function BusinessMenuScreen({ slug, backHref = '/' }: Props) {
 
   const categories: MenuCategory[] = useMemo(() => {
     if (!business) return [];
-    return business.productCategories ?? [];
-  }, [business]);
+    const list = business.productCategories ?? [];
+    if (!restaurant) return list;
+    const orderById = new Map<string, number>();
+    (dishCategories.data ?? []).forEach((category, index) => {
+      orderById.set(category.id, category.sortOrder ?? index);
+    });
+    return [...list].sort((a, b) => {
+      const left = orderById.get(a.id) ?? a.sortOrder ?? 0;
+      const right = orderById.get(b.id) ?? b.sortOrder ?? 0;
+      if (left !== right) return left - right;
+      return a.name.localeCompare(b.name);
+    });
+  }, [business, restaurant, dishCategories.data]);
 
   const allProducts = useMemo(() => {
     const embedded = business?.products ?? [];
@@ -117,9 +131,21 @@ export function BusinessMenuScreen({ slug, backHref = '/' }: Props) {
 
   const searchedProducts = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return allProducts;
-    return allProducts.filter((p) => p.name.toLowerCase().includes(q));
-  }, [allProducts, query]);
+    const matched = !q
+      ? allProducts
+      : allProducts.filter((p) => p.name.toLowerCase().includes(q));
+    if (!restaurant) return matched;
+    const rank = new Map(categories.map((category, index) => [category.id, index]));
+    return matched
+      .map((product, index) => ({ product, index }))
+      .sort((a, b) => {
+        const left = rank.get(productMenuCategoryId(a.product, true) ?? '') ?? 1000000;
+        const right = rank.get(productMenuCategoryId(b.product, true) ?? '') ?? 1000000;
+        if (left !== right) return left - right;
+        return a.index - b.index;
+      })
+      .map((row) => row.product);
+  }, [allProducts, query, restaurant, categories]);
 
   const filteredProducts = useMemo(() => {
     if (activeCategoryId === 'all') return searchedProducts;

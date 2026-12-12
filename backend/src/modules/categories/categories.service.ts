@@ -64,9 +64,9 @@ export class CategoriesService {
     if (!business) throw new NotFoundException('Business not found');
 
     if (isRestaurantKind(business)) {
-      return includeInactive
-        ? this.dishCategories.findAllAdmin()
-        : this.dishCategories.findAllPublic();
+      // The control switch hides a category from the customer carousel only.
+      // A restaurant still picks any dish category when it builds its menu.
+      return this.dishCategories.findAllAdmin();
     }
 
     if (!business.businessTypeId) {

@@ -9,6 +9,7 @@ class RestaurantCategoryModel {
     this.imageScale,
     this.imagePositionX,
     this.imagePositionY,
+    this.sortOrder,
   });
 
   final String id;
@@ -18,6 +19,7 @@ class RestaurantCategoryModel {
   final int? imageScale;
   final int? imagePositionX;
   final int? imagePositionY;
+  final int? sortOrder;
 
   factory RestaurantCategoryModel.fromJson(Map<String, dynamic> json) {
     return RestaurantCategoryModel(
@@ -28,6 +30,7 @@ class RestaurantCategoryModel {
       imageScale: parseIntOrNull(json['imageScale']),
       imagePositionX: parseIntOrNull(json['imagePositionX']),
       imagePositionY: parseIntOrNull(json['imagePositionY']),
+      sortOrder: parseIntOrNull(json['sortOrder']),
     );
   }
 }

@@ -7,6 +7,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/image_url.dart';
 import '../../../shared/models/banner_model.dart';
+import '../../../shared/models/dish_category_model.dart';
 import '../../../shared/models/restaurant_model.dart';
 import '../../../shared/widgets/banner_slot_carousel.dart';
 import '../../../shared/widgets/circle_icon_button.dart';
@@ -15,7 +16,57 @@ import '../../../shared/widgets/product_info_sheet.dart';
 import '../../../shared/widgets/product_size_sheet.dart';
 import '../../../shared/widgets/restaurant_category_tabs.dart';
 import '../../cart/providers/cart_provider.dart';
+import '../providers/dish_categories_provider.dart';
 import '../providers/restaurants_provider.dart';
+
+/// Same order as the ready-meals category carousel.
+int _dishCategoryRank(
+  RestaurantCategoryModel category,
+  Map<String, int> orderById,
+) {
+  final fromControl = orderById[category.id];
+  if (fromControl != null) return fromControl;
+  return category.sortOrder ?? 0;
+}
+
+List<RestaurantCategoryModel> _categoriesInControlOrder(
+  List<RestaurantCategoryModel> categories,
+  List<DishCategoryModel>? controlOrder,
+) {
+  final orderById = <String, int>{};
+  if (controlOrder != null) {
+    for (var i = 0; i < controlOrder.length; i++) {
+      final category = controlOrder[i];
+      orderById[category.id] = category.sortOrder ?? i;
+    }
+  }
+  final sorted = [...categories];
+  sorted.sort((a, b) {
+    final byOrder = _dishCategoryRank(a, orderById)
+        .compareTo(_dishCategoryRank(b, orderById));
+    if (byOrder != 0) return byOrder;
+    return a.name.compareTo(b.name);
+  });
+  return sorted;
+}
+
+List<ProductModel> _productsInCategoryOrder(
+  List<ProductModel> products,
+  List<RestaurantCategoryModel> categories,
+) {
+  final rank = <String, int>{};
+  for (var i = 0; i < categories.length; i++) {
+    rank[categories[i].id] = i;
+  }
+  final indexes = <int>[for (var i = 0; i < products.length; i++) i];
+  indexes.sort((a, b) {
+    final left = rank[products[a].categoryId] ?? 1000000;
+    final right = rank[products[b].categoryId] ?? 1000000;
+    if (left != right) return left.compareTo(right);
+    return a.compareTo(b);
+  });
+  return [for (final index in indexes) products[index]];
+}
 
 class RestaurantDetailScreen extends ConsumerStatefulWidget {
   const RestaurantDetailScreen({super.key, required this.slug});
@@ -121,8 +172,16 @@ class _RestaurantDetailBodyState extends ConsumerState<_RestaurantDetailBody> {
     final restaurant = widget.restaurant;
     final productsAsync = ref.watch(restaurantProductsProvider(restaurant.id));
     final bannersAsync = ref.watch(bannersProvider);
-    final allProducts = restaurant.products ?? productsAsync.value ?? [];
-    final categories = restaurant.categories ?? [];
+    final controlCategories =
+        ref.watch(dishCategoriesProvider).valueOrNull;
+    final categories = _categoriesInControlOrder(
+      restaurant.categories ?? [],
+      controlCategories,
+    );
+    final allProducts = _productsInCategoryOrder(
+      restaurant.products ?? productsAsync.value ?? [],
+      categories,
+    );
     final products = _filterProducts(allProducts);
     final menuSections = widget.activeCategoryId == 'all'
         ? _menuSections(allProducts, categories)

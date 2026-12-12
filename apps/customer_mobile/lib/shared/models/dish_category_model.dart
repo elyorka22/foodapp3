@@ -10,6 +10,7 @@ class DishCategoryModel {
     this.imageScale,
     this.imagePositionX,
     this.imagePositionY,
+    this.sortOrder,
     this.productCount,
   });
 
@@ -20,6 +21,7 @@ class DishCategoryModel {
   final int? imageScale;
   final int? imagePositionX;
   final int? imagePositionY;
+  final int? sortOrder;
   final int? productCount;
 
   String? get resolvedImageUrl => resolveImageUrl(imageUrl);
@@ -34,6 +36,7 @@ class DishCategoryModel {
       imageScale: (json['imageScale'] as num?)?.toInt(),
       imagePositionX: (json['imagePositionX'] as num?)?.toInt(),
       imagePositionY: (json['imagePositionY'] as num?)?.toInt(),
+      sortOrder: (json['sortOrder'] as num?)?.toInt(),
       productCount: count is Map ? (count['products'] as num?)?.toInt() : null,
     );
   }
