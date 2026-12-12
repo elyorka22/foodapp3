@@ -120,30 +120,21 @@ class _Logo extends StatelessWidget {
       ),
     );
 
-    final logo = ClipRRect(
-      borderRadius: BorderRadius.circular(12),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
       child: SizedBox(
-        width: 104,
-        height: 68,
+        width: 155,
+        height: 100,
         child: resolved == null || resolved.isEmpty
             ? fallback
             : Image.network(
                 resolved,
                 fit: BoxFit.cover,
+                width: 155,
+                height: 100,
                 errorBuilder: (_, __, ___) => fallback,
               ),
       ),
-    );
-
-    return Container(
-      width: 160,
-      height: 112,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: const Color(0xFFE4E4E7),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: logo,
     );
   }
 }

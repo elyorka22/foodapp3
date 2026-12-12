@@ -246,7 +246,7 @@ export default function RestaurantsPage() {
         {!searching && restaurantsQuery.isLoading &&
           [1, 2, 3].map((i) => (
             <div key={i} className="flex items-center gap-3">
-              <Skeleton className="h-[112px] w-[160px] shrink-0 rounded-2xl shadow-none" />
+              <Skeleton className="h-[100px] w-[155px] shrink-0 rounded-2xl shadow-none" />
               <div className="flex-1 space-y-2 pt-1">
                 <Skeleton className="h-4 w-40 shadow-none" />
                 <Skeleton className="h-3 w-56 shadow-none" />
