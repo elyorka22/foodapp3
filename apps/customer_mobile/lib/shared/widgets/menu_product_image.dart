@@ -33,21 +33,33 @@ class _MenuProductImageState extends State<MenuProductImage> {
   }
 
   void _resolveFit() {
+    final original = resolveImageUrl(widget.imageUrl) ?? widget.imageUrl;
+    final thumb = thumbImageUrl(widget.imageUrl) ?? original;
+    _listenForFit(thumb, fallback: thumb == original ? null : original);
+  }
+
+  /// Square photos fill the card. Wide and tall ones stay whole.
+  /// If the small copy is missing, measure the original instead of cropping it.
+  void _listenForFit(String url, {String? fallback}) {
     _detachListener();
-    final provider = CachedNetworkImageProvider(
-      thumbImageUrl(widget.imageUrl) ?? widget.imageUrl,
-    );
+    final provider = CachedNetworkImageProvider(url);
     _stream = provider.resolve(const ImageConfiguration());
-    _listener = ImageStreamListener((info, _) {
-      if (!mounted) return;
-      final nextFit = menuProductImageFit(
-        info.image.width.toDouble(),
-        info.image.height.toDouble(),
-      );
-      if (nextFit != _fit) {
-        setState(() => _fit = nextFit);
-      }
-    });
+    _listener = ImageStreamListener(
+      (info, _) {
+        if (!mounted) return;
+        final nextFit = menuProductImageFit(
+          info.image.width.toDouble(),
+          info.image.height.toDouble(),
+        );
+        if (nextFit != _fit) {
+          setState(() => _fit = nextFit);
+        }
+      },
+      onError: (_, __) {
+        if (!mounted || fallback == null) return;
+        _listenForFit(fallback);
+      },
+    );
     _stream!.addListener(_listener!);
   }
 
