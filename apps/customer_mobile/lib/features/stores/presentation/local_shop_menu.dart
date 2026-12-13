@@ -52,10 +52,11 @@ class _LocalShopMenuState extends ConsumerState<LocalShopMenu> {
   Widget build(BuildContext context) {
     final business = widget.business;
     final embedded = business.products;
-    final productsAsync = embedded != null
-        ? null
-        : ref.watch(restaurantProductsProvider(business.id));
-    final allProducts = embedded ?? productsAsync?.value ?? const <ProductModel>[];
+    final productsAsync = ref.watch(restaurantProductsProvider(business.id));
+    final allProducts = menuProductsWithChoices(
+      embedded ?? const <ProductModel>[],
+      productsAsync.valueOrNull,
+    );
     final categories = _sortedCategories();
     final showChips = categories.length >= 2;
     final products = _productsFor(allProducts, categories);

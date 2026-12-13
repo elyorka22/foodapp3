@@ -174,9 +174,7 @@ class _RestaurantDetailBodyState extends ConsumerState<_RestaurantDetailBody> {
   Widget build(BuildContext context) {
     final restaurant = widget.restaurant;
     final embedded = restaurant.products;
-    final productsAsync = embedded != null
-        ? null
-        : ref.watch(restaurantProductsProvider(restaurant.id));
+    final productsAsync = ref.watch(restaurantProductsProvider(restaurant.id));
     final bannersAsync = ref.watch(bannersProvider);
     final controlCategories =
         ref.watch(dishCategoriesProvider).valueOrNull;
@@ -185,7 +183,10 @@ class _RestaurantDetailBodyState extends ConsumerState<_RestaurantDetailBody> {
       controlCategories,
     );
     final allProducts = _productsInCategoryOrder(
-      embedded ?? productsAsync?.value ?? const <ProductModel>[],
+      menuProductsWithChoices(
+        embedded ?? const <ProductModel>[],
+        productsAsync.valueOrNull,
+      ),
       categories,
     );
     final products = _filterProducts(allProducts);

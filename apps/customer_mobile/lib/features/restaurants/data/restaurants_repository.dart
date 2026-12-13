@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/api_paths.dart';
@@ -92,7 +94,7 @@ class RestaurantsRepository {
   }
 
   RestaurantModel? cachedRestaurant(String slugOrId) {
-    final raw = _cache.read('restaurant.$slugOrId');
+    final raw = _cache.read('restaurant.menu.$slugOrId');
     if (raw is! Map) return null;
     try {
       return RestaurantModel.fromJson(Map<String, dynamic>.from(raw));
@@ -105,12 +107,13 @@ class RestaurantsRepository {
     final res = await _dio.get<Map<String, dynamic>>(
       ApiPaths.restaurantDetail(slugOrId),
     );
-    await _cache.write('restaurant.$slugOrId', res.data);
-    return RestaurantModel.fromJson(res.data!);
+    final model = RestaurantModel.fromJson(res.data!);
+    unawaited(_cache.write('restaurant.menu.$slugOrId', res.data));
+    return model;
   }
 
   List<ProductModel>? cachedProducts(String restaurantId) {
-    return _cache.readList('menu.$restaurantId', ProductModel.fromJson);
+    return _cache.readList('menu.v2.$restaurantId', ProductModel.fromJson);
   }
 
   Future<List<DishSearchHit>> searchDishes(String query, {String? citySlug}) async {
@@ -136,7 +139,7 @@ class RestaurantsRepository {
         .whereType<Map>()
         .map((e) => ProductModel.fromJson(Map<String, dynamic>.from(e)))
         .toList();
-    await _cache.write('menu.$restaurantId', res.data ?? []);
+    unawaited(_cache.write('menu.v2.$restaurantId', res.data ?? []));
     return list;
   }
 

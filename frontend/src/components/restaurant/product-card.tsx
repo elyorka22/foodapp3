@@ -21,6 +21,7 @@ export type MenuProduct = {
   productCategoryId?: string | null;
   dishCategory?: { id: string; name: string } | null;
   productCategory?: { id: string; name: string } | null;
+  imageUrl?: string | null;
   images?: { url: string; isPrimary?: boolean }[];
   sizes?: {
     id: string;
@@ -40,7 +41,7 @@ type Props = {
 
 function productImage(product: MenuProduct): string | null {
   const primary = product.images?.find((i) => i.isPrimary) ?? product.images?.[0];
-  return resolveImageUrl(primary?.url);
+  return resolveImageUrl(product.imageUrl) ?? resolveImageUrl(primary?.url);
 }
 
 function parseWeight(description?: string | null): string | null {

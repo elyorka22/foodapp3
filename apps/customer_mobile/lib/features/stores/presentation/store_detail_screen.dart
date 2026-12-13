@@ -90,10 +90,11 @@ class _StoreMenuBodyState extends ConsumerState<_StoreMenuBody> {
   Widget build(BuildContext context) {
     final business = widget.business;
     final embedded = business.products;
-    final productsAsync = embedded != null
-        ? null
-        : ref.watch(restaurantProductsProvider(business.id));
-    final allProducts = embedded ?? productsAsync?.value ?? const <ProductModel>[];
+    final productsAsync = ref.watch(restaurantProductsProvider(business.id));
+    final allProducts = menuProductsWithChoices(
+      embedded ?? const <ProductModel>[],
+      productsAsync.valueOrNull,
+    );
     final searched = _searched(allProducts);
     final categories = business.categories ?? [];
     final closed = business.isOpen == false;

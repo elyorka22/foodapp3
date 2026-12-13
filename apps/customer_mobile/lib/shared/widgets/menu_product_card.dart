@@ -165,7 +165,21 @@ class MenuProductCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                if (description != null && description.isNotEmpty)
+                if (chooseSize)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 3),
+                    child: Text(
+                      AppStrings.chooseSize,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.textSecondary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  )
+                else if (description != null && description.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 3),
                     child: Text(

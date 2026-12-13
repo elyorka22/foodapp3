@@ -232,6 +232,44 @@ class ProductModel {
           : const [],
     );
   }
+
+  /// Keeps the menu card, but copies a size list from the full product row.
+  ProductModel withChoiceFrom(ProductModel? full) {
+    if (full == null) return this;
+    final nextSizes = full.sizes.length > sizes.length ? full.sizes : sizes;
+    final note = description?.trim();
+    final fullNote = full.description?.trim();
+    final nextNote = note != null && note.isNotEmpty
+        ? description
+        : (fullNote != null && fullNote.isNotEmpty ? full.description : description);
+    return ProductModel(
+      id: id,
+      name: name,
+      price: price,
+      comparePrice: comparePrice,
+      saleUnit: saleUnit,
+      description: nextNote,
+      imageUrl: imageUrl ?? full.imageUrl,
+      categoryId: categoryId ?? full.categoryId,
+      isAvailable: isAvailable,
+      sizes: nextSizes,
+    );
+  }
+}
+
+List<ProductModel> menuProductsWithChoices(
+  List<ProductModel> menu,
+  List<ProductModel>? full,
+) {
+  if (menu.isEmpty) return full ?? const [];
+  if (full == null || full.isEmpty) return menu;
+  final byId = <String, ProductModel>{};
+  for (final product in full) {
+    byId[product.id] = product;
+  }
+  return [
+    for (final product in menu) product.withChoiceFrom(byId[product.id]),
+  ];
 }
 
 /// A dish from the ready-meals search, with the restaurant it belongs to.
