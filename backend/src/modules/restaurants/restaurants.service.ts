@@ -412,9 +412,9 @@ export class RestaurantsService {
       productRows = [...fromOffers, ...productRows];
     }
 
-    const products = sortMenuProducts(productRows, restaurantMenu).map(slimMenuProduct);
-
-    const menuCategories = buildMenuCategoriesFromProducts(products, restaurantMenu);
+    const orderedProducts = sortMenuProducts(productRows, restaurantMenu);
+    const menuCategories = buildMenuCategoriesFromProducts(orderedProducts, restaurantMenu);
+    const products = orderedProducts.map(slimMenuProduct);
     const typeScopedCategories =
       !restaurantMenu && restaurant.businessTypeId
         ? await this.prisma.productCategory.findMany({
@@ -1558,23 +1558,42 @@ function slimMenuProduct(row: {
   price: number;
   comparePrice?: number | null;
   saleUnit?: string | null;
+  description?: string | null;
   dishCategoryId?: string | null;
   productCategoryId?: string | null;
   isAvailable?: boolean;
   images?: Array<{ url?: string | null }>;
-  sizes?: unknown;
+  sizes?: Array<{
+    id: string;
+    label: string;
+    price: number;
+    comparePrice?: number | null;
+    detail?: string | null;
+    sortOrder?: number;
+  }>;
 }) {
   const imageUrl = row.images?.find((image) => image?.url)?.url ?? null;
+  const sizes = (row.sizes ?? [])
+    .filter((size) => size.id && size.label)
+    .map((size) => ({
+      id: size.id,
+      label: size.label,
+      price: Number(size.price),
+      comparePrice: size.comparePrice != null ? Number(size.comparePrice) : null,
+      detail: size.detail ?? null,
+      sortOrder: size.sortOrder ?? 0,
+    }));
   return {
     id: row.id,
     name: row.name,
     price: row.price,
     comparePrice: row.comparePrice ?? null,
     saleUnit: row.saleUnit ?? 'dona',
+    description: row.description ?? null,
     imageUrl,
     dishCategoryId: row.dishCategoryId ?? null,
     productCategoryId: row.productCategoryId ?? null,
     isAvailable: row.isAvailable !== false,
-    sizes: row.sizes ?? [],
+    sizes,
   };
 }
