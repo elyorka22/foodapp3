@@ -334,6 +334,8 @@ abstract final class AppStrings {
   static const cardActiveStores = 'Faol do‘konlar';
   static const cardCouriers = 'Onlayn kuryerlar';
   static const cardDelivered = 'Yetkazilgan';
+  static const businessStatsTitle = 'Bizneslar statistikasi';
+  static String businessStatsOrders(int count) => '$count ta buyurtma';
 
   static const cardEmployees = 'Xodimlar';
   static const cardBusinesses = 'Bizneslar';

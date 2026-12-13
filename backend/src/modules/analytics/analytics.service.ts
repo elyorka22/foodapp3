@@ -133,7 +133,41 @@ export class AnalyticsService {
       })),
       revenueChart,
       ordersChart,
+      businessStats: await this.getBusinessStats(),
     };
+  }
+
+  async getBusinessStats() {
+    const businesses = await this.prisma.business.findMany({
+      where: { deletedAt: null },
+      select: {
+        id: true,
+        name: true,
+        isActive: true,
+        businessType: { select: { name: true } },
+      },
+      orderBy: { name: 'asc' },
+    });
+    const rows = await this.prisma.order.groupBy({
+      by: ['businessId'],
+      where: { deletedAt: null, status: OrderStatus.DELIVERED },
+      _sum: { subtotal: true },
+      _count: { _all: true },
+    });
+    const byId = new Map(rows.map((row) => [row.businessId, row]));
+    const stats = businesses.map((business) => {
+      const row = byId.get(business.id);
+      return {
+        businessId: business.id,
+        name: business.name,
+        typeName: business.businessType?.name ?? '',
+        isActive: business.isActive,
+        orderCount: row?._count._all ?? 0,
+        revenue: Number(row?._sum.subtotal ?? 0),
+      };
+    });
+    stats.sort((a, b) => b.revenue - a.revenue || a.name.localeCompare(b.name));
+    return stats;
   }
 
   async getGlobalStats() {

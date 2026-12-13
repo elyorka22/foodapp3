@@ -32,6 +32,35 @@ class DashboardRecentOrder {
   }
 }
 
+class DashboardBusinessStat {
+  const DashboardBusinessStat({
+    required this.id,
+    required this.name,
+    required this.typeName,
+    required this.isActive,
+    required this.orderCount,
+    required this.revenue,
+  });
+
+  final String id;
+  final String name;
+  final String typeName;
+  final bool isActive;
+  final int orderCount;
+  final num revenue;
+
+  factory DashboardBusinessStat.fromJson(Map<String, dynamic> json) {
+    return DashboardBusinessStat(
+      id: json['businessId'] as String? ?? '',
+      name: json['name'] as String? ?? '',
+      typeName: json['typeName'] as String? ?? '',
+      isActive: json['isActive'] as bool? ?? true,
+      orderCount: (json['orderCount'] as num?)?.toInt() ?? 0,
+      revenue: parseNum(json['revenue']),
+    );
+  }
+}
+
 class DashboardMetrics {
   const DashboardMetrics({
     required this.todayOrders,
@@ -44,6 +73,7 @@ class DashboardMetrics {
     required this.activeRestaurants,
     required this.activeStores,
     this.recentOrders = const [],
+    this.businessStats = const [],
   });
 
   final int todayOrders;
@@ -56,9 +86,11 @@ class DashboardMetrics {
   final int activeRestaurants;
   final int activeStores;
   final List<DashboardRecentOrder> recentOrders;
+  final List<DashboardBusinessStat> businessStats;
 
   factory DashboardMetrics.fromJson(Map<String, dynamic> json) {
     final recentRaw = json['recentOrders'];
+    final statsRaw = json['businessStats'];
     return DashboardMetrics(
       todayOrders: (json['todayOrders'] as num?)?.toInt() ?? 0,
       pendingOrders: (json['pendingOrders'] as num?)?.toInt() ?? 0,
@@ -73,6 +105,12 @@ class DashboardMetrics {
           ? recentRaw
               .whereType<Map<String, dynamic>>()
               .map(DashboardRecentOrder.fromJson)
+              .toList()
+          : const [],
+      businessStats: statsRaw is List
+          ? statsRaw
+              .whereType<Map<String, dynamic>>()
+              .map(DashboardBusinessStat.fromJson)
               .toList()
           : const [],
     );

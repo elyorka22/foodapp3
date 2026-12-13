@@ -30,6 +30,26 @@ void main() {
     expect(m.recentOrders, hasLength(1));
     expect(m.recentOrders.first.businessName, 'Test Cafe');
     expect(m.recentOrders.first.orderNumber, 'A-100');
+    expect(m.businessStats, isEmpty);
+  });
+
+  test('DashboardMetrics.fromJson maps business stats', () {
+    final m = DashboardMetrics.fromJson({
+      'businessStats': [
+        {
+          'businessId': 'b1',
+          'name': 'Avigo',
+          'typeName': 'Restoran',
+          'isActive': true,
+          'orderCount': 4,
+          'revenue': 120000,
+        },
+      ],
+    });
+    expect(m.businessStats, hasLength(1));
+    expect(m.businessStats.first.name, 'Avigo');
+    expect(m.businessStats.first.orderCount, 4);
+    expect(m.businessStats.first.revenue, 120000);
   });
 
   test('formatMoney spaces thousands', () {

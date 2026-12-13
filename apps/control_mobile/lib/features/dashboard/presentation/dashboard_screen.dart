@@ -111,6 +111,45 @@ class DashboardScreen extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 28),
+            Text(AppStrings.businessStatsTitle, style: AppTypography.subtitle),
+            const SizedBox(height: 8),
+            if (metrics.businessStats.isEmpty)
+              Container(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceMuted,
+                  borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+                ),
+                child: Text(
+                  AppStrings.emptyList,
+                  style: AppTypography.bodySmall,
+                ),
+              )
+            else
+              ...metrics.businessStats.map((stat) {
+                final parts = <String>[
+                  if (stat.typeName.isNotEmpty) stat.typeName,
+                  AppStrings.businessStatsOrders(stat.orderCount),
+                  formatMoney(stat.revenue),
+                ];
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: ControlListCard(
+                    title: stat.name,
+                    subtitle: parts.join(' · '),
+                    trailing: stat.isActive
+                        ? null
+                        : Text(
+                            AppStrings.inactive,
+                            style: AppTypography.bodySmall.copyWith(
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+                    onTap: () => context.go(AppRoutes.businesses),
+                  ),
+                );
+              }),
+            const SizedBox(height: 20),
             Row(
               children: [
                 Text(AppStrings.recentOrders, style: AppTypography.subtitle),
