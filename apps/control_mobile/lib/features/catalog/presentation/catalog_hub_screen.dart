@@ -22,7 +22,7 @@ class CatalogHubScreen extends ConsumerWidget {
     }
 
     if (scope.isRestaurant) {
-      return const CatalogScreen(showProducts: false);
+      return const CatalogScreen();
     }
 
     if (intent == CatalogNavIntent.products &&
@@ -32,7 +32,6 @@ class CatalogHubScreen extends ConsumerWidget {
       return const SharedCatalogProductsScreen(embedded: true);
     }
 
-    final initialTab = intent == CatalogNavIntent.products ? 1 : 0;
-    return CatalogScreen(initialTab: initialTab);
+    return const CatalogScreen();
   }
 }
