@@ -6,6 +6,8 @@ import { CheckoutHeader } from '@/components/checkout/checkout-header';
 import { EmptyState } from '@/components/ui/empty-state';
 import { CheckoutPromoCard } from '@/components/checkout/checkout-promo-card';
 import { CheckoutPhoneCard } from '@/components/checkout/checkout-phone-card';
+import { CheckoutDeliveryCard } from '@/components/checkout/checkout-delivery-card';
+import { CheckoutSummaryCard } from '@/components/checkout/checkout-summary-card';
 import { CheckoutDualActionBar } from '@/components/checkout/checkout-dual-action-bar';
 import { checkoutMainClass } from '@/lib/checkout-layout';
 import { isValidUzPhone } from '@/lib/phone';
@@ -21,13 +23,25 @@ export default function CheckoutDetailsPage() {
     clearAll,
     applyPromo,
     handlePhoneChange,
-    goToDelivery,
+    requestDeliveryQuote,
+    submitOrder,
+    deliveryQuoted,
+    deliveryCalculating,
+    deliveryError,
+    loading,
+    subtotal,
     ensureLoggedInCustomer,
   } = useCheckoutFlow();
 
   useEffect(() => {
     ensureLoggedInCustomer();
   }, [ensureLoggedInCustomer]);
+
+  useEffect(() => {
+    if (checkout.fulfillment === 'pickup') {
+      checkout.setFulfillment('delivery');
+    }
+  }, [checkout.fulfillment, checkout.setFulfillment]);
 
   if (!items.length) {
     return (
@@ -68,6 +82,26 @@ export default function CheckoutDetailsPage() {
 
           <CheckoutPhoneCard phone={checkout.phone} onPhoneChange={handlePhoneChange} />
 
+          <CheckoutDeliveryCard
+            value={checkout.deliveryLocation}
+            calculating={deliveryCalculating}
+            quoted={deliveryQuoted}
+            deliveryFee={checkout.deliveryFee}
+            billableDistanceKm={checkout.billableDistanceKm}
+            deliveryError={deliveryError}
+            onRecalculate={requestDeliveryQuote}
+          />
+
+          {deliveryQuoted ? (
+            <CheckoutSummaryCard
+              subtotal={subtotal}
+              deliveryFee={checkout.freeDelivery ? 0 : checkout.deliveryFee}
+              promoDiscount={
+                checkout.promoDiscount > 0 ? checkout.promoDiscount : checkout.offerDiscount
+              }
+            />
+          ) : null}
+
           {error ? (
             <p className="rounded-2xl bg-red-50 px-4 py-3 text-[13px] font-medium text-red-600">
               {error}
@@ -78,9 +112,13 @@ export default function CheckoutDetailsPage() {
 
       <CheckoutDualActionBar
         onSecondary={clearAll}
-        onPrimary={goToDelivery}
-        primaryLabel={uz.checkout}
-        primaryDisabled={!isValidUzPhone(checkout.phone)}
+        onPrimary={deliveryQuoted ? submitOrder : requestDeliveryQuote}
+        primaryLabel={
+          deliveryQuoted ? uz.checkout : uz.calculateDeliveryPrice
+        }
+        primaryDisabled={!isValidUzPhone(checkout.phone) || deliveryCalculating}
+        primaryLoading={loading || deliveryCalculating}
+        primaryLoadingLabel={deliveryCalculating ? uz.deliveryCalculating : uz.placingOrder}
       />
     </>
   );

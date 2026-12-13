@@ -101,7 +101,7 @@ export default function CartPage() {
       <CheckoutDualActionBar
         onSecondary={clearAll}
         onPrimary={goToDetails}
-        primaryLabel={uz.checkout}
+        primaryLabel={uz.checkoutPlaceOrder}
       />
     </>
   );

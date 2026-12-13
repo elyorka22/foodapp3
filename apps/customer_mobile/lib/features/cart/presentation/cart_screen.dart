@@ -141,7 +141,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: FoodAppButton(
-                  label: AppStrings.checkout,
+                  label: AppStrings.checkoutPlaceOrder,
                   onPressed: () => context.push(AppRoutes.checkout),
                 ),
               ),

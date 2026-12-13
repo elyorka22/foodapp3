@@ -9,11 +9,14 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/phone_util.dart';
 import '../../../shared/widgets/checkout_dual_actions.dart';
 import '../../../shared/widgets/checkout_promo_card.dart';
+import '../../../shared/widgets/checkout_totals.dart';
 import '../../../shared/widgets/customer_page.dart';
+import '../../../shared/widgets/delivery_location_field.dart';
 import '../../../shared/widgets/uz_phone_field.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../cart/providers/cart_provider.dart';
 import '../providers/checkout_provider.dart';
+import '../providers/checkout_state.dart';
 
 class CheckoutDetailsScreen extends ConsumerStatefulWidget {
   const CheckoutDetailsScreen({super.key});
@@ -32,6 +35,14 @@ class _CheckoutDetailsScreenState extends ConsumerState<CheckoutDetailsScreen> {
     super.initState();
     _phone = TextEditingController();
     _promo = TextEditingController();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final checkout = ref.read(checkoutProvider);
+      if (checkout.isPickup) {
+        ref.read(checkoutProvider.notifier).setFulfillment(FulfillmentMethod.delivery);
+      }
+      ref.read(checkoutProvider.notifier).refreshOffers();
+    });
   }
 
   @override
@@ -41,17 +52,36 @@ class _CheckoutDetailsScreenState extends ConsumerState<CheckoutDetailsScreen> {
     super.dispose();
   }
 
-  void _continue() {
-    final phone = normalizePhone(_phone.text);
-    if (!isValidUzPhone(phone)) {
+  bool _phoneReady() {
+    return isValidUzPhone(normalizePhone(_phone.text));
+  }
+
+  Future<void> _calculateDelivery() async {
+    if (!_phoneReady()) {
       ref.read(checkoutProvider.notifier).setError(AppStrings.checkoutEnterPhone);
       return;
     }
     ref.read(checkoutProvider.notifier)
-      ..setPhone(_phone.text)
       ..setPromoCode(_promo.text)
       ..setError(null);
-    context.push(AppRoutes.checkoutDelivery);
+    await ref.read(checkoutProvider.notifier).requestDeliveryQuote();
+  }
+
+  Future<void> _placeOrder() async {
+    if (!_phoneReady()) {
+      ref.read(checkoutProvider.notifier).setError(AppStrings.checkoutEnterPhone);
+      return;
+    }
+    ref.read(checkoutProvider.notifier)
+      ..setPromoCode(_promo.text)
+      ..setError(null);
+    final token = await ref.read(checkoutProvider.notifier).submitOrder();
+    if (!mounted || token == null) return;
+    if (token.isNotEmpty) {
+      context.go('${AppRoutes.orderTrack}/$token');
+    } else {
+      context.go(AppRoutes.restaurants);
+    }
   }
 
   @override
@@ -74,7 +104,11 @@ class _CheckoutDetailsScreenState extends ConsumerState<CheckoutDetailsScreen> {
     final cart = ref.watch(cartProvider);
     final checkout = ref.watch(checkoutProvider);
     final businessId = ref.read(cartProvider.notifier).businessId;
+    final subtotal = ref.read(cartProvider.notifier).total;
     final phoneValid = isValidUzPhone(normalizePhone(_phone.text));
+    final busy = checkout.deliveryCalculating || checkout.placingOrder;
+    final discount = checkout.promoDiscount + checkout.offerDiscount;
+    final shownFee = checkout.freeDelivery ? 0 : checkout.deliveryFee;
 
     if (cart.isEmpty) {
       return CustomerPage(
@@ -127,6 +161,29 @@ class _CheckoutDetailsScreenState extends ConsumerState<CheckoutDetailsScreen> {
             AppStrings.checkoutPhoneCourierHint,
             style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
           ),
+          const SizedBox(height: AppSpacing.lg),
+          DeliveryLocationField(
+            quoted: checkout.deliveryQuoted,
+            busy: busy,
+            onRecalculate: checkout.deliveryQuoted ? _calculateDelivery : null,
+          ),
+          if (checkout.deliveryQuoted) ...[
+            const SizedBox(height: AppSpacing.lg),
+            CustomerCard(
+              child: CheckoutTotals(
+                subtotal: subtotal,
+                promoDiscount: discount,
+                deliveryFee: shownFee,
+              ),
+            ),
+          ],
+          if (checkout.deliveryError != null && !checkout.deliveryQuoted) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              checkout.deliveryError!,
+              style: AppTypography.bodySmall.copyWith(color: AppColors.danger),
+            ),
+          ],
           if (checkout.error != null) ...[
             const SizedBox(height: AppSpacing.md),
             Text(
@@ -140,8 +197,21 @@ class _CheckoutDetailsScreenState extends ConsumerState<CheckoutDetailsScreen> {
               ref.read(checkoutProvider.notifier).clearAll();
               context.go(AppRoutes.cart);
             },
-            onPrimary: _continue,
-            primaryLabel: AppStrings.checkout,
+            onPrimary: () {
+              if (checkout.deliveryQuoted) {
+                _placeOrder();
+              } else {
+                _calculateDelivery();
+              }
+            },
+            primaryLabel: checkout.placingOrder
+                ? AppStrings.placingOrder
+                : checkout.deliveryCalculating
+                    ? AppStrings.deliveryCalculating
+                    : checkout.deliveryQuoted
+                        ? AppStrings.checkout
+                        : AppStrings.calculateDeliveryPrice,
+            primaryLoading: busy,
             primaryDisabled: !phoneValid,
           ),
         ],
