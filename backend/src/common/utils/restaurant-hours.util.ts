@@ -19,6 +19,8 @@ export type RestaurantAvailability = {
   closesAt: string | null;
   closingSoon: boolean;
   minutesUntilClose: number | null;
+  /** Set while the owner pause is still in the future. */
+  pausedUntil?: string | null;
 };
 
 export { formatTime12h, normalizeTimeTo24h, normalizeWorkingHourTime, parseTimeToMinutes };

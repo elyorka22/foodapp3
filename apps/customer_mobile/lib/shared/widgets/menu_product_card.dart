@@ -245,6 +245,20 @@ class MenuProductCard extends StatelessWidget {
   }
 }
 
+void _tapAdd(
+  BuildContext context, {
+  required bool disabled,
+  required VoidCallback onTap,
+}) {
+  if (!disabled) {
+    onTap();
+    return;
+  }
+  ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(content: Text(AppStrings.restaurantClosed)),
+  );
+}
+
 class _AddButton extends StatelessWidget {
   const _AddButton({required this.disabled, required this.onTap});
 
@@ -254,13 +268,13 @@ class _AddButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.primary,
-      elevation: 2,
+      color: disabled ? const Color(0xFFD4D4D8) : AppColors.primary,
+      elevation: disabled ? 0 : 2,
       shadowColor: AppColors.primary.withValues(alpha: 0.35),
       shape: const CircleBorder(),
       child: InkWell(
         customBorder: const CircleBorder(),
-        onTap: disabled ? null : onTap,
+        onTap: () => _tapAdd(context, disabled: disabled, onTap: onTap),
         child: const SizedBox(
           width: 36,
           height: 36,
@@ -296,14 +310,14 @@ class _QtyControls extends StatelessWidget {
         children: [
           IconButton(
             visualDensity: VisualDensity.compact,
-            onPressed: disabled ? null : onRemove,
-            icon: const Icon(Icons.remove, size: 20),
+            onPressed: () => _tapAdd(context, disabled: disabled, onTap: onRemove),
+            icon: Icon(Icons.remove, size: 20, color: disabled ? const Color(0xFFA1A1AA) : null),
           ),
           Text('$quantity', style: AppTypography.subtitle.copyWith(fontSize: 14)),
           IconButton(
             visualDensity: VisualDensity.compact,
-            onPressed: disabled ? null : onAdd,
-            icon: const Icon(Icons.add, size: 20),
+            onPressed: () => _tapAdd(context, disabled: disabled, onTap: onAdd),
+            icon: Icon(Icons.add, size: 20, color: disabled ? const Color(0xFFA1A1AA) : null),
           ),
         ],
       ),

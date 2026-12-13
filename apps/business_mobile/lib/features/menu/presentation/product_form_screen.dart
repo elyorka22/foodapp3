@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
@@ -59,11 +60,19 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   String? _imageUrl;
   String? _localImagePath;
   List<CategoryModel> _categories = [];
+  late final AppLifecycleListener _lifecycle;
 
   bool get _isEdit => widget.args.existing != null;
 
+  /// Home while the number keyboard is open leaves a white bar on the price field.
+  void _closeKeyboard() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    SystemChannels.textInput.invokeMethod<void>('TextInput.hide');
+  }
+
   @override
   void dispose() {
+    _lifecycle.dispose();
     _name.dispose();
     _description.dispose();
     _price.dispose();
@@ -131,6 +140,10 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(
+      onInactive: _closeKeyboard,
+      onResume: _closeKeyboard,
+    );
     Future.microtask(_load);
   }
 

@@ -1162,8 +1162,10 @@ export class ProductsService {
   }
 
   private async assertDishCategoryExists(dishCategoryId: string) {
+    // isActive only hides the category from the customer carousel.
+    // A restaurant can still put a dish in a switched-off category.
     const cat = await this.prisma.dishCategory.findFirst({
-      where: { id: dishCategoryId, deletedAt: null, isActive: true },
+      where: { id: dishCategoryId, deletedAt: null },
     });
     if (cat) return;
 

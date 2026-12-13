@@ -171,8 +171,24 @@ class RestaurantRepository {
     await _dio.delete(ApiPaths.restaurantHoliday(restaurantId, holidayId));
   }
 
-  Future<void> setPause(String restaurantId, int minutes) async {
-    await _dio.post(ApiPaths.restaurantPause(restaurantId), data: {'minutes': minutes});
+  Future<DateTime?> setPause(String restaurantId, int minutes) async {
+    final res = await _dio.post<Map<String, dynamic>>(
+      ApiPaths.restaurantPause(restaurantId),
+      data: {'minutes': minutes},
+    );
+    return _readPausedUntil(res.data?['pausedUntil']);
+  }
+
+  /// Open or closed right now, including a one-hour pause.
+  Future<PlaceOpenState> fetchAvailability(String restaurantId) async {
+    final res = await _dio.get<Map<String, dynamic>>(
+      ApiPaths.restaurantAvailability(restaurantId),
+    );
+    final data = res.data ?? {};
+    return PlaceOpenState(
+      isOpen: data['isOpen'] == true,
+      pausedUntil: _readPausedUntil(data['pausedUntil']),
+    );
   }
 
   Future<Map<String, dynamic>> fetchFinance(String restaurantId) async {
@@ -246,4 +262,16 @@ class RestaurantRepository {
         .map(WorkingHourModel.fromJson)
         .toList();
   }
+}
+
+class PlaceOpenState {
+  const PlaceOpenState({required this.isOpen, this.pausedUntil});
+
+  final bool isOpen;
+  final DateTime? pausedUntil;
+}
+
+DateTime? _readPausedUntil(Object? raw) {
+  if (raw is! String || raw.isEmpty) return null;
+  return DateTime.tryParse(raw);
 }

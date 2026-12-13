@@ -86,6 +86,7 @@ export class RestaurantScheduleService {
           closesAt: null,
           closingSoon: false,
           minutesUntilClose: null,
+          pausedUntil: pausedUntil.toISOString(),
         });
         continue;
       }

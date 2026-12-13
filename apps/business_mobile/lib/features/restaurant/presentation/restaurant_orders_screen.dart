@@ -169,17 +169,22 @@ class _RestaurantOrdersScreenState
                 childAspectRatio: 2.2,
                 physics: const NeverScrollableScrollPhysics(),
                 children: [
-                  for (final value in [15, 20, 30, 45])
+                  for (final choice in const [
+                    (minutes: 7, label: '7'),
+                    (minutes: 15, label: '15'),
+                    (minutes: 25, label: '25'),
+                    (minutes: 30, label: '30+'),
+                  ])
                     Material(
                       color: AppColors.surface2,
                       borderRadius: BorderRadius.circular(16),
                       child: InkWell(
                         borderRadius: BorderRadius.circular(16),
-                        onTap: () => Navigator.pop(sheetContext, value),
+                        onTap: () => Navigator.pop(sheetContext, choice.minutes),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text('$value', style: AppTypography.screen),
+                            Text(choice.label, style: AppTypography.screen),
                             Text('daqiqa', style: AppTypography.caption),
                           ],
                         ),

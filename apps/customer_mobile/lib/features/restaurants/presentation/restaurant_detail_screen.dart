@@ -10,6 +10,7 @@ import '../../../shared/models/banner_model.dart';
 import '../../../shared/models/dish_category_model.dart';
 import '../../../shared/models/restaurant_model.dart';
 import '../../../shared/widgets/banner_slot_carousel.dart';
+import '../../../shared/widgets/business_availability_badge.dart';
 import '../../../shared/widgets/circle_icon_button.dart';
 import '../../../shared/widgets/menu_product_card.dart';
 import '../../../shared/widgets/place_favorite_button.dart';
@@ -243,6 +244,10 @@ class _RestaurantDetailBodyState extends ConsumerState<_RestaurantDetailBody> {
                         PlaceFavoriteButton(businessId: restaurant.id),
                       ],
                     ),
+                    if (closed) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      const BusinessAvailabilityBanner(isOpen: false),
+                    ],
                     if (_searchOpen) ...[
                       const SizedBox(height: AppSpacing.md),
                       TextField(

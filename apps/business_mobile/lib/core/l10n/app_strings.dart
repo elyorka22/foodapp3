@@ -185,6 +185,9 @@ abstract final class AppStrings {
   static const sharedCatalog = 'Umumiy katalog';
   static const pauseHour = '1 soatga yopish';
   static const resumePlace = 'Qayta ochish';
+  static const placeOpen = 'Ochiq';
+  static const placeClosed = 'Yopiq';
+  static String placeClosedUntil(String time) => 'Yopiq, $time gacha';
   static const prepTimeTitle = 'Tayyor bo\'lish vaqti';
   static const kitchenReceipt = 'Oshxona cheki';
   static const commission = 'Komissiya';

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'sized_net_image.dart';
+import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/format_sum.dart';
@@ -63,6 +64,17 @@ class RestaurantListCard extends StatelessWidget {
                         fontWeight: FontWeight.w500,
                         fontSize: 16,
                         height: 1.25,
+                      ),
+                    ),
+                  ],
+                  if (restaurant.isOpen == false) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      AppStrings.closed,
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.danger,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 16,
                       ),
                     ),
                   ],

@@ -245,6 +245,8 @@ class _OwnerScheduleScreenState extends ConsumerState<OwnerScheduleScreen> {
   final _holidayReason = TextEditingController();
   String? _id;
   bool _sundayClosed = false;
+  bool? _isOpen;
+  DateTime? _pausedUntil;
   List<Map<String, dynamic>> _holidays = const [];
 
   @override
@@ -265,7 +267,20 @@ class _OwnerScheduleScreenState extends ConsumerState<OwnerScheduleScreen> {
       _closedUntil.text = hours.first.closedUntil;
       _sundayClosed = hours.any((h) => h.dayOfWeek == 0 && h.isClosed);
     }
-    setState(() => _holidays = holidays);
+    PlaceOpenState? openState;
+    try {
+      openState = await ref.read(restaurantRepositoryProvider).fetchAvailability(id);
+    } catch (_) {
+      openState = null;
+    }
+    if (!mounted) return;
+    setState(() {
+      _holidays = holidays;
+      if (openState != null) {
+        _isOpen = openState.isOpen;
+        _pausedUntil = openState.pausedUntil;
+      }
+    });
   }
 
   @override
@@ -297,8 +312,13 @@ class _OwnerScheduleScreenState extends ConsumerState<OwnerScheduleScreen> {
     final id = _id;
     if (id == null) return;
     try {
-      await ref.read(restaurantRepositoryProvider).setPause(id, minutes);
-      if (mounted) _toast(context, AppStrings.saved);
+      final until = await ref.read(restaurantRepositoryProvider).setPause(id, minutes);
+      final openState = await ref.read(restaurantRepositoryProvider).fetchAvailability(id);
+      if (!mounted) return;
+      setState(() {
+        _isOpen = minutes > 0 ? false : openState.isOpen;
+        _pausedUntil = openState.pausedUntil ?? until;
+      });
     } catch (e) {
       if (mounted) _toast(context, ApiException.formatError(e));
     }
@@ -328,6 +348,8 @@ class _OwnerScheduleScreenState extends ConsumerState<OwnerScheduleScreen> {
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
+          _PlaceOpenBanner(isOpen: _isOpen, pausedUntil: _pausedUntil),
+          const SizedBox(height: AppSpacing.md),
           TextField(controller: _closedFrom, decoration: const InputDecoration(labelText: AppStrings.closedFrom)),
           const SizedBox(height: AppSpacing.md),
           TextField(controller: _closedUntil, decoration: const InputDecoration(labelText: AppStrings.closedUntil)),
@@ -371,6 +393,59 @@ class _OwnerScheduleScreenState extends ConsumerState<OwnerScheduleScreen> {
       ),
     );
   }
+}
+
+class _PlaceOpenBanner extends StatelessWidget {
+  const _PlaceOpenBanner({required this.isOpen, required this.pausedUntil});
+
+  final bool? isOpen;
+  final DateTime? pausedUntil;
+
+  @override
+  Widget build(BuildContext context) {
+    if (isOpen == null) return const SizedBox.shrink();
+
+    final until = pausedUntil?.toLocal();
+    final stillPaused = !isOpen! && until != null && until.isAfter(DateTime.now());
+    final label = isOpen!
+        ? AppStrings.placeOpen
+        : stillPaused
+            ? AppStrings.placeClosedUntil(_clock(until))
+            : AppStrings.placeClosed;
+    final color = isOpen! ? AppColors.green : AppColors.danger;
+    final tint = isOpen! ? AppColors.greenTint : AppColors.dangerTint;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+      decoration: BoxDecoration(
+        color: tint,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            isOpen! ? Icons.storefront_outlined : Icons.store_mall_directory_outlined,
+            color: color,
+            size: 28,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              label,
+              style: AppTypography.title.copyWith(color: color, fontWeight: FontWeight.w800),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+String _clock(DateTime time) {
+  final hour = time.hour.toString().padLeft(2, '0');
+  final minute = time.minute.toString().padLeft(2, '0');
+  return '$hour:$minute';
 }
 
 class OwnerMoneyScreen extends ConsumerWidget {

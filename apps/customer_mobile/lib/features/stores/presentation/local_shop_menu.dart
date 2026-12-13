@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../shared/models/restaurant_model.dart';
+import '../../../shared/widgets/business_availability_badge.dart';
 import '../../../shared/widgets/circle_icon_button.dart';
 import '../../../shared/widgets/menu_product_card.dart';
 import '../../../shared/widgets/product_info_sheet.dart';
@@ -111,14 +112,8 @@ class _LocalShopMenuState extends ConsumerState<LocalShopMenu> {
                           ),
                         ],
                         if (closed) ...[
-                          const SizedBox(height: 8),
-                          Text(
-                            AppStrings.deliveryTimeEnded,
-                            style: AppTypography.bodySmall.copyWith(
-                              color: AppColors.danger,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          const BusinessAvailabilityBanner(isOpen: false),
                         ],
                         if (showChips) ...[
                           const SizedBox(height: AppSpacing.lg),

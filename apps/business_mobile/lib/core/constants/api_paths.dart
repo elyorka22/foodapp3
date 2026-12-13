@@ -31,6 +31,7 @@ abstract final class ApiPaths {
   static String restaurantHoliday(String id, String holidayId) =>
       '/restaurants/$id/holidays/$holidayId';
   static String restaurantPause(String id) => '/restaurants/$id/pause';
+  static String restaurantAvailability(String id) => '/restaurants/$id/availability';
   static String restaurantFinance(String id) => '/restaurants/$id/finance';
   static String restaurantEarnings(String id) => '/restaurants/$id/earnings';
   static String restaurantStaff(String id) => '/restaurants/$id/staff';
