@@ -147,6 +147,7 @@ export class ProductsController {
       return this.products.findByDishCategory({
         dishCategoryId,
         categorySlug,
+        city,
         page: page ? parseInt(page, 10) : undefined,
         limit: limit ? parseInt(limit, 10) : undefined,
       });

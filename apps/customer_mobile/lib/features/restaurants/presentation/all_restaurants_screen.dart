@@ -56,28 +56,16 @@ class _AllRestaurantsScreenState extends ConsumerState<AllRestaurantsScreen> {
     });
   }
 
-  List<RestaurantModel> _filter(List<RestaurantModel> source) {
-    var list = List<RestaurantModel>.from(source);
-    if (_activeCategory != null) {
-      final anyHasCats = source.any((r) => (r.categories ?? []).isNotEmpty);
-      if (anyHasCats) {
-        list = list
-            .where(
-              (r) => (r.categories ?? []).any(
-                (c) => c.slug == _activeCategory || c.id == _activeCategory,
-              ),
-            )
-            .toList();
-      }
-    }
-    return list;
-  }
 
   @override
   Widget build(BuildContext context) {
     final search = _search;
+    final category = _activeCategory;
     final restaurants = ref.watch(restaurantsListProvider(null));
     final dishes = search.isEmpty ? null : ref.watch(dishSearchProvider(search));
+    final categoryDishes = search.isEmpty && category != null
+        ? ref.watch(categoryDishesProvider(category))
+        : null;
     final banners = ref.watch(bannersProvider);
     final categories = ref.watch(dishCategoriesProvider);
     final types = ref.watch(businessTypesProvider).valueOrNull ?? const <BusinessTypeModel>[];
@@ -98,6 +86,7 @@ class _AllRestaurantsScreenState extends ConsumerState<AllRestaurantsScreen> {
           onRefresh: () async {
             ref.invalidate(restaurantsListProvider);
             ref.invalidate(dishSearchProvider);
+            ref.invalidate(categoryDishesProvider);
             ref.invalidate(dishCategoriesProvider);
             ref.invalidate(bannersProvider);
           },
@@ -146,60 +135,13 @@ class _AllRestaurantsScreenState extends ConsumerState<AllRestaurantsScreen> {
                   ),
                 ),
               if (dishes != null)
-                dishes.when(
-                  data: (list) {
-                    final hits = list
-                        .where((hit) => hit.restaurantSlug.isNotEmpty)
-                        .toList();
-                    if (hits.isEmpty) {
-                      return SliverToBoxAdapter(
-                        child: Padding(
-                          padding: const EdgeInsets.all(AppSpacing.xl),
-                          child: Text(
-                            AppStrings.searchNoResults,
-                            style: AppTypography.body,
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                      );
-                    }
-                    return SliverPadding(
-                      padding: scrollSafePadding(
-                        context,
-                        base: const EdgeInsets.fromLTRB(
-                          AppSpacing.lg,
-                          AppSpacing.md,
-                          AppSpacing.lg,
-                          AppSpacing.xl,
-                        ),
-                      ),
-                      sliver: SliverList(
-                        delegate: SliverChildListDelegate(_dishRows(hits)),
-                      ),
-                    );
-                  },
-                  loading: () => const SliverToBoxAdapter(
-                    child: Padding(
-                      padding: EdgeInsets.all(48),
-                      child: Center(child: CircularProgressIndicator()),
-                    ),
-                  ),
-                  error: (e, _) => SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.xl),
-                      child: Text(
-                        ApiException.formatError(e),
-                        style: AppTypography.bodySmall,
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  ),
-                )
+                _dishResults(dishes)
+              else if (categoryDishes != null)
+                _dishResults(categoryDishes)
               else
                 restaurants.when(
                 data: (list) {
-                  final filtered = _filter(list);
-                  if (filtered.isEmpty) {
+                  if (list.isEmpty) {
                     return SliverToBoxAdapter(
                       child: Padding(
                         padding: const EdgeInsets.all(AppSpacing.xl),
@@ -222,11 +164,11 @@ class _AllRestaurantsScreenState extends ConsumerState<AllRestaurantsScreen> {
                       ),
                     ),
                     sliver: SliverList.separated(
-                      itemCount: filtered.length,
+                      itemCount: list.length,
                       separatorBuilder: (_, __) =>
                           const SizedBox(height: AppSpacing.sm),
                       itemBuilder: (_, i) {
-                        final r = filtered[i];
+                        final r = list[i];
                         return RestaurantListCard(
                           restaurant: r,
                           onTap: () => context.push('/restaurants/${r.slug}'),
@@ -252,6 +194,57 @@ class _AllRestaurantsScreenState extends ConsumerState<AllRestaurantsScreen> {
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _dishResults(AsyncValue<List<DishSearchHit>> dishes) {
+    return dishes.when(
+      data: (list) {
+        final hits =
+            list.where((hit) => hit.restaurantSlug.isNotEmpty).toList();
+        if (hits.isEmpty) {
+          return SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.xl),
+              child: Text(
+                AppStrings.searchNoResults,
+                style: AppTypography.body,
+                textAlign: TextAlign.center,
+              ),
+            ),
+          );
+        }
+        return SliverPadding(
+          padding: scrollSafePadding(
+            context,
+            base: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.md,
+              AppSpacing.lg,
+              AppSpacing.xl,
+            ),
+          ),
+          sliver: SliverList(
+            delegate: SliverChildListDelegate(_dishRows(hits)),
+          ),
+        );
+      },
+      loading: () => const SliverToBoxAdapter(
+        child: Padding(
+          padding: EdgeInsets.all(48),
+          child: Center(child: CircularProgressIndicator()),
+        ),
+      ),
+      error: (e, _) => SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.xl),
+          child: Text(
+            ApiException.formatError(e),
+            style: AppTypography.bodySmall,
+            textAlign: TextAlign.center,
           ),
         ),
       ),

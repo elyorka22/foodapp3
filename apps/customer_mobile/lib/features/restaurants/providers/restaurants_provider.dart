@@ -94,3 +94,12 @@ final dishSearchProvider =
         citySlug: citySlug,
       );
 });
+
+final categoryDishesProvider =
+    FutureProvider.autoDispose.family<List<DishSearchHit>, String>((ref, slug) {
+  final citySlug = ref.watch(selectedCitySlugProvider);
+  return ref.watch(restaurantsRepositoryProvider).fetchDishesByCategory(
+        slug,
+        citySlug: citySlug,
+      );
+});

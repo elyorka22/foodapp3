@@ -189,6 +189,7 @@ export class ProductsService {
   async findByDishCategory(params: {
     dishCategoryId?: string;
     categorySlug?: string;
+    city?: string;
     page?: number;
     limit?: number;
   }) {
@@ -212,15 +213,24 @@ export class ProductsService {
     const limit = Math.min(params.limit ?? 24, 100);
     const skip = (page - 1) * limit;
 
-    const where: Prisma.ProductWhereInput = {
-      dishCategoryId,
-      deletedAt: null,
-      isAvailable: true,
-      business: {
+    const vertical = businessWhereForVertical('restaurant');
+    const cityWhere = businessWhereForCity({ citySlug: params.city });
+    const businessAnd: Prisma.BusinessWhereInput[] = [
+      {
         deletedAt: null,
         isActive: true,
         approvalStatus: 'APPROVED',
       },
+    ];
+    if (vertical) businessAnd.push(vertical);
+    if (cityWhere) businessAnd.push(cityWhere);
+
+    const where: Prisma.ProductWhereInput = {
+      dishCategoryId,
+      deletedAt: null,
+      isAvailable: true,
+      businessId: { not: null },
+      business: { AND: businessAnd },
     };
 
     const [data, total] = await Promise.all([

@@ -116,6 +116,36 @@ class RestaurantsRepository {
     return _cache.readList('menu.v2.$restaurantId', ProductModel.fromJson);
   }
 
+  Future<List<DishSearchHit>> fetchDishesByCategory(
+    String slug, {
+    String? citySlug,
+  }) async {
+    final hits = <DishSearchHit>[];
+    var page = 1;
+    while (page <= 8) {
+      final res = await _dio.get<Map<String, dynamic>>(
+        ApiPaths.products,
+        queryParameters: {
+          'categorySlug': slug,
+          'page': page,
+          'limit': 100,
+          if (citySlug != null && citySlug.isNotEmpty) 'city': citySlug,
+        },
+      );
+      final parsed = PaginatedResponse.fromJson(
+        res.data!,
+        DishSearchHit.fromJson,
+      );
+      for (final hit in parsed.data) {
+        if (hit.restaurantSlug.isNotEmpty) hits.add(hit);
+      }
+      final pages = parsed.totalPages ?? page;
+      if (parsed.data.isEmpty || page >= pages) break;
+      page += 1;
+    }
+    return hits;
+  }
+
   Future<List<DishSearchHit>> searchDishes(String query, {String? citySlug}) async {
     final res = await _dio.get<Map<String, dynamic>>(
       ApiPaths.products,
