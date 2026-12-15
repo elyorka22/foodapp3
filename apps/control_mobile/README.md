@@ -1,10 +1,10 @@
 # FoodApp Control
 
-Flutter administrative app for **SUPER_ADMIN** (Android + Web).
+Flutter administrative app for **SUPER_ADMIN** (Android).
 
 Package name: `control_mobile`  
 Path in monorepo: `apps/control_mobile/`  
-Standalone Flutter package (own `pubspec.yaml`, `lib/`, `test/`, `web/`).
+Standalone Flutter package (own `pubspec.yaml`, `lib/`, `test/`).
 
 Uses the existing NestJS API (`POST /auth/login` with `client: "control"`).  
 Does not replace FoodApp Business or the customer website.
@@ -79,16 +79,6 @@ flutter analyze
 flutter test
 ```
 
-## Build Web (local)
-
-```bash
-cd apps/control_mobile
-flutter build web --release \
-  --dart-define=API_BASE_URL=https://foodapp.uz/api/v1
-```
-
-Output: `build/web/`
-
 ## GitHub Actions (isolated CI)
 
 Workflow file: [`.github/workflows/control-mobile.yml`](../../.github/workflows/control-mobile.yml)  
@@ -96,20 +86,15 @@ Workflow name in the Actions UI: **Control Mobile**
 
 ### What it does
 
-On push/PR to `main` that touch `apps/control_mobile/**` or the workflow file (and on `workflow_dispatch`), two jobs run **in parallel**:
-
-**Web** (`build-web`):
-1. `flutter pub get` / `analyze` / `test`
-2. `flutter build web --release` with  
-   `--dart-define=API_BASE_URL=${{ vars.CONTROL_API_BASE_URL }}`
-3. Uploads artifact **`foodapp-control-web`** (7-day retention)
+On push/PR to `main` that touch `apps/control_mobile/**` or the workflow file (and on `workflow_dispatch`), the Android job runs:
 
 **Android APK** (`build-apk`):
-1. Generates `android/` via `flutter create` (folder is gitignored)
-2. `flutter build apk --release` with the same `CONTROL_API_BASE_URL`
-3. Uploads artifact **`foodapp-control-apk`** (7-day retention)
+1. `flutter pub get` / `analyze` / `test`
+2. Generates `android/` via `flutter create` (folder is gitignored)
+3. `flutter build apk --release` with `CONTROL_API_BASE_URL`
+4. Uploads artifact **`foodapp-control-apk`** (7-day retention)
 
-APK is **debug-signed** (no Play Store keystore). For internal install only — not for Play publishing. Failure of the APK job does not block the Web artifact (separate job).
+APK is **debug-signed** (no Play Store keystore). For internal install only — not for Play publishing. The web admin panel is the TypeScript site under `/admin`, not a Flutter web build.
 
 Path filters keep this workflow from running for Business, Courier, Customer, or website changes.
 
@@ -131,9 +116,7 @@ The login screen shows `API: <host>` so you can confirm which host was baked int
 
 1. GitHub → **Actions** → workflow **Control Mobile**
 2. Open a successful run
-3. Download:
-   - **`foodapp-control-web`** — static Web build (`build/web`)
-   - **`foodapp-control-apk`** — `app-release.apk` (debug-signed)
+3. Download **`foodapp-control-apk`** — `app-release.apk` (debug-signed)
 
 ### Build APK locally
 
