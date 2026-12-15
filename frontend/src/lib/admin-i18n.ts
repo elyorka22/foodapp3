@@ -33,6 +33,8 @@ export const adminI18n = {
     restaurants: 'Restoranlar',
     restaurantList: "Ro'yxat",
     dishCategories: 'Taom kategoriyalari',
+    helpRequests: 'Yordam',
+    homeServiceCards: 'Kategoriya rasmlari',
     restaurantMenu: 'Menyu mahsulotlari',
     restaurantBanners: 'Bannerlar',
     restaurantPromos: 'Restoran aksiyalari',
@@ -116,6 +118,28 @@ export const adminI18n = {
     revenueChart: 'Tushum (30 kun)',
     ordersChart: 'Buyurtmalar (30 kun)',
     topRestaurants: 'Top restoranlar',
+    businessStats: 'Bizneslar statistikasi',
+    businessOrders: (count: number) => `${count} ta buyurtma`,
+  },
+
+  help: {
+    empty: 'Hali so‘rov yo‘q',
+    markDone: 'Bog‘landik',
+    done: 'Bog‘lanildi',
+  },
+
+  homeCards: {
+    title: 'Kategoriya rasmlari',
+    hint:
+      'Chapda baland restoran kartasi, o‘ngda gullar va «Mahalliy xizmatlar». «Mahalliy xizmatlar»da ikkita rasm yonma-yon. Har birining o‘z joylashuvi bor.',
+    preview: 'Jonli ko‘rinish (sayt kabi)',
+    previewHint: 'Plitkani bosing — pastda shu kategoriya sozlamalari ochiladi.',
+    morePage: '«Mahalliy xizmatlar» sahifasidagi kartalar',
+    width: 'Kenglik (%)',
+    right: 'O‘ngdan',
+    bottom: 'Pastdan',
+    rotate: 'Burilish',
+    image: 'Rasm',
   },
 
   merchant: {

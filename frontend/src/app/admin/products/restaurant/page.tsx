@@ -1,7 +1,5 @@
-'use client';
+import { redirect } from 'next/navigation';
 
-import { AdminProductsPage } from '@/components/admin/admin-products-page';
-
-export default function AdminRestaurantProductsPage() {
-  return <AdminProductsPage vertical="restaurant" />;
+export default function AdminRestaurantProductsRedirect() {
+  redirect('/admin/dish-categories');
 }

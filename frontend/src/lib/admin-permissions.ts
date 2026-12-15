@@ -18,6 +18,7 @@ export type AdminPermission =
   | 'notifications'
   | 'couriers'
   | 'customers'
+  | 'help'
   | 'staff'
   | 'reports'
   | 'settings'
@@ -40,6 +41,7 @@ const MANAGER_PERMISSIONS: ReadonlySet<AdminPermission> = new Set([
   'notifications',
   'couriers',
   'customers',
+  'help',
   'staff',
   'reports',
 ]);

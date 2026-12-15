@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { toast } from 'sonner';
 import { AdminPageGuard } from '@/components/admin/admin-page-guard';
 import { useAdminSettings, type AdminSettings } from '@/hooks/use-admin-settings';
@@ -147,7 +148,12 @@ function AdminSettingsContent() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-lg font-semibold">Settings</h1>
+        <div>
+          <h1 className="text-lg font-semibold">Settings</h1>
+          <Link href="/admin/settings/home-cards" className="text-sm font-semibold text-brand-600">
+            Kategoriya rasmlari
+          </Link>
+        </div>
         <Button type="button" onClick={submit} disabled={save.isPending || savePricing.isPending}>
           {save.isPending || savePricing.isPending ? 'Saving...' : 'Save changes'}
         </Button>

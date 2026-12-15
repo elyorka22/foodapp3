@@ -18,6 +18,7 @@ import {
   Users,
   Bell,
   CalendarHeart,
+  LifeBuoy,
 } from 'lucide-react';
 import { adminI18n as t } from '@/lib/admin-i18n';
 import { hasAdminPermission, type AdminPermission } from '@/lib/admin-permissions';
@@ -45,25 +46,31 @@ export type AdminNavBusinessType = {
   menuMode?: string | null;
 };
 
+function showsSharedProducts(slug: string): boolean {
+  const key = slug.toLowerCase();
+  return key !== 'flowers' && key !== 'local';
+}
+
 function storeTypeGroup(bt: AdminNavBusinessType): AdminNavGroup {
   const base = `/admin/stores/type/${encodeURIComponent(bt.slug)}`;
-  return {
-    id: `store-type-${bt.slug}`,
-    title: bt.name,
-    items: [
-      { href: base, label: t.nav.restaurantList, icon: Store, permission: 'stores' },
-      {
-        href: `${base}/categories`,
-        label: t.nav.storeCategories,
-        icon: Tags,
-        permission: 'store.categories',
-      },
-      {
-        href: `${base}/products`,
-        label: t.nav.storeProducts,
-        icon: Package,
-        permission: 'store.products',
-      },
+  const items: AdminNavLink[] = [
+    { href: base, label: t.nav.restaurantList, icon: Store, permission: 'stores' },
+    {
+      href: `${base}/categories`,
+      label: t.nav.storeCategories,
+      icon: Tags,
+      permission: 'store.categories',
+    },
+  ];
+  if (showsSharedProducts(bt.slug)) {
+    items.push({
+      href: `${base}/products`,
+      label: t.nav.storeProducts,
+      icon: Package,
+      permission: 'store.products',
+    });
+  }
+  items.push(
       {
         href: `${base}/banners`,
         label: t.nav.storeBanners,
@@ -76,7 +83,11 @@ function storeTypeGroup(bt: AdminNavBusinessType): AdminNavGroup {
         icon: ShoppingBag,
         permission: 'orders',
       },
-    ],
+  );
+  return {
+    id: `store-type-${bt.slug}`,
+    title: bt.name,
+    items,
   };
 }
 
@@ -112,24 +123,6 @@ function staticGroups(): AdminNavGroup[] {
           label: t.nav.dishCategories,
           icon: Tags,
           permission: 'restaurant.categories',
-        },
-        {
-          href: '/admin/products/restaurant',
-          label: t.nav.restaurantMenu,
-          icon: Package,
-          permission: 'restaurant.menu',
-        },
-        {
-          href: '/admin/restaurants/banners',
-          label: t.nav.restaurantBanners,
-          icon: ImageIcon,
-          permission: 'restaurant.banners',
-        },
-        {
-          href: '/admin/orders/restaurant',
-          label: t.nav.restaurantOrders,
-          icon: ShoppingBag,
-          permission: 'orders',
         },
       ],
     },
@@ -192,6 +185,7 @@ function staticGroups(): AdminNavGroup[] {
       title: t.nav.users,
       items: [
         { href: '/admin/customers', label: t.nav.customers, icon: Users, permission: 'customers' },
+        { href: '/admin/help-requests', label: t.nav.helpRequests, icon: LifeBuoy, permission: 'help' },
         { href: '/admin/users', label: t.nav.staff, icon: UserCog, permission: 'staff' },
       ],
     },
@@ -203,6 +197,12 @@ function staticGroups(): AdminNavGroup[] {
           href: '/admin/settings',
           label: t.nav.siteSettings,
           icon: Settings,
+          permission: 'settings',
+        },
+        {
+          href: '/admin/settings/home-cards',
+          label: t.nav.homeServiceCards,
+          icon: ImageIcon,
           permission: 'settings',
         },
         {
@@ -258,12 +258,7 @@ const MANAGER_STATIC_HREFS: { groupId: string; hrefs: string[] }[] = [
   { groupId: 'management', hrefs: ['/admin'] },
   {
     groupId: 'restaurants',
-    hrefs: [
-      '/admin/restaurants',
-      '/admin/dish-categories',
-      '/admin/products/restaurant',
-      '/admin/orders/restaurant',
-    ],
+    hrefs: ['/admin/restaurants', '/admin/dish-categories'],
   },
   { groupId: 'orders', hrefs: ['/admin/orders/all', '/admin/orders/active'] },
   { groupId: 'couriers', hrefs: ['/admin/couriers'] },
@@ -271,7 +266,7 @@ const MANAGER_STATIC_HREFS: { groupId: string; hrefs: string[] }[] = [
     groupId: 'marketing',
     hrefs: ['/admin/banners/home', '/admin/promo-codes', '/admin/notifications/push'],
   },
-  { groupId: 'users', hrefs: ['/admin/customers', '/admin/users'] },
+  { groupId: 'users', hrefs: ['/admin/customers', '/admin/help-requests', '/admin/users'] },
   { groupId: 'settings', hrefs: ['/admin/analytics'] },
 ];
 
@@ -296,7 +291,9 @@ export function getAdminNavForRole(
     MANAGER_STATIC_HREFS.flatMap((m) => m.hrefs).concat(
       businessTypes.filter(isMarketplaceType).flatMap((bt) => {
         const base = `/admin/stores/type/${encodeURIComponent(bt.slug)}`;
-        return [base, `${base}/categories`, `${base}/products`, `${base}/orders`];
+        const hrefs = [base, `${base}/categories`, `${base}/orders`];
+        if (showsSharedProducts(bt.slug)) hrefs.push(`${base}/products`);
+        return hrefs;
       }),
     ),
   );
@@ -317,7 +314,8 @@ export const ADMIN_LEGACY_REDIRECTS: Record<string, string> = {
   '/admin/businesses': '/admin/stores',
   '/admin/categories': '/admin/restaurants/categories',
   '/admin/business-types': '/admin/stores/types',
-  '/admin/products': '/admin/products/restaurant',
+  '/admin/products': '/admin/dish-categories',
+  '/admin/products/restaurant': '/admin/dish-categories',
   '/admin/products/store': '/admin/stores',
   '/admin/orders': '/admin/orders/all',
   '/admin/orders/store': '/admin/orders/all',

@@ -33,6 +33,14 @@ type DashboardData = {
   ordersChart: Array<{ date: string; value: number }>;
   topProducts: Array<{ name: string; quantity: number; revenue: number }>;
   topRestaurants: Array<{ name: string; orderCount: number; revenue: number }>;
+  businessStats?: Array<{
+    businessId: string;
+    name: string;
+    typeName: string;
+    isActive: boolean;
+    orderCount: number;
+    revenue: number;
+  }>;
 };
 
 export default function AdminPage() {
@@ -141,6 +149,34 @@ export default function AdminPage() {
             </ul>
           )}
         </div>
+      </div>
+
+      <div className="rounded-xl border bg-white p-4 dark:border-white/10 dark:bg-zinc-900">
+        <h2 className="mb-3 font-semibold">{t.dashboard.businessStats}</h2>
+        {!data.businessStats?.length ? (
+          <p className="text-sm opacity-60">{t.noData}</p>
+        ) : (
+          <ul className="space-y-2 text-sm">
+            {data.businessStats.map((stat) => {
+              const parts = [
+                stat.typeName,
+                t.dashboard.businessOrders(stat.orderCount),
+                `${stat.revenue.toLocaleString()} UZS`,
+              ].filter(Boolean);
+              return (
+                <li key={stat.businessId}>
+                  <Link href="/admin/restaurants" className="flex items-center justify-between gap-3">
+                    <span>
+                      <span className="font-medium">{stat.name}</span>
+                      <span className="mt-0.5 block text-xs opacity-60">{parts.join(' · ')}</span>
+                    </span>
+                    {!stat.isActive ? <span className="text-xs opacity-60">{t.inactive}</span> : null}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
 
       <div className="rounded-xl border bg-white p-4 dark:border-white/10 dark:bg-zinc-900">
