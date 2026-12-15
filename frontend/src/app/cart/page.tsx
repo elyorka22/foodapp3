@@ -18,7 +18,7 @@ export default function CartPage() {
   const { items, total, addItem, decrementItem, removeItem } = useCartStore();
   const comment = useCheckoutStore((s) => s.comment);
   const setComment = useCheckoutStore((s) => s.setComment);
-  const { clearAll, goToDetails } = useCheckoutFlow();
+  const { goToDetails } = useCheckoutFlow();
   const { isActive: hasActiveOrder } = useActiveOrder();
 
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
@@ -99,7 +99,6 @@ export default function CartPage() {
       </main>
 
       <CheckoutDualActionBar
-        onSecondary={clearAll}
         onPrimary={goToDetails}
         primaryLabel={uz.checkoutPlaceOrder}
       />

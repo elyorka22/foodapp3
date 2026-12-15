@@ -193,10 +193,6 @@ class _CheckoutDetailsScreenState extends ConsumerState<CheckoutDetailsScreen> {
           ],
           const SizedBox(height: AppSpacing.xxl),
           CheckoutDualActions(
-            onSecondary: () {
-              ref.read(checkoutProvider.notifier).clearAll();
-              context.go(AppRoutes.cart);
-            },
             onPrimary: () {
               if (checkout.deliveryQuoted) {
                 _placeOrder();

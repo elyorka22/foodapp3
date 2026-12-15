@@ -20,7 +20,6 @@ export default function CheckoutDetailsPage() {
     checkout,
     validatingPromo,
     error,
-    clearAll,
     applyPromo,
     handlePhoneChange,
     requestDeliveryQuote,
@@ -111,7 +110,6 @@ export default function CheckoutDetailsPage() {
       </main>
 
       <CheckoutDualActionBar
-        onSecondary={clearAll}
         onPrimary={deliveryQuoted ? submitOrder : requestDeliveryQuote}
         primaryLabel={
           deliveryQuoted ? uz.checkout : uz.calculateDeliveryPrice

@@ -91,7 +91,6 @@ class _CheckoutDeliveryScreenState extends ConsumerState<CheckoutDeliveryScreen>
 
     return CustomerPage(
       title: AppStrings.checkoutStepDelivery,
-      subtitle: AppStrings.deliveryPriceHint,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

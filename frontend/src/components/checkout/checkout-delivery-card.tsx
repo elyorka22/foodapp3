@@ -49,7 +49,6 @@ export function CheckoutDeliveryCard({
           </div>
           <div>
             <p className="text-[16px] font-bold text-[#9A3412]">{uz.deliveryLabel}</p>
-            <p className="text-[13px] text-[#3F3F46]/80">{uz.deliveryPriceHint}</p>
           </div>
         </div>
 

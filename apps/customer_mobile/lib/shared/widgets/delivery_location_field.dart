@@ -28,11 +28,6 @@ class DeliveryLocationField extends StatelessWidget {
             AppStrings.deliveryLabel,
             style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w600),
           ),
-          const SizedBox(height: 4),
-          Text(
-            AppStrings.deliveryPriceHint,
-            style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
-          ),
           if (quoted && onRecalculate != null) ...[
             const SizedBox(height: AppSpacing.md),
             TextButton(

@@ -124,28 +124,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
             onChanged: (value) => ref.read(checkoutProvider.notifier).setComment(value),
           ),
           const SizedBox(height: AppSpacing.lg),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: FoodAppButton(
-                  label: AppStrings.clear,
-                  variant: FoodAppButtonVariant.secondary,
-                  onPressed: () {
-                    _comment.clear();
-                    ref.read(cartProvider.notifier).clear();
-                    ref.read(checkoutProvider.notifier).reset();
-                  },
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: FoodAppButton(
-                  label: AppStrings.checkoutPlaceOrder,
-                  onPressed: () => context.push(AppRoutes.checkout),
-                ),
-              ),
-            ],
+          FoodAppButton(
+            label: AppStrings.checkoutPlaceOrder,
+            onPressed: () => context.push(AppRoutes.checkout),
           ),
         ],
       ),
