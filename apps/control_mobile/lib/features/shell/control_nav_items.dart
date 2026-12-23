@@ -123,6 +123,7 @@ List<ControlNavEntry> _verticalEntries({
   required bool restaurant,
   bool sharedCatalog = false,
   bool showProducts = true,
+  bool showCategories = true,
 }) {
   return [
     _entry(
@@ -132,18 +133,19 @@ List<ControlNavEntry> _verticalEntries({
       branch: ControlBranches.businesses,
       scope: scope,
     ),
-    _entry(
-      id: '$prefix-categories',
-      label: restaurant
-          ? AppStrings.navDishCategories
-          : AppStrings.navStoreCategories,
-      icon: Icons.sell_outlined,
-      branch: ControlBranches.catalog,
-      scope: scope,
-      catalogIntent: restaurant
-          ? CatalogNavIntent.dishCategories
-          : CatalogNavIntent.storeCategories,
-    ),
+    if (showCategories)
+      _entry(
+        id: '$prefix-categories',
+        label: restaurant
+            ? AppStrings.navDishCategories
+            : AppStrings.navStoreCategories,
+        icon: Icons.sell_outlined,
+        branch: ControlBranches.catalog,
+        scope: scope,
+        catalogIntent: restaurant
+            ? CatalogNavIntent.dishCategories
+            : CatalogNavIntent.storeCategories,
+      ),
     if (!restaurant && showProducts)
       _entry(
         id: '$prefix-products',
@@ -200,7 +202,8 @@ List<ControlNavSection> buildControlNavSections(
           scope: ControlVerticalScope.marketplace(type),
           restaurant: false,
           sharedCatalog: type.menuMode == 'SHARED_CATALOG',
-          showProducts: _showsProductTab(type.slug),
+          showProducts: _showsProductTab(type.slug, type.name),
+          showCategories: _showsCategoryTab(type.slug, type.name),
         ),
       ),
     ControlNavSection(
@@ -321,8 +324,18 @@ List<ControlNavSection> buildControlNavSections(
   ];
 }
 
+bool _isLocalServices(String? slug, String? name) {
+  if ((slug ?? '').toLowerCase() == 'local') return true;
+  return (name ?? '').toLowerCase().contains('mahalliy');
+}
+
 /// Flowers and local shops edit products inside each place, not on a shared tab.
-bool _showsProductTab(String? slug) {
-  final key = (slug ?? '').toLowerCase();
-  return key != 'flowers' && key != 'local';
+bool _showsProductTab(String? slug, String? name) {
+  if (_isLocalServices(slug, name)) return false;
+  return (slug ?? '').toLowerCase() != 'flowers';
+}
+
+/// Local shops create their own categories in the business app.
+bool _showsCategoryTab(String? slug, String? name) {
+  return !_isLocalServices(slug, name);
 }

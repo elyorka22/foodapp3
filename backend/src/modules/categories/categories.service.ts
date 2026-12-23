@@ -5,7 +5,11 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { UserRole } from '@prisma/client';
-import { isRestaurantKind } from '../../common/utils/business-kind.util';
+import {
+  isRestaurantKind,
+  usesShopOwnedCategories,
+} from '../../common/utils/business-kind.util';
+import { userBusinessId } from '../../domain/business/business-id.util';
 import { PrismaService } from '../../prisma/prisma.service';
 import { JwtPayload } from '../../common/decorators/current-user.decorator';
 import { resolveBusinessId } from '../../domain/business/business-id.util';
@@ -69,6 +73,10 @@ export class CategoriesService {
       return this.dishCategories.findAllAdmin();
     }
 
+    if (usesShopOwnedCategories(business)) {
+      return this.findByBusiness(businessId, includeInactive);
+    }
+
     if (!business.businessTypeId) {
       return [];
     }
@@ -97,6 +105,10 @@ export class CategoriesService {
     },
     user: JwtPayload,
   ) {
+    if (user.role === UserRole.BUSINESS) {
+      return this.createForLocalShop(data, user);
+    }
+
     this.assertAdminOnly(user);
 
     let businessTypeId =
@@ -134,6 +146,7 @@ export class CategoriesService {
     }
 
     await this.assertStoreBusinessType(businessTypeId);
+    await this.assertNotLocalType(businessTypeId);
 
     return this.prisma.productCategory.create({
       data: {
@@ -153,24 +166,124 @@ export class CategoriesService {
   }
 
   async update(id: string, dto: UpdateCategoryDto, user: JwtPayload) {
-    this.assertAdminOnly(user);
     const category = await this.prisma.productCategory.findFirst({
       where: { id, deletedAt: null },
     });
     if (!category) throw new NotFoundException('Product category not found');
+    await this.assertCanManageCategory(category, user);
     return this.prisma.productCategory.update({ where: { id }, data: dto });
   }
 
   async softDelete(id: string, user: JwtPayload) {
-    this.assertAdminOnly(user);
     const category = await this.prisma.productCategory.findFirst({
       where: { id, deletedAt: null },
     });
     if (!category) throw new NotFoundException('Product category not found');
+    await this.assertCanManageCategory(category, user);
     return this.prisma.productCategory.update({
       where: { id },
       data: { deletedAt: new Date(), isActive: false },
     });
+  }
+
+  private async createForLocalShop(
+    data: {
+      businessId?: string;
+      restaurantId?: string;
+      name: string;
+      slug: string;
+      description?: string;
+      icon?: string;
+      imageUrl?: string;
+      imageScale?: number;
+      imagePositionX?: number;
+      imagePositionY?: number;
+      sortOrder?: number;
+    },
+    user: JwtPayload,
+  ) {
+    const businessId = userBusinessId(user);
+    if (!businessId) {
+      throw new ForbiddenException('Business account is not linked to a shop');
+    }
+
+    const business = await this.prisma.business.findFirst({
+      where: { id: businessId, deletedAt: null },
+      include: { businessType: true },
+    });
+    if (!business) throw new NotFoundException('Business not found');
+    if (!usesShopOwnedCategories(business)) {
+      throw new ForbiddenException(
+        'Only a local shop can create its own categories',
+      );
+    }
+
+    const slug = data.slug.trim();
+    const existing = await this.prisma.productCategory.findFirst({
+      where: { businessId, slug, deletedAt: null },
+    });
+    if (existing) {
+      throw new BadRequestException('Category slug already exists in this shop');
+    }
+
+    return this.prisma.productCategory.create({
+      data: {
+        businessId,
+        businessTypeId: null,
+        name: data.name,
+        slug,
+        description: data.description,
+        icon: data.icon,
+        imageUrl: data.imageUrl,
+        imageScale: data.imageScale ?? 100,
+        imagePositionX: data.imagePositionX ?? 50,
+        imagePositionY: data.imagePositionY ?? 50,
+        sortOrder: data.sortOrder ?? 0,
+      },
+    });
+  }
+
+  private async assertCanManageCategory(
+    category: { businessId: string | null; businessTypeId: string | null },
+    user: JwtPayload,
+  ) {
+    if (user.role === UserRole.SUPER_ADMIN || user.role === UserRole.MANAGER) {
+      if (category.businessId) {
+        const business = await this.prisma.business.findFirst({
+          where: { id: category.businessId, deletedAt: null },
+          include: { businessType: true },
+        });
+        if (business && usesShopOwnedCategories(business)) {
+          throw new ForbiddenException(
+            'Local shop categories are managed by the shop',
+          );
+        }
+      }
+      if (category.businessTypeId) {
+        await this.assertNotLocalType(category.businessTypeId);
+      }
+      return;
+    }
+
+    if (user.role !== UserRole.BUSINESS) {
+      throw new ForbiddenException('Only the shop can manage this category');
+    }
+    const businessId = userBusinessId(user);
+    if (!businessId || category.businessId !== businessId) {
+      throw new ForbiddenException('Only the shop can manage this category');
+    }
+  }
+
+  private async assertNotLocalType(businessTypeId: string) {
+    const type = await this.prisma.businessType.findFirst({
+      where: { id: businessTypeId, deletedAt: null },
+    });
+    if (!type) throw new NotFoundException('Business type not found');
+    if ((type.slug ?? '').toLowerCase() === 'local') {
+      throw new BadRequestException(
+        'Local shops create their own categories in the business app',
+      );
+    }
   }
 
   private async resolveBusinessTypeId(opts: {

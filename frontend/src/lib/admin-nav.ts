@@ -46,23 +46,41 @@ export type AdminNavBusinessType = {
   menuMode?: string | null;
 };
 
-function showsSharedProducts(slug: string): boolean {
-  const key = slug.toLowerCase();
-  return key !== 'flowers' && key !== 'local';
+function isLocalServices(bt: AdminNavBusinessType): boolean {
+  if (bt.slug.toLowerCase() === 'local') return true;
+  return bt.name.toLowerCase().includes('mahalliy');
+}
+
+function showsSharedProducts(bt: AdminNavBusinessType): boolean {
+  if (isLocalServices(bt)) return false;
+  return bt.slug.toLowerCase() !== 'flowers';
+}
+
+function showsSharedCategories(bt: AdminNavBusinessType): boolean {
+  return !isLocalServices(bt);
 }
 
 function storeTypeGroup(bt: AdminNavBusinessType): AdminNavGroup {
   const base = `/admin/stores/type/${encodeURIComponent(bt.slug)}`;
   const items: AdminNavLink[] = [
     { href: base, label: t.nav.restaurantList, icon: Store, permission: 'stores' },
-    {
+  ];
+  if (isLocalServices(bt)) {
+    return {
+      id: `store-type-${bt.slug}`,
+      title: bt.name,
+      items,
+    };
+  }
+  if (showsSharedCategories(bt)) {
+    items.push({
       href: `${base}/categories`,
       label: t.nav.storeCategories,
       icon: Tags,
       permission: 'store.categories',
-    },
-  ];
-  if (showsSharedProducts(bt.slug)) {
+    });
+  }
+  if (showsSharedProducts(bt)) {
     items.push({
       href: `${base}/products`,
       label: t.nav.storeProducts,
@@ -291,8 +309,10 @@ export function getAdminNavForRole(
     MANAGER_STATIC_HREFS.flatMap((m) => m.hrefs).concat(
       businessTypes.filter(isMarketplaceType).flatMap((bt) => {
         const base = `/admin/stores/type/${encodeURIComponent(bt.slug)}`;
-        const hrefs = [base, `${base}/categories`, `${base}/orders`];
-        if (showsSharedProducts(bt.slug)) hrefs.push(`${base}/products`);
+        const hrefs = [base];
+        if (!isLocalServices(bt)) hrefs.push(`${base}/orders`);
+        if (showsSharedCategories(bt)) hrefs.push(`${base}/categories`);
+        if (showsSharedProducts(bt)) hrefs.push(`${base}/products`);
         return hrefs;
       }),
     ),

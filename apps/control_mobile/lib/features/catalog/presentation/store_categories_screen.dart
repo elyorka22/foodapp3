@@ -62,7 +62,8 @@ class StoreCategoriesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final scope = ref.watch(controlVerticalScopeProvider);
     final catsAsync = ref.watch(_storeCategoriesProvider);
-    final canManage = scope.isScoped && !scope.isRestaurant;
+    final localShop = (scope.slug ?? '').toLowerCase() == 'local';
+    final canManage = scope.isScoped && !scope.isRestaurant && !localShop;
     final title = scope.isScoped && (scope.name?.isNotEmpty ?? false)
         ? '${scope.name} · ${AppStrings.storeCategoriesSection}'
         : AppStrings.storeCategoriesSection;
@@ -106,9 +107,11 @@ class StoreCategoriesScreen extends ConsumerWidget {
             8,
           ),
           child: Text(
-            canManage
-                ? AppStrings.storeCategoriesHint
-                : AppStrings.storeCategoriesNeedType,
+            localShop
+                ? AppStrings.localShopCategoriesHint
+                : canManage
+                    ? AppStrings.storeCategoriesHint
+                    : AppStrings.storeCategoriesNeedType,
             style: AppTypography.bodySmall.copyWith(
               color: AppColors.textSecondary,
             ),
@@ -126,7 +129,13 @@ class StoreCategoriesScreen extends ConsumerWidget {
           ),
         Expanded(
           child: !canManage
-              ? const Center(child: Text(AppStrings.storeCategoriesNeedType))
+              ? Center(
+                  child: Text(
+                    localShop
+                        ? AppStrings.localShopCategoriesHint
+                        : AppStrings.storeCategoriesNeedType,
+                  ),
+                )
               : AsyncPageBody<List<ControlProductCategory>>(
                   asyncValue: catsAsync,
                   onRefresh: () =>

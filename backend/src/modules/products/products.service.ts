@@ -1235,14 +1235,24 @@ export class ProductsService {
     business: {
       id: string;
       businessTypeId?: string | null;
+      businessType?: { slug?: string | null } | null;
     },
   ) {
+    const localShop =
+      (business.businessType?.slug ?? '').toLowerCase() === 'local';
     const or: Array<{
       businessTypeId?: string;
       businessId?: string | null;
     }> = [{ businessId: business.id }];
-    if (business.businessTypeId) {
+    if (!localShop && business.businessTypeId) {
       or.unshift({
+        businessTypeId: business.businessTypeId,
+        businessId: null,
+      });
+    }
+    if (localShop && business.businessTypeId) {
+      // Old products may still point at a leftover shared local category.
+      or.push({
         businessTypeId: business.businessTypeId,
         businessId: null,
       });

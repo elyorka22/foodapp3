@@ -15,7 +15,9 @@ import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/screen_header.dart';
 import '../../../shared/models/restaurant_model.dart';
 import '../../restaurant/data/restaurant_repository.dart';
+import '../data/categories_repository.dart';
 import '../data/products_repository.dart';
+import '../../../shared/models/category_model.dart';
 import 'product_form_screen.dart';
 
 class MenuScreen extends ConsumerStatefulWidget {
@@ -36,9 +38,11 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
     final mine = widget.restaurantId == null ? ref.watch(_myRestaurantProvider) : null;
     final businessId = widget.restaurantId ?? mine?.valueOrNull?.id;
     final products = ref.watch(_productsProvider(businessId));
-    final isStore = widget.restaurantId != null
-        ? (ref.watch(_businessKindProvider(businessId)).valueOrNull ?? false)
-        : (mine?.valueOrNull?.isStore ?? false);
+    final managed = widget.restaurantId != null
+        ? ref.watch(_managedRestaurantProvider(businessId)).valueOrNull
+        : mine?.valueOrNull;
+    final isStore = managed?.isStore ?? false;
+    final isLocalShop = managed?.isLocalShop ?? false;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -56,7 +60,8 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
         onRefresh: () async {
           ref.invalidate(_productsProvider(businessId));
           ref.invalidate(_myRestaurantProvider);
-          ref.invalidate(_businessKindProvider(businessId));
+          ref.invalidate(_managedRestaurantProvider(businessId));
+          ref.invalidate(_shopCategoriesProvider(businessId));
         },
         child: ListView(
           padding: scrollFabPadding(context),
@@ -66,7 +71,9 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                 title: AppStrings.menu,
                 subtitle: AppStrings.menuSubtitle,
               ),
-            if (businessId != null && isStore)
+            if (businessId != null && isLocalShop)
+              _LocalShopCategories(businessId: businessId),
+            if (businessId != null && isStore && !isLocalShop)
               Padding(
                 padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.md),
                 child: FoodAppButton(
@@ -240,13 +247,160 @@ final _myRestaurantProvider = FutureProvider.autoDispose<RestaurantModel?>((ref)
   return ref.watch(restaurantRepositoryProvider).fetchMyRestaurant();
 });
 
-final _businessKindProvider = FutureProvider.autoDispose.family<bool, String?>(
-  (ref, businessId) async {
-    if (businessId == null) return false;
-    final restaurant = await ref.watch(restaurantRepositoryProvider).fetchRestaurant(businessId);
-    return restaurant.isStore;
-  },
-);
+final _managedRestaurantProvider =
+    FutureProvider.autoDispose.family<RestaurantModel?, String?>((ref, businessId) async {
+  if (businessId == null) return null;
+  return ref.watch(restaurantRepositoryProvider).fetchRestaurant(businessId);
+});
+
+final _shopCategoriesProvider =
+    FutureProvider.autoDispose.family<List<CategoryModel>, String?>((ref, businessId) async {
+  if (businessId == null) return [];
+  return ref.watch(categoriesRepositoryProvider).fetchForBusiness(businessId);
+});
+
+class _LocalShopCategories extends ConsumerWidget {
+  const _LocalShopCategories({required this.businessId});
+
+  final String businessId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cats = ref.watch(_shopCategoriesProvider(businessId));
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(AppStrings.shopCategories, style: AppTypography.subtitle),
+          const SizedBox(height: AppSpacing.sm),
+          FoodAppButton(
+            label: AppStrings.addShopCategory,
+            variant: FoodAppButtonVariant.secondary,
+            onPressed: () => _addCategory(context, ref),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          cats.when(
+            loading: () => const Padding(
+              padding: EdgeInsets.all(12),
+              child: Center(child: CircularProgressIndicator()),
+            ),
+            error: (e, _) => Text(
+              ApiException.formatError(e),
+              style: AppTypography.caption.copyWith(color: AppColors.danger),
+            ),
+            data: (list) {
+              if (list.isEmpty) {
+                return Text(
+                  AppStrings.shopCategoriesEmpty,
+                  style: AppTypography.caption.copyWith(color: AppColors.textMuted),
+                );
+              }
+              return Column(
+                children: [
+                  for (final category in list)
+                    AppCard(
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(category.name, style: AppTypography.subtitle),
+                          ),
+                          IconButton(
+                            tooltip: AppStrings.deleteShopCategory,
+                            onPressed: () => _deleteCategory(context, ref, category),
+                            icon: const Icon(Icons.delete_outline),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _addCategory(BuildContext context, WidgetRef ref) async {
+    final controller = TextEditingController();
+    final name = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text(AppStrings.addShopCategory),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: const InputDecoration(labelText: AppStrings.shopCategoryName),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text(AppStrings.cancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(controller.text.trim()),
+              child: const Text(AppStrings.add),
+            ),
+          ],
+        );
+      },
+    );
+    controller.dispose();
+    if (name == null || name.length < 2) return;
+    try {
+      await ref.read(categoriesRepositoryProvider).createShopCategory(
+            businessId: businessId,
+            name: name,
+            slug: shopCategorySlug(name),
+          );
+      ref.invalidate(_shopCategoriesProvider(businessId));
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(ApiException.formatError(e))),
+      );
+    }
+  }
+
+  Future<void> _deleteCategory(
+    BuildContext context,
+    WidgetRef ref,
+    CategoryModel category,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text(AppStrings.deleteShopCategory),
+          content: const Text(AppStrings.deleteShopCategoryConfirm),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text(AppStrings.cancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text(AppStrings.delete),
+            ),
+          ],
+        );
+      },
+    );
+    if (confirmed != true) return;
+    try {
+      await ref.read(categoriesRepositoryProvider).deleteShopCategory(category.id);
+      ref.invalidate(_shopCategoriesProvider(businessId));
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(ApiException.formatError(e))),
+      );
+    }
+  }
+}
 
 final _productsProvider = FutureProvider.autoDispose.family<List<ProductModel>, String?>(
   (ref, businessId) async {

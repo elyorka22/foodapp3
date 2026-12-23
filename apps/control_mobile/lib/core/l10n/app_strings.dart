@@ -91,6 +91,8 @@ abstract final class AppStrings {
       'Hali umumiy kategoriya yo‘q. Qo‘shing va rasm yuklang.';
   static const storeCategoriesNeedType =
       'Avval sidebar orqali do‘kon turini tanlang.';
+  static const localShopCategoriesHint =
+      'Mahalliy xizmat kategoriyalarini do‘kon o‘zi biznes ilovasida yaratadi.';
   static const selectStore = 'Do‘konni tanlang';
   static const productsSection = 'Mahsulotlar';
   static const addCategory = 'Kategoriya + rasm';

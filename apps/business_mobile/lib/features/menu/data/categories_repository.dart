@@ -22,4 +22,45 @@ class CategoriesRepository {
     );
     return parseListResponse(res.data).map(CategoryModel.fromJson).toList();
   }
+
+  Future<void> createShopCategory({
+    required String businessId,
+    required String name,
+    required String slug,
+  }) async {
+    await _dio.post<dynamic>(
+      ApiPaths.categories,
+      data: {
+        'businessId': businessId,
+        'name': name,
+        'slug': slug,
+      },
+    );
+  }
+
+  Future<void> deleteShopCategory(String id) async {
+    await _dio.delete<dynamic>('${ApiPaths.categories}/$id');
+  }
+}
+
+String shopCategorySlug(String name) {
+  final lower = name.trim().toLowerCase();
+  final buf = StringBuffer();
+  var dash = false;
+  for (final rune in lower.runes) {
+    final ch = String.fromCharCode(rune);
+    final ok = RegExp(r'[a-z0-9]').hasMatch(ch);
+    if (ok) {
+      buf.write(ch);
+      dash = false;
+    } else if (!dash && buf.isNotEmpty) {
+      buf.write('-');
+      dash = true;
+    }
+  }
+  var slug = buf.toString().replaceAll(RegExp(r'-+$'), '');
+  if (slug.length < 2) {
+    slug = 'cat-${DateTime.now().millisecondsSinceEpoch}';
+  }
+  return slug;
 }

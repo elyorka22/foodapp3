@@ -109,6 +109,8 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
       _description.text = existing.description ?? '';
       _isAvailable = existing.isAvailable;
       _categoryId = existing.categoryId;
+      final hasCategory = _categories.any((c) => c.id == _categoryId);
+      if (!hasCategory) _categoryId = null;
       _imageUrl = existing.imageUrl;
       final oldPrice = existing.comparePrice;
       if (existing.sizes.length >= 2) {

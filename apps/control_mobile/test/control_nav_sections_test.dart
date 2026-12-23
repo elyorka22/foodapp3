@@ -87,9 +87,15 @@ void main() {
     );
 
     final local = sections.firstWhere((s) => s.label == 'Mahalliy xizmatlar');
-    expect(local.entries.length, 2);
+    expect(local.entries.length, 1);
+    expect(local.entries.single.label, 'Ro‘yxat');
     expect(
       local.entries.where((e) => e.catalogIntent == CatalogNavIntent.products),
+      isEmpty,
+    );
+    expect(
+      local.entries
+          .where((e) => e.catalogIntent == CatalogNavIntent.storeCategories),
       isEmpty,
     );
   });

@@ -415,15 +415,23 @@ export class RestaurantsService {
     const orderedProducts = sortMenuProducts(productRows, restaurantMenu);
     const menuCategories = buildMenuCategoriesFromProducts(orderedProducts, restaurantMenu);
     const products = orderedProducts.map(slimMenuProduct);
+    const localShop =
+      (restaurant.businessType?.slug ?? '').toLowerCase() === 'local';
     const typeScopedCategories =
       !restaurantMenu && restaurant.businessTypeId
         ? await this.prisma.productCategory.findMany({
-            where: {
-              businessTypeId: restaurant.businessTypeId,
-              businessId: null,
-              isActive: true,
-              deletedAt: null,
-            },
+            where: localShop
+              ? {
+                  businessId: restaurant.id,
+                  isActive: true,
+                  deletedAt: null,
+                }
+              : {
+                  businessTypeId: restaurant.businessTypeId,
+                  businessId: null,
+                  isActive: true,
+                  deletedAt: null,
+                },
             orderBy: { sortOrder: 'asc' },
           })
         : [];

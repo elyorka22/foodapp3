@@ -166,6 +166,13 @@ abstract final class AppStrings {
       'Taom kategoriyalari yo\'q. Super admin umumiy ro\'yxatda yaratadi.';
   static const noStoreCategoriesHint =
       'Do\'kon kategoriyalari yo\'q. Avval kategoriya yarating.';
+  static const shopCategories = 'Kategoriyalar';
+  static const addShopCategory = 'Kategoriya qo\'shish';
+  static const shopCategoryName = 'Kategoriya nomi';
+  static const shopCategoriesEmpty = 'Hali kategoriya yo\'q';
+  static const deleteShopCategory = 'Kategoriyani o\'chirish';
+  static const deleteShopCategoryConfirm =
+      'Bu kategoriyani o\'chirasizmi?';
   static const addProduct = 'Mahsulot qo\'shish';
   static const editProduct = 'Mahsulotni tahrirlash';
   static const editPrice = 'Tahrirlash';

@@ -17,6 +17,7 @@ class RestaurantModel {
     this.ownerPassword,
     this.ownerFullName,
     this.workingHours,
+    this.businessTypeSlug,
   });
 
   final String id;
@@ -34,8 +35,11 @@ class RestaurantModel {
   final String? ownerPassword;
   final String? ownerFullName;
   final List<WorkingHourModel>? workingHours;
+  final String? businessTypeSlug;
 
   bool get isStore => kind == 'STORE';
+
+  bool get isLocalShop => (businessTypeSlug ?? '').toLowerCase() == 'local';
 
   RestaurantModel copyWith({
     String? id,
@@ -53,6 +57,7 @@ class RestaurantModel {
     String? ownerPassword,
     String? ownerFullName,
     List<WorkingHourModel>? workingHours,
+    String? businessTypeSlug,
   }) {
     return RestaurantModel(
       id: id ?? this.id,
@@ -70,15 +75,22 @@ class RestaurantModel {
       ownerPassword: ownerPassword ?? this.ownerPassword,
       ownerFullName: ownerFullName ?? this.ownerFullName,
       workingHours: workingHours ?? this.workingHours,
+      businessTypeSlug: businessTypeSlug ?? this.businessTypeSlug,
     );
   }
 
   factory RestaurantModel.fromJson(Map<String, dynamic> json) {
     final branch = json['branch'] as Map<String, dynamic>?;
+    final businessType = json['businessType'];
+    String? businessTypeSlug;
+    if (businessType is Map) {
+      businessTypeSlug = businessType['slug'] as String?;
+    }
     return RestaurantModel(
       id: json['id'] as String,
       name: json['name'] as String? ?? '',
       kind: json['kind'] as String? ?? 'RESTAURANT',
+      businessTypeSlug: businessTypeSlug,
       phone: json['phone'] as String?,
       branchAddress: branch?['address'] as String? ?? json['branchAddress'] as String?,
       isActive: json['isActive'] as bool? ?? true,

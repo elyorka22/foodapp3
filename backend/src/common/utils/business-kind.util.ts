@@ -66,6 +66,11 @@ export function usesSharedCatalog(row: BusinessLike): boolean {
   return resolveMenuMode(row) === BusinessMenuMode.SHARED_CATALOG;
 }
 
+/** Local shops keep categories on the shop. Control does not create a shared list. */
+export function usesShopOwnedCategories(row: BusinessLike): boolean {
+  return (row.businessType?.slug ?? '').toLowerCase() === 'local';
+}
+
 export function kindFromMenuMode(menuMode: BusinessMenuMode): BusinessKind {
   return menuMode === BusinessMenuMode.GLOBAL_DISH
     ? BusinessKind.RESTAURANT
