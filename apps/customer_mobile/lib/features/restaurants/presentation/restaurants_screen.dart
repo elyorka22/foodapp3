@@ -10,6 +10,7 @@ import '../../../shared/widgets/home_partner_carousel.dart';
 import '../../../shared/widgets/home_promo_banners.dart';
 import '../../../shared/widgets/home_restaurants_carousel.dart';
 import '../../../shared/widgets/home_service_grid.dart';
+import '../../../shared/widgets/pizza_hero_banner.dart';
 import '../../../shared/models/business_model.dart';
 import '../../cities/providers/city_services_provider.dart';
 import '../../stores/providers/stores_provider.dart';
@@ -59,6 +60,7 @@ class RestaurantsScreen extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            const PizzaHeroBanner(),
             const HomeServiceGrid(),
             HomePromoBanners(
               banners: banners.valueOrNull ?? const [],
