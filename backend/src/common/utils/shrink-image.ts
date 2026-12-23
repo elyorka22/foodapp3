@@ -1,4 +1,5 @@
-import sharp from 'sharp';
+// sharp is CommonJS. A default import compiles to sharp.default, which is missing.
+import sharp = require('sharp');
 
 const ALLOWED_WIDTHS = [160, 320, 480, 640, 960];
 

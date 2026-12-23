@@ -186,6 +186,7 @@ class ProductModel {
     required this.price,
     this.comparePrice,
     this.saleUnit,
+    this.saleGrams,
     this.description,
     this.imageUrl,
     this.categoryId,
@@ -198,6 +199,7 @@ class ProductModel {
   final num price;
   final num? comparePrice;
   final String? saleUnit;
+  final int? saleGrams;
   final String? description;
   final String? imageUrl;
   final String? categoryId;
@@ -219,6 +221,7 @@ class ProductModel {
       price: parseNum(json['price']),
       comparePrice: json['comparePrice'] != null ? parseNum(json['comparePrice']) : null,
       saleUnit: parseString(json['saleUnit']) ?? 'dona',
+      saleGrams: parseIntOrNull(json['saleGrams']),
       description: parseString(json['description']),
       imageUrl: imageUrl,
       categoryId: parseString(json['dishCategoryId'] ?? json['productCategoryId'] ?? json['categoryId']),
@@ -248,6 +251,7 @@ class ProductModel {
       price: price,
       comparePrice: comparePrice,
       saleUnit: saleUnit,
+      saleGrams: saleGrams ?? full.saleGrams,
       description: nextNote,
       imageUrl: imageUrl ?? full.imageUrl,
       categoryId: categoryId ?? full.categoryId,

@@ -25,11 +25,13 @@ class ProductFormArgs {
     required this.businessId,
     this.existing,
     this.isStore = false,
+    this.isLocalShop = false,
   });
 
   final String businessId;
   final ProductModel? existing;
   final bool isStore;
+  final bool isLocalShop;
 }
 
 class ProductFormScreen extends ConsumerStatefulWidget {
@@ -52,13 +54,18 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   bool _loading = false;
   bool _initialized = false;
   bool _isStore = false;
+  bool _isLocalShop = false;
   bool _isAvailable = true;
+  String _saleUnit = 'dona';
+  int? _saleGrams;
   bool _useSizes = false;
   bool _promoOn = false;
   String? _error;
   String? _categoryId;
   String? _imageUrl;
   String? _localImagePath;
+  String? _createdId;
+  String? _createdSlug;
   List<CategoryModel> _categories = [];
   late final AppLifecycleListener _lifecycle;
 
@@ -86,6 +93,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   Future<void> _load() async {
     final existing = widget.args.existing;
     _isStore = widget.args.isStore;
+    _isLocalShop = widget.args.isLocalShop;
     try {
       _categories = await ref
           .read(categoriesRepositoryProvider)
@@ -112,6 +120,8 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
       final hasCategory = _categories.any((c) => c.id == _categoryId);
       if (!hasCategory) _categoryId = null;
       _imageUrl = existing.imageUrl;
+      _saleUnit = existing.saleUnit;
+      _saleGrams = existing.saleGrams;
       final oldPrice = existing.comparePrice;
       if (existing.sizes.length >= 2) {
         _useSizes = true;
@@ -230,12 +240,17 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
       _showError(_isStore ? AppStrings.selectStoreCategory : AppStrings.selectDishCategory);
       return;
     }
+    if (_isLocalShop && _saleUnit == 'gr' && _saleGrams == null) {
+      _showError(AppStrings.saleGramsRequired);
+      return;
+    }
 
     setState(() => _loading = true);
     try {
       final repo = ref.read(productsRepositoryProvider);
+      final existingId = widget.args.existing?.id ?? _createdId;
       final product = ProductModel(
-        id: widget.args.existing?.id,
+        id: existingId,
         name: name,
         price: price,
         comparePrice: comparePrice,
@@ -244,11 +259,13 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
         isAvailable: _isAvailable,
         dishCategoryId: _isStore ? null : _categoryId,
         productCategoryId: _isStore ? _categoryId : null,
-        slug: widget.args.existing?.slug,
+        slug: widget.args.existing?.slug ?? _createdSlug,
+        saleUnit: _isLocalShop ? _saleUnit : 'dona',
+        saleGrams: _isLocalShop && _saleUnit == 'gr' ? _saleGrams : null,
       );
 
       ProductModel saved;
-      if (_isEdit) {
+      if (existingId != null) {
         saved = await repo.updateProduct(product, isStore: _isStore);
       } else {
         saved = await repo.createProduct(
@@ -256,6 +273,8 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
           widget.args.businessId,
           isStore: _isStore,
         );
+        _createdId = saved.id;
+        _createdSlug = saved.slug;
       }
 
       final imagePath = _localImagePath;
@@ -410,6 +429,47 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                             : AppStrings.productPrice,
                       ),
                     ),
+                  if (_isLocalShop) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    DropdownButtonFormField<String>(
+                      key: ValueKey(_saleUnit),
+                      value: _saleUnit,
+                      decoration: const InputDecoration(
+                        labelText: AppStrings.saleUnitLabel,
+                      ),
+                      items: const [
+                        DropdownMenuItem(value: 'dona', child: Text(AppStrings.saleUnitDona)),
+                        DropdownMenuItem(value: 'karobka', child: Text(AppStrings.saleUnitKarobka)),
+                        DropdownMenuItem(value: 'kg', child: Text(AppStrings.saleUnitKg)),
+                        DropdownMenuItem(value: 'gr', child: Text(AppStrings.saleUnitGram)),
+                      ],
+                      onChanged: (value) {
+                        if (value == null) return;
+                        setState(() {
+                          _saleUnit = value;
+                          if (_saleUnit != 'gr') _saleGrams = null;
+                          if (_saleUnit == 'gr' && _saleGrams == null) _saleGrams = 100;
+                        });
+                      },
+                    ),
+                    if (_saleUnit == 'gr') ...[
+                      const SizedBox(height: AppSpacing.md),
+                      DropdownButtonFormField<int>(
+                        key: ValueKey(_saleGrams ?? 0),
+                        value: _saleGrams,
+                        decoration: const InputDecoration(
+                          labelText: AppStrings.saleGramsLabel,
+                        ),
+                        items: const [
+                          DropdownMenuItem(value: 100, child: Text('100 g')),
+                          DropdownMenuItem(value: 200, child: Text('200 g')),
+                          DropdownMenuItem(value: 300, child: Text('300 g')),
+                          DropdownMenuItem(value: 500, child: Text('500 g')),
+                        ],
+                        onChanged: (value) => setState(() => _saleGrams = value),
+                      ),
+                    ],
+                  ],
                   if (!_isStore && !_useSizes && _promoOn) ...[
                     const SizedBox(height: AppSpacing.md),
                     TextField(

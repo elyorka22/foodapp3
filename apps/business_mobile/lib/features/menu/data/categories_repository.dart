@@ -20,13 +20,20 @@ class CategoriesRepository {
       ApiPaths.categories,
       queryParameters: {'businessId': businessId},
     );
-    return parseListResponse(res.data).map(CategoryModel.fromJson).toList();
+    final list = parseListResponse(res.data).map(CategoryModel.fromJson).toList();
+    list.sort((a, b) {
+      final byOrder = a.sortOrder.compareTo(b.sortOrder);
+      if (byOrder != 0) return byOrder;
+      return a.name.compareTo(b.name);
+    });
+    return list;
   }
 
   Future<void> createShopCategory({
     required String businessId,
     required String name,
     required String slug,
+    int sortOrder = 0,
   }) async {
     await _dio.post<dynamic>(
       ApiPaths.categories,
@@ -34,6 +41,21 @@ class CategoriesRepository {
         'businessId': businessId,
         'name': name,
         'slug': slug,
+        'sortOrder': sortOrder,
+      },
+    );
+  }
+
+  Future<void> updateShopCategory({
+    required String id,
+    String? name,
+    int? sortOrder,
+  }) async {
+    await _dio.patch<dynamic>(
+      '${ApiPaths.categories}/$id',
+      data: {
+        if (name != null) 'name': name,
+        if (sortOrder != null) 'sortOrder': sortOrder,
       },
     );
   }

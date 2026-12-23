@@ -1566,6 +1566,7 @@ function slimMenuProduct(row: {
   price: number;
   comparePrice?: number | null;
   saleUnit?: string | null;
+  saleGrams?: number | null;
   description?: string | null;
   dishCategoryId?: string | null;
   productCategoryId?: string | null;
@@ -1597,6 +1598,7 @@ function slimMenuProduct(row: {
     price: row.price,
     comparePrice: row.comparePrice ?? null,
     saleUnit: row.saleUnit ?? 'dona',
+    saleGrams: row.saleGrams ?? null,
     description: row.description ?? null,
     imageUrl,
     dishCategoryId: row.dishCategoryId ?? null,

@@ -7,6 +7,7 @@ import type { DishSearchHit } from '@/hooks/use-home-data';
 import { formatSum } from '@/lib/format-sum';
 import { resolveImageUrl } from '@/lib/image-url';
 import { uz } from '@/lib/uz';
+import { saleUnitSuffix } from '@/lib/product-sale-unit';
 
 const weightPattern = /(\d+(?:[.,]\d+)?)\s*(?:g|г|kg|кг|ml|мл|l|л)\b/i;
 
@@ -55,8 +56,10 @@ export function DishSearchCard({ dish }: { dish: DishSearchHit }) {
         ) : null}
         <p className="mt-1 text-[15px] font-extrabold text-zinc-900">
           {priceLabel}
-          {dish.saleUnit && dish.saleUnit !== 'dona' ? (
-            <span className="ml-1 text-[12px] font-medium text-zinc-500">/ {dish.saleUnit}</span>
+          {saleUnitSuffix(dish.saleUnit, dish.saleGrams) ? (
+            <span className="ml-1 text-[12px] font-medium text-zinc-500">
+              / {saleUnitSuffix(dish.saleUnit, dish.saleGrams)}
+            </span>
           ) : null}
         </p>
         {hasDiscount && compare != null ? (

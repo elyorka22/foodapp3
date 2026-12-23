@@ -35,6 +35,8 @@ class ProductModel {
     this.slug,
     this.comparePrice,
     this.sizes = const [],
+    this.saleUnit = 'dona',
+    this.saleGrams,
   });
 
   final String? id;
@@ -49,6 +51,8 @@ class ProductModel {
   final String? slug;
   final num? comparePrice;
   final List<ProductSizeModel> sizes;
+  final String saleUnit;
+  final int? saleGrams;
 
   String? get categoryId => dishCategoryId ?? productCategoryId;
 
@@ -89,6 +93,10 @@ class ProductModel {
       slug: json['slug'] as String?,
       comparePrice: json['comparePrice'] != null ? parseNum(json['comparePrice']) : null,
       sizes: _readSizes(json['sizes']),
+      saleUnit: (json['saleUnit'] as String?)?.trim().isNotEmpty == true
+          ? json['saleUnit'] as String
+          : 'dona',
+      saleGrams: json['saleGrams'] is num ? (json['saleGrams'] as num).toInt() : null,
     );
   }
 
@@ -122,6 +130,8 @@ class ProductModel {
       if (isStore && categoryId != null) 'productCategoryId': categoryId,
       if (!isStore && categoryId != null) 'dishCategoryId': categoryId,
       if (!isStore) 'sizes': [for (final size in sizes) size.toJson()],
+      if (isStore) 'saleUnit': saleUnit,
+      if (isStore) 'saleGrams': saleUnit == 'gr' ? saleGrams : null,
     };
   }
 
@@ -138,6 +148,8 @@ class ProductModel {
       if (isStore && categoryId != null) 'productCategoryId': categoryId,
       if (!isStore && categoryId != null) 'dishCategoryId': categoryId,
       if (!isStore) 'sizes': [for (final size in sizes) size.toJson()],
+      if (isStore) 'saleUnit': saleUnit,
+      if (isStore) 'saleGrams': saleUnit == 'gr' ? saleGrams : null,
     };
   }
 }

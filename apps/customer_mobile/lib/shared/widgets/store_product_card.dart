@@ -3,6 +3,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/format_sum.dart';
 import '../../core/utils/image_url.dart';
+import '../../core/utils/sale_unit.dart';
 import '../../shared/models/restaurant_model.dart';
 import 'menu_product_card.dart';
 import 'menu_product_image.dart';
@@ -105,11 +106,9 @@ class StoreProductCard extends StatelessWidget {
                 color: AppColors.textPrimary,
               ),
               children: [
-                if (product.saleUnit != null &&
-                    product.saleUnit!.isNotEmpty &&
-                    product.saleUnit != 'dona')
+                if (saleUnitSuffix(product.saleUnit, product.saleGrams) != null)
                   TextSpan(
-                    text: ' / ${product.saleUnit}',
+                    text: ' / ${saleUnitSuffix(product.saleUnit, product.saleGrams)}',
                     style: const TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w500,

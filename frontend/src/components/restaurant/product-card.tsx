@@ -9,6 +9,7 @@ import { formatSum } from '@/lib/format-sum';
 import { uz } from '@/lib/uz';
 import { addToCart as addLine, useCartStore } from '@/store/cart';
 import { MenuProductImage } from '@/components/restaurant/menu-product-image';
+import { saleUnitSuffix } from '@/lib/product-sale-unit';
 
 export type MenuProduct = {
   id: string;
@@ -16,6 +17,7 @@ export type MenuProduct = {
   price: string | number;
   comparePrice?: string | number | null;
   saleUnit?: string | null;
+  saleGrams?: number | null;
   description?: string | null;
   dishCategoryId?: string | null;
   productCategoryId?: string | null;
@@ -199,7 +201,7 @@ export function ProductCard({ product, restaurantId, restaurantName, disabled }:
             weight={weight}
             note={note}
             priceLabel={chooseSize ? `${formatSum(price)} ${uz.priceFrom}` : formatSum(price)}
-            saleUnit={product.saleUnit}
+            saleUnit={saleUnitSuffix(product.saleUnit, product.saleGrams)}
             hasDiscount={hasDiscount}
             compare={compare}
           />
@@ -211,7 +213,7 @@ export function ProductCard({ product, restaurantId, restaurantName, disabled }:
             weight={weight}
             note={note}
             priceLabel={chooseSize ? `${formatSum(price)} ${uz.priceFrom}` : formatSum(price)}
-            saleUnit={product.saleUnit}
+            saleUnit={saleUnitSuffix(product.saleUnit, product.saleGrams)}
             hasDiscount={hasDiscount}
             compare={compare}
           />

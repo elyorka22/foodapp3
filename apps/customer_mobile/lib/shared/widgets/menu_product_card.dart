@@ -4,6 +4,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/format_sum.dart';
 import '../../core/utils/image_url.dart';
+import '../../core/utils/sale_unit.dart';
 import '../../shared/models/restaurant_model.dart';
 import 'menu_product_image.dart';
 import 'product_favorite_button.dart';
@@ -211,11 +212,9 @@ class MenuProductCard extends StatelessWidget {
                         ? '${formatSum(shownPrice)} ${AppStrings.priceFrom}'
                         : formatSum(product.price),
                     children: [
-                      if (product.saleUnit != null &&
-                          product.saleUnit!.isNotEmpty &&
-                          product.saleUnit != 'dona')
+                      if (saleUnitSuffix(product.saleUnit, product.saleGrams) != null)
                         TextSpan(
-                          text: ' / ${product.saleUnit}',
+                          text: ' / ${saleUnitSuffix(product.saleUnit, product.saleGrams)}',
                           style: AppTypography.bodySmall.copyWith(
                             color: AppColors.textMuted,
                             fontWeight: FontWeight.w500,

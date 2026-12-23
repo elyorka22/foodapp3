@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { Request } from 'express';
 import { validateImageUpload } from '../../common/utils/file-upload.util';
 import { shrinkImage } from '../../common/utils/shrink-image';
@@ -22,8 +22,14 @@ export class UploadService {
   ): Promise<{ url: string; key: string; filename: string }> {
     validateImageUpload(file);
     const folder = this.inferFolder(req);
-    const shrunk = await shrinkImage(file.buffer, 1280);
-    const thumb = await shrinkImage(file.buffer, 640);
+    let shrunk: Buffer;
+    let thumb: Buffer;
+    try {
+      shrunk = await shrinkImage(file.buffer, 1280);
+      thumb = await shrinkImage(file.buffer, 640);
+    } catch {
+      throw new BadRequestException('Could not read this image');
+    }
     const result = await this.storage.upload(shrunk, 'image/webp', folder);
     const thumbKey = result.key.replace(/\.webp$/, '-w640.webp');
     await this.storage.uploadWithKey(thumb, 'image/webp', thumbKey);

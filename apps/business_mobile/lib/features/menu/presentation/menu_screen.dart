@@ -51,7 +51,11 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
           : null,
       floatingActionButton: businessId != null
           ? FloatingActionButton.extended(
-              onPressed: () => _openProductForm(businessId, isStore: isStore),
+              onPressed: () => _openProductForm(
+                businessId,
+                isStore: isStore,
+                isLocalShop: isLocalShop,
+              ),
               icon: const Icon(Icons.add),
               label: const Text(AppStrings.addProduct),
             )
@@ -123,7 +127,12 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                             (p) => _ProductTile(
                               product: p,
                               isLoading: _actingId == p.id,
-                              onEdit: () => _openProductForm(businessId, isStore: isStore, existing: p),
+                              onEdit: () => _openProductForm(
+                                businessId,
+                                isStore: isStore,
+                                isLocalShop: isLocalShop,
+                                existing: p,
+                              ),
                               onToggle: () => _toggleAvailability(p, businessId, isStore),
                             ),
                           )
@@ -141,6 +150,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
   Future<void> _openProductForm(
     String businessId, {
     required bool isStore,
+    bool isLocalShop = false,
     ProductModel? existing,
   }) async {
     final saved = await context.push<bool>(
@@ -149,6 +159,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
         businessId: businessId,
         existing: existing,
         isStore: isStore,
+        isLocalShop: isLocalShop,
       ),
     );
     if (saved == true && mounted) {
@@ -170,10 +181,14 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
               id: id,
               name: product.name,
               price: product.price,
+              comparePrice: product.comparePrice,
               description: product.description,
               isAvailable: !product.isAvailable,
               dishCategoryId: product.dishCategoryId,
               productCategoryId: product.productCategoryId,
+              slug: product.slug,
+              saleUnit: product.saleUnit,
+              saleGrams: product.saleGrams,
             ),
             isStore: isStore,
           );
@@ -298,16 +313,39 @@ class _LocalShopCategories extends ConsumerWidget {
               }
               return Column(
                 children: [
-                  for (final category in list)
+                  for (var i = 0; i < list.length; i++)
                     AppCard(
                       child: Row(
                         children: [
                           Expanded(
-                            child: Text(category.name, style: AppTypography.subtitle),
+                            child: Text(list[i].name, style: AppTypography.subtitle),
+                          ),
+                          IconButton(
+                            tooltip: AppStrings.moveShopCategoryUp,
+                            visualDensity: VisualDensity.compact,
+                            onPressed: i == 0
+                                ? null
+                                : () => _moveCategory(context, ref, list, i, i - 1),
+                            icon: const Icon(Icons.arrow_upward),
+                          ),
+                          IconButton(
+                            tooltip: AppStrings.moveShopCategoryDown,
+                            visualDensity: VisualDensity.compact,
+                            onPressed: i == list.length - 1
+                                ? null
+                                : () => _moveCategory(context, ref, list, i, i + 1),
+                            icon: const Icon(Icons.arrow_downward),
+                          ),
+                          IconButton(
+                            tooltip: AppStrings.editShopCategory,
+                            visualDensity: VisualDensity.compact,
+                            onPressed: () => _editCategory(context, ref, list[i]),
+                            icon: const Icon(Icons.edit_outlined),
                           ),
                           IconButton(
                             tooltip: AppStrings.deleteShopCategory,
-                            onPressed: () => _deleteCategory(context, ref, category),
+                            visualDensity: VisualDensity.compact,
+                            onPressed: () => _deleteCategory(context, ref, list[i]),
                             icon: const Icon(Icons.delete_outline),
                           ),
                         ],
@@ -351,11 +389,85 @@ class _LocalShopCategories extends ConsumerWidget {
     controller.dispose();
     if (name == null || name.length < 2) return;
     try {
+      final current = ref.read(_shopCategoriesProvider(businessId)).valueOrNull ?? [];
       await ref.read(categoriesRepositoryProvider).createShopCategory(
             businessId: businessId,
             name: name,
             slug: shopCategorySlug(name),
+            sortOrder: current.length,
           );
+      ref.invalidate(_shopCategoriesProvider(businessId));
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(ApiException.formatError(e))),
+      );
+    }
+  }
+
+  Future<void> _editCategory(
+    BuildContext context,
+    WidgetRef ref,
+    CategoryModel category,
+  ) async {
+    final controller = TextEditingController(text: category.name);
+    final name = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text(AppStrings.editShopCategory),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: const InputDecoration(labelText: AppStrings.shopCategoryName),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text(AppStrings.cancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(controller.text.trim()),
+              child: const Text(AppStrings.save),
+            ),
+          ],
+        );
+      },
+    );
+    controller.dispose();
+    if (name == null || name.length < 2 || name == category.name) return;
+    try {
+      await ref.read(categoriesRepositoryProvider).updateShopCategory(
+            id: category.id,
+            name: name,
+          );
+      ref.invalidate(_shopCategoriesProvider(businessId));
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(ApiException.formatError(e))),
+      );
+    }
+  }
+
+  Future<void> _moveCategory(
+    BuildContext context,
+    WidgetRef ref,
+    List<CategoryModel> list,
+    int from,
+    int to,
+  ) async {
+    final next = [...list];
+    final item = next.removeAt(from);
+    next.insert(to, item);
+    try {
+      final repo = ref.read(categoriesRepositoryProvider);
+      for (var i = 0; i < next.length; i++) {
+        if (next[i].sortOrder != i) {
+          await repo.updateShopCategory(id: next[i].id, sortOrder: i);
+        }
+      }
       ref.invalidate(_shopCategoriesProvider(businessId));
     } catch (e) {
       if (!context.mounted) return;

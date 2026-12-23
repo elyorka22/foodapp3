@@ -76,6 +76,7 @@ export type DishSearchHit = {
   price: string | number;
   comparePrice?: string | number | null;
   saleUnit?: string | null;
+  saleGrams?: number | null;
   description?: string | null;
   images?: { url: string; isPrimary?: boolean }[];
   sizes?: {

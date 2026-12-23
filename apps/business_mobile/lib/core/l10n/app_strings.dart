@@ -145,6 +145,13 @@ abstract final class AppStrings {
   static const productName = 'Mahsulot nomi';
   static const productDescription = 'Tavsif';
   static const productPrice = 'Narx';
+  static const saleUnitLabel = 'Sotuv turi';
+  static const saleUnitDona = 'Dona';
+  static const saleUnitKarobka = 'Karobka';
+  static const saleUnitKg = 'Kg';
+  static const saleUnitGram = 'Gramm';
+  static const saleGramsLabel = 'Gramm miqdori';
+  static const saleGramsRequired = 'Gramm miqdorini tanlang';
   static const sizesToggle = "O'lchamlar";
   static const sizeLabel = "O'lcham";
   static const sizeDetail = "Og'irlik";
@@ -168,11 +175,14 @@ abstract final class AppStrings {
       'Do\'kon kategoriyalari yo\'q. Avval kategoriya yarating.';
   static const shopCategories = 'Kategoriyalar';
   static const addShopCategory = 'Kategoriya qo\'shish';
+  static const editShopCategory = 'Kategoriyani tahrirlash';
   static const shopCategoryName = 'Kategoriya nomi';
   static const shopCategoriesEmpty = 'Hali kategoriya yo\'q';
   static const deleteShopCategory = 'Kategoriyani o\'chirish';
   static const deleteShopCategoryConfirm =
       'Bu kategoriyani o\'chirasizmi?';
+  static const moveShopCategoryUp = 'Yuqoriga';
+  static const moveShopCategoryDown = 'Pastga';
   static const addProduct = 'Mahsulot qo\'shish';
   static const editProduct = 'Mahsulotni tahrirlash';
   static const editPrice = 'Tahrirlash';

@@ -15,3 +15,15 @@ export function normalizeSaleUnit(value?: string | null): ProductSaleUnit {
   }
   return 'dona';
 }
+
+/** Price suffix on a card. Piece sales stay unlabeled. */
+export function saleUnitSuffix(
+  saleUnit?: string | null,
+  saleGrams?: number | null,
+): string | null {
+  if (!saleUnit || saleUnit === 'dona') return null;
+  if (saleUnit === 'gr' && saleGrams != null && saleGrams > 0) {
+    return `${saleGrams} gr`;
+  }
+  return saleUnit;
+}

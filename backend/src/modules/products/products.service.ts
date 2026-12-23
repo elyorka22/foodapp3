@@ -15,6 +15,7 @@ import { businessWhereForVertical } from '../../domain/business/merchant-vertica
 import { businessWhereForCity } from '../../common/utils/city-scope.util';
 import { resolveSlugForCreate, resolveSlugForUpdate, slugifyName } from '../../common/utils/slug.util';
 import { mapProductSizes } from '../../common/utils/product-sizes.util';
+import { resolveSalePack } from '../../common/utils/sale-unit.util';
 import { CreateProductDto, ProductSizeInputDto } from './dto/create-product.dto';
 import { CreateSharedProductDto, UpdateOfferDto } from './dto/create-shared-product.dto';
 import { EnrollCatalogDto } from './dto/enroll-catalog.dto';
@@ -529,6 +530,7 @@ export class ProductsService {
 
     if (dto.sizes !== undefined) this.cleanSizes(dto.sizes);
     this.assertPromoPrice(dto.price, dto.comparePrice);
+    const salePack = resolveSalePack(dto.saleUnit, dto.saleGrams);
 
     const product = await this.prisma.product.create({
       data: {
@@ -541,7 +543,8 @@ export class ProductsService {
         description: dto.description,
         price: dto.price,
         comparePrice: dto.comparePrice,
-        saleUnit: dto.saleUnit ?? 'dona',
+        saleUnit: salePack.saleUnit,
+        saleGrams: salePack.saleGrams,
         isAvailable: dto.isAvailable ?? true,
         sortOrder: dto.sortOrder ?? 0,
       },
@@ -623,6 +626,14 @@ export class ProductsService {
     if (dto.sizes !== undefined) this.cleanSizes(dto.sizes);
     this.assertPromoPrice(dto.price, dto.comparePrice);
 
+    const saleTouched = dto.saleUnit !== undefined || dto.saleGrams !== undefined;
+    const salePack = saleTouched
+      ? resolveSalePack(
+          dto.saleUnit ?? existing.saleUnit,
+          dto.saleGrams !== undefined ? dto.saleGrams : existing.saleGrams,
+        )
+      : null;
+
     await this.prisma.product.update({
       where: { id },
       data: {
@@ -631,7 +642,7 @@ export class ProductsService {
         ...(dto.description !== undefined && { description: dto.description }),
         ...(dto.price !== undefined && { price: dto.price }),
         ...(dto.comparePrice !== undefined && { comparePrice: dto.comparePrice }),
-        ...(dto.saleUnit !== undefined && { saleUnit: dto.saleUnit }),
+        ...(salePack && { saleUnit: salePack.saleUnit, saleGrams: salePack.saleGrams }),
         ...(dto.isAvailable !== undefined && { isAvailable: dto.isAvailable }),
         ...(dto.branchId !== undefined && { branchId: dto.branchId || null }),
         ...(dto.sortOrder !== undefined && { sortOrder: dto.sortOrder }),

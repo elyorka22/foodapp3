@@ -9,6 +9,7 @@ import { addToCart as addLine, useCartStore } from '@/store/cart';
 import { MenuProductImage } from '@/components/restaurant/menu-product-image';
 import { ProductHeartButton } from '@/components/favorites/product-heart-button';
 import type { MenuProduct } from '@/components/restaurant/product-card';
+import { saleUnitSuffix } from '@/lib/product-sale-unit';
 
 type Props = {
   product: MenuProduct;
@@ -93,9 +94,9 @@ export function StoreProductCard({
       <div className="mt-2 flex min-h-0 flex-1 flex-col">
         <p className="text-[15px] font-extrabold leading-tight text-zinc-900">
           {formatSum(price)}
-          {product.saleUnit && product.saleUnit !== 'dona' ? (
+          {saleUnitSuffix(product.saleUnit, product.saleGrams) ? (
             <span className="ml-1 text-[11px] font-medium text-zinc-500">
-              / {product.saleUnit}
+              / {saleUnitSuffix(product.saleUnit, product.saleGrams)}
             </span>
           ) : null}
         </p>

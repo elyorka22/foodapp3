@@ -440,6 +440,8 @@ model Product {
   comparePrice      Decimal?  @map("compare_price") @db.Decimal(10, 2)
   /// Sale unit: dona / gr / kg / karobka.
   saleUnit          ProductSaleUnit @default(dona) @map("sale_unit")
+  /// Pack size when saleUnit is gr: 100 / 200 / 300 / 500.
+  saleGrams         Int?      @map("sale_grams")
   isAvailable       Boolean   @default(true) @map("is_available")
   sortOrder         Int       @default(0) @map("sort_order")
   createdAt         DateTime  @default(now()) @map("created_at")

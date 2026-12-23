@@ -114,6 +114,16 @@ export class CreateProductDto {
   @IsIn(PRODUCT_SALE_UNITS)
   saleUnit?: ProductSaleUnitValue;
 
+  @ApiPropertyOptional({
+    description: 'Pack size in grams when saleUnit is gr: 100, 200, 300, or 500',
+    enum: [100, 200, 300, 500],
+  })
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @Type(() => Number)
+  @IsIn([100, 200, 300, 500])
+  saleGrams?: number | null;
+
   @ApiPropertyOptional()
   @IsOptional()
   @IsBoolean()
