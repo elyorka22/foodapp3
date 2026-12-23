@@ -12,5 +12,6 @@ final homeWarmupProvider = Provider<void>((ref) {
   ref.watch(bannersProvider);
   ref.watch(restaurantsListProvider(null));
   ref.watch(storesListProvider(const StoresQuery(typeSlug: 'flowers')));
+  ref.watch(storesListProvider(const StoresQuery(typeSlug: 'local')));
   ref.watch(citiesProvider);
 });

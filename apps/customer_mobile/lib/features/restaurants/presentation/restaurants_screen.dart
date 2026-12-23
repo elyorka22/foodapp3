@@ -6,6 +6,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../shared/widgets/home_headline.dart';
+import '../../../shared/widgets/home_local_shops_carousel.dart';
 import '../../../shared/widgets/home_partner_carousel.dart';
 import '../../../shared/widgets/home_promo_banners.dart';
 import '../../../shared/widgets/home_restaurants_carousel.dart';
@@ -42,9 +43,13 @@ class RestaurantsScreen extends ConsumerWidget {
     final flowerType = _typeBySlugs(types, const ['flowers', 'flower']);
     final flowerSlug = flowerType?.slug ?? 'flowers';
     final flowerClosed = ref.watch(cityServiceClosedProvider(flowerSlug));
+    final localType = _typeBySlugs(types, const ['local']);
+    final localSlug = localType?.slug ?? 'local';
+    final localClosed = ref.watch(cityServiceClosedProvider(localSlug));
     final banners = ref.watch(bannersProvider);
     final restaurants = ref.watch(restaurantsListProvider(null));
     final flowerStores = ref.watch(storesListProvider(StoresQuery(typeSlug: flowerSlug)));
+    final localStores = ref.watch(storesListProvider(StoresQuery(typeSlug: localSlug)));
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -74,6 +79,20 @@ class RestaurantsScreen extends ConsumerWidget {
                   isLoading: restaurants.isLoading,
                   total: restaurants.valueOrNull?.length,
                   title: restaurantTitle,
+                ),
+              ),
+            if (!localClosed &&
+                (localStores.isLoading ||
+                    (localStores.valueOrNull?.isNotEmpty ?? false)))
+              Padding(
+                padding: const EdgeInsets.only(top: 24),
+                child: HomeLocalShopsCarousel(
+                  title: localType?.name.trim().isNotEmpty == true
+                      ? localType!.name.trim()
+                      : AppStrings.homeMoreServices,
+                  seeAllRoute: '/stores/$localSlug',
+                  stores: localStores.valueOrNull ?? const [],
+                  isLoading: localStores.isLoading,
                 ),
               ),
             if (!flowerClosed &&

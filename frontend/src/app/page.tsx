@@ -11,11 +11,17 @@ import { HomePartnerCarousel } from '@/components/home/home-partner-carousel';
 import { HomeRestaurantsCarousel } from '@/components/home/home-restaurants-carousel';
 import {
   HomeServiceGrid,
+  findHomeType,
   homeFlowerType,
 } from '@/components/home/home-service-grid';
 import { restaurantCategoryName, restaurantServiceSlug, useBusinessTypes } from '@/hooks/use-business-types';
 import { isServiceClosed, useCityServices } from '@/hooks/use-city-services';
-import { useHomeBanners, useHomeRestaurants, useHomeStores } from '@/hooks/use-home-data';
+import {
+  useHomeBanners,
+  useHomeRestaurants,
+  useHomeStores,
+  type HomeRestaurant,
+} from '@/hooks/use-home-data';
 import { uz } from '@/lib/uz';
 
 export default function HomePage() {
@@ -29,15 +35,32 @@ export default function HomePage() {
   const flowerType = homeFlowerType(typesQuery.data ?? []);
   const flowerSlug = flowerType?.slug ?? 'flowers';
   const flowerClosed = isServiceClosed(servicesQuery.data, flowerSlug);
+  const localType = findHomeType(typesQuery.data ?? [], ['local']);
+  const localSlug = localType?.slug ?? 'local';
+  const localClosed = isServiceClosed(servicesQuery.data, localSlug);
 
   const bannersQuery = useHomeBanners();
   const restaurantsQuery = useHomeRestaurants();
   const flowersQuery = useHomeStores(flowerSlug);
+  const localQuery = useHomeStores(localSlug);
 
   const restaurants = restaurantsQuery.data?.data ?? [];
   const restaurantsTotal =
     restaurantsQuery.data?.meta?.total ?? restaurants.length;
   const flowers = flowersQuery.data ?? [];
+  const localShops: HomeRestaurant[] = (localQuery.data ?? []).map((shop) => ({
+    id: shop.id,
+    name: shop.name,
+    slug: shop.slug,
+    logoUrl: shop.logoUrl,
+    coverUrl: shop.coverUrl,
+    coverPositionX: shop.coverPositionX,
+    coverPositionY: shop.coverPositionY,
+    coverScale: shop.coverScale,
+    deliveryMinutes: shop.deliveryMinutes ?? undefined,
+    avgPrepMinutes: shop.avgPrepMinutes ?? undefined,
+    minOrderAmount: shop.minOrderAmount,
+  }));
   const hasRestaurantError = restaurantsQuery.isError;
   const showRestaurantEmpty =
     !restaurantsQuery.isLoading &&
@@ -73,6 +96,17 @@ export default function HomePage() {
           total={restaurantsTotal}
           title={restaurantTitle}
         />
+        ) : null}
+
+        {!localClosed ? (
+          <HomeRestaurantsCarousel
+            restaurants={localShops}
+            isLoading={localQuery.isLoading}
+            total={localShops.length}
+            title={localType?.name?.trim() || uz.homeMoreServices}
+            seeAllHref={`/stores/${localSlug}`}
+            itemHref={(shop) => `/shops/${encodeURIComponent(shop.slug)}`}
+          />
         ) : null}
 
         {!flowerClosed ? (

@@ -36,6 +36,8 @@ type Props = {
   isLoading?: boolean;
   total?: number;
   title?: string;
+  seeAllHref?: string;
+  itemHref?: (item: HomeRestaurant) => string;
 };
 
 export function HomeRestaurantsCarousel({
@@ -43,6 +45,8 @@ export function HomeRestaurantsCarousel({
   isLoading,
   total,
   title = uz.restaurants,
+  seeAllHref = '/restaurants',
+  itemHref = restaurantPublicPath,
 }: Props) {
   if (!isLoading && restaurants.length === 0) return null;
 
@@ -55,7 +59,7 @@ export function HomeRestaurantsCarousel({
           {title}
         </h2>
         <Link
-          href="/restaurants"
+          href={seeAllHref}
           className="flex shrink-0 items-center gap-0.5 text-[14px] font-medium text-zinc-400 transition active:opacity-70"
         >
           {uz.seeAll}
@@ -80,7 +84,7 @@ export function HomeRestaurantsCarousel({
             const imageUrl = resolveImageUrl(
               restaurant.coverUrl,
             );
-            const href = restaurantPublicPath(restaurant);
+            const href = itemHref(restaurant);
             const delivery = restaurantDeliveryLabel(restaurant);
             const minOrder = minOrderLabel(restaurant.minOrderAmount);
 
