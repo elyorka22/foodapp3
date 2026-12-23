@@ -292,7 +292,7 @@ class _NavPanelState extends State<_NavPanel> {
 
   void _openSelected() {
     for (final group in widget.sections) {
-      if (group.entries.length < 2) continue;
+      if (group.entries.length < 2 && !group.alwaysGroup) continue;
       if (group.entries.any(_isSelected)) _open.add(group.label);
     }
   }
@@ -368,7 +368,7 @@ class _NavPanelState extends State<_NavPanel> {
                 padding: const EdgeInsets.fromLTRB(10, 8, 10, 12),
                 children: [
                   for (final group in widget.sections)
-                    if (group.entries.length < 2)
+                    if (group.entries.length < 2 && !group.alwaysGroup)
                       for (final entry in group.entries)
                         _NavTile(
                           item: entry,

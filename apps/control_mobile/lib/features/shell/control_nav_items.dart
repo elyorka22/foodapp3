@@ -50,11 +50,15 @@ class ControlNavSection {
     required this.label,
     required this.entries,
     this.icon = Icons.folder_outlined,
+    this.alwaysGroup = false,
   });
 
   final String label;
   final IconData icon;
   final List<ControlNavEntry> entries;
+
+  /// Keep a named group even when the only child is the list.
+  final bool alwaysGroup;
 }
 
 /// Flat mobile bottom destinations (stable order).
@@ -187,6 +191,7 @@ List<ControlNavSection> buildControlNavSections(
     ControlNavSection(
       label: AppStrings.navGroupRestaurants,
       icon: Icons.restaurant_outlined,
+      alwaysGroup: true,
       entries: _verticalEntries(
         prefix: 'restaurant',
         scope: ControlVerticalScope.restaurant,
@@ -197,6 +202,7 @@ List<ControlNavSection> buildControlNavSections(
       ControlNavSection(
         label: type.name,
         icon: Icons.storefront_outlined,
+        alwaysGroup: true,
         entries: _verticalEntries(
           prefix: 'type-${type.slug ?? type.id}',
           scope: ControlVerticalScope.marketplace(type),

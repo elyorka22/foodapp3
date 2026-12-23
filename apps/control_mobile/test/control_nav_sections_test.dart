@@ -87,8 +87,11 @@ void main() {
     );
 
     final local = sections.firstWhere((s) => s.label == 'Mahalliy xizmatlar');
+    expect(local.alwaysGroup, isTrue);
     expect(local.entries.length, 1);
     expect(local.entries.single.label, 'Ro‘yxat');
+    expect(flowers.alwaysGroup, isTrue);
+    expect(restaurants.alwaysGroup, isTrue);
     expect(
       local.entries.where((e) => e.catalogIntent == CatalogNavIntent.products),
       isEmpty,
