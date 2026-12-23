@@ -58,7 +58,7 @@ class HomeServiceGrid extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
-            child: _ServiceTile(
+            child: _ReadyMealsTile(
               title: restaurant?.name.trim().isNotEmpty == true
                   ? restaurant!.name.trim()
                   : AppStrings.homeServiceRestaurants,
@@ -67,15 +67,7 @@ class HomeServiceGrid extends ConsumerWidget {
                 '${AppStrings.homeServiceFoodFrom} · ${AppStrings.homeServiceRestaurantsEta}',
               ),
               slug: restaurant?.slug ?? 'restaurant',
-              route: AppRoutes.allRestaurants,
-              iconData: Icons.restaurant_outlined,
               badge: AppStrings.homeServiceDeliveryBadge,
-              tall: true,
-              layout: layoutForBusinessTypeSlug(
-                slug: restaurant?.slug ?? 'restaurants',
-                imageUrl: restaurant?.imageUrl,
-                overrides: overrides,
-              ),
             ),
           ),
           const SizedBox(width: _gap),
@@ -209,6 +201,174 @@ class _FanImage extends StatelessWidget {
   }
 }
 
+class _ReadyMealsTile extends ConsumerStatefulWidget {
+  const _ReadyMealsTile({
+    required this.title,
+    required this.eta,
+    required this.slug,
+    required this.badge,
+  });
+
+  final String title;
+  final String eta;
+  final String slug;
+  final String badge;
+
+  @override
+  ConsumerState<_ReadyMealsTile> createState() => _ReadyMealsTileState();
+}
+
+class _ReadyMealsTileState extends ConsumerState<_ReadyMealsTile>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _motion;
+  late final Animation<Offset> _slide;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _motion = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    );
+    _slide = Tween<Offset>(
+      begin: const Offset(0.7, 0.95),
+      end: Offset.zero,
+    ).animate(
+      CurvedAnimation(
+        parent: _motion,
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeInCubic,
+      ),
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _motion.forward();
+    });
+  }
+
+  @override
+  void dispose() {
+    _motion.dispose();
+    super.dispose();
+  }
+
+  Future<void> _openReadyMeals() async {
+    if (_busy) return;
+    final closed = await cityServiceIsClosed(ref, widget.slug);
+    if (!mounted) return;
+    if (closed) {
+      showServiceClosedDialog(context, serviceName: widget.title);
+      return;
+    }
+    _busy = true;
+    _motion.duration = const Duration(milliseconds: 480);
+    await _motion.reverse();
+    if (!mounted) return;
+    await context.push(AppRoutes.allRestaurants);
+    if (!mounted) return;
+    _motion.duration = const Duration(milliseconds: 900);
+    await _motion.forward();
+    _busy = false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(22);
+    return SizedBox.expand(
+      child: Material(
+        color: AppColors.background,
+        borderRadius: radius,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: _openReadyMeals,
+          borderRadius: radius,
+          child: Stack(
+            clipBehavior: Clip.hardEdge,
+            children: [
+              Positioned(
+                left: -6,
+                right: -10,
+                bottom: -8,
+                height: 156,
+                child: SlideTransition(
+                  position: _slide,
+                  child: FadeTransition(
+                    opacity: _motion,
+                    child: Image.asset(
+                      'assets/images/pizza-stack.png',
+                      fit: BoxFit.contain,
+                      alignment: Alignment.bottomCenter,
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    FractionallySizedBox(
+                      widthFactor: 0.7,
+                      alignment: Alignment.centerLeft,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            widget.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.subtitle.copyWith(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w800,
+                              height: 1.15,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            widget.eta,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.caption.copyWith(
+                              color: AppColors.textMuted,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Spacer(),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF18181B),
+                        borderRadius:
+                            BorderRadius.circular(AppSpacing.pillRadius),
+                      ),
+                      child: Text(
+                        widget.badge,
+                        style: AppTypography.caption.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _ServiceTile extends ConsumerWidget {
   const _ServiceTile({
     required this.title,
@@ -217,8 +377,6 @@ class _ServiceTile extends ConsumerWidget {
     required this.route,
     required this.iconData,
     required this.layout,
-    this.badge,
-    this.tall = false,
   });
 
   final String title;
@@ -227,8 +385,6 @@ class _ServiceTile extends ConsumerWidget {
   final String route;
   final IconData iconData;
   final HomeServiceCardLayout layout;
-  final String? badge;
-  final bool tall;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -285,7 +441,7 @@ class _ServiceTile extends ConsumerWidget {
                           ),
                           errorWidget: (_, __, ___) => Align(
                             alignment: Alignment.bottomRight,
-                            child: _FallbackIcon(iconData: iconData, tall: tall),
+                            child: _FallbackIcon(iconData: iconData),
                           ),
                         ),
                       ),
@@ -293,10 +449,10 @@ class _ServiceTile extends ConsumerWidget {
                   else
                     Align(
                       alignment: Alignment.bottomRight,
-                      child: _FallbackIcon(iconData: iconData, tall: tall),
+                      child: _FallbackIcon(iconData: iconData),
                     ),
                   Padding(
-                    padding: EdgeInsets.all(tall ? 16 : 12),
+                    padding: const EdgeInsets.all(12),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -311,7 +467,7 @@ class _ServiceTile extends ConsumerWidget {
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: AppTypography.subtitle.copyWith(
-                                  fontSize: tall ? 20 : 13,
+                                  fontSize: 13,
                                   fontWeight: FontWeight.w800,
                                   height: 1.15,
                                   color: AppColors.textPrimary,
@@ -324,7 +480,7 @@ class _ServiceTile extends ConsumerWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: AppTypography.caption.copyWith(
                                   color: AppColors.textMuted,
-                                  fontSize: tall ? 13 : 11,
+                                  fontSize: 11,
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
@@ -332,26 +488,6 @@ class _ServiceTile extends ConsumerWidget {
                           ),
                         ),
                         const Spacer(),
-                        if (badge != null)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF18181B),
-                              borderRadius:
-                                  BorderRadius.circular(AppSpacing.pillRadius),
-                            ),
-                            child: Text(
-                              badge!,
-                              style: AppTypography.caption.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w800,
-                                fontSize: 11,
-                              ),
-                            ),
-                          ),
                       ],
                     ),
                   ),
@@ -367,14 +503,13 @@ class _ServiceTile extends ConsumerWidget {
 }
 
 class _FallbackIcon extends StatelessWidget {
-  const _FallbackIcon({required this.iconData, this.tall = false});
+  const _FallbackIcon({required this.iconData});
 
   final IconData iconData;
-  final bool tall;
 
   @override
   Widget build(BuildContext context) {
-    final box = tall ? 84.0 : 56.0;
+    const box = 56.0;
     return Container(
       width: box,
       height: box,
@@ -389,7 +524,7 @@ class _FallbackIcon extends StatelessWidget {
       ),
       child: Icon(
         iconData,
-        size: tall ? 36 : 26,
+        size: 26,
         color: AppColors.textPrimary,
       ),
     );
