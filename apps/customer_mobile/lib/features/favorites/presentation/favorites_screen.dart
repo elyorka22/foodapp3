@@ -121,6 +121,16 @@ class _FavoriteRow extends ConsumerWidget {
                         ),
                       ),
                       const SizedBox(height: 4),
+                      if (item.comparePrice != null &&
+                          item.comparePrice!.toDouble() > item.price.toDouble())
+                        Text(
+                          formatSum(item.comparePrice),
+                          style: const TextStyle(
+                            color: AppColors.textMuted,
+                            fontSize: 12,
+                            decoration: TextDecoration.lineThrough,
+                          ),
+                        ),
                       Text(
                         formatSum(item.price),
                         style: const TextStyle(

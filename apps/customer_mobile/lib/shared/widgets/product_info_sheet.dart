@@ -82,10 +82,6 @@ class _ProductInfoSheetState extends State<ProductInfoSheet> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text(
-                  formatSum(price * _quantity),
-                  style: AppTypography.subtitle.copyWith(fontWeight: FontWeight.w700),
-                ),
                 if (hasDiscount)
                   Text(
                     formatSum(compare * _quantity),
@@ -95,6 +91,10 @@ class _ProductInfoSheetState extends State<ProductInfoSheet> {
                       color: const Color(0xFFFF6A00),
                     ),
                   ),
+                Text(
+                  formatSum(price * _quantity),
+                  style: AppTypography.subtitle.copyWith(fontWeight: FontWeight.w700),
+                ),
               ],
             ),
           ],

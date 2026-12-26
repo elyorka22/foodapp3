@@ -149,10 +149,6 @@ class _SizeChoice extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                formatSum(size.price),
-                style: AppTypography.subtitle.copyWith(fontWeight: FontWeight.w700),
-              ),
               if (size.comparePrice != null && size.comparePrice! > size.price)
                 Text(
                   formatSum(size.comparePrice),
@@ -162,6 +158,10 @@ class _SizeChoice extends StatelessWidget {
                     color: const Color(0xFFFF6A00),
                   ),
                 ),
+              Text(
+                formatSum(size.price),
+                style: AppTypography.subtitle.copyWith(fontWeight: FontWeight.w700),
+              ),
               Text(
                 detail != null && detail.isNotEmpty ? '${size.label} · $detail' : size.label,
                 style: AppTypography.caption.copyWith(color: AppColors.textSecondary),

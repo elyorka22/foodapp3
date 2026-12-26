@@ -206,6 +206,16 @@ class MenuProductCard extends StatelessWidget {
                     ),
                   ),
                 const SizedBox(height: 4),
+                if (hasDiscount)
+                  Text(
+                    formatSum(compare),
+                    style: AppTypography.bodySmall.copyWith(
+                      decoration: TextDecoration.lineThrough,
+                      decorationColor: const Color(0xFFFF6A00),
+                      color: const Color(0xFFFF6A00),
+                      fontSize: 13,
+                    ),
+                  ),
                 Text.rich(
                   TextSpan(
                     text: chooseSize
@@ -229,16 +239,6 @@ class MenuProductCard extends StatelessWidget {
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                if (hasDiscount)
-                  Text(
-                    formatSum(compare),
-                    style: AppTypography.bodySmall.copyWith(
-                      decoration: TextDecoration.lineThrough,
-                      decorationColor: const Color(0xFFFF6A00),
-                      color: const Color(0xFFFF6A00),
-                      fontSize: 13,
-                    ),
-                  ),
               ],
             ),
             ),

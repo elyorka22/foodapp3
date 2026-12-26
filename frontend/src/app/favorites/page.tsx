@@ -54,9 +54,17 @@ export default function FavoritesPage() {
                         </span>
                       ) : null}
                       {item.product ? (
-                        <span className="mt-1 block text-[14px] font-bold text-primary">
-                          {formatSum(item.product.price)}
-                        </span>
+                        <>
+                          {item.product.comparePrice != null &&
+                          Number(item.product.comparePrice) > Number(item.product.price) ? (
+                            <span className="mt-1 block text-[12px] text-zinc-400 line-through">
+                              {formatSum(item.product.comparePrice)}
+                            </span>
+                          ) : null}
+                          <span className="mt-1 block text-[14px] font-bold text-primary">
+                            {formatSum(item.product.price)}
+                          </span>
+                        </>
                       ) : null}
                     </span>
                   </Link>

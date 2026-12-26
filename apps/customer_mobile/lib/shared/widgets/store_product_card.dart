@@ -96,6 +96,18 @@ class StoreProductCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
+          if (hasDiscount)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 2),
+              child: Text(
+                formatSum(compare),
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppColors.textMuted,
+                  decoration: TextDecoration.lineThrough,
+                ),
+              ),
+            ),
           Text.rich(
             TextSpan(
               text: formatSum(price),
@@ -118,18 +130,6 @@ class StoreProductCard extends StatelessWidget {
               ],
             ),
           ),
-          if (hasDiscount)
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Text(
-                formatSum(compare),
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: AppColors.textMuted,
-                  decoration: TextDecoration.lineThrough,
-                ),
-              ),
-            ),
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Text(

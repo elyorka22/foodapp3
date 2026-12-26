@@ -224,13 +224,14 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     } else {
       final basePrice = num.tryParse(_price.text.trim());
       if (basePrice == null) return;
-      if (_promoOn) {
-        final promo = num.tryParse(_promo.text.trim());
-        if (promo == null || promo >= basePrice) {
-          _showError(AppStrings.promoPriceInvalid);
+      final discountText = _promo.text.trim();
+      if (discountText.isNotEmpty) {
+        final discount = num.tryParse(discountText);
+        if (discount == null || discount >= basePrice) {
+          _showError(AppStrings.discountPriceInvalid);
           return;
         }
-        price = promo;
+        price = discount;
         comparePrice = basePrice;
       } else {
         price = basePrice;
@@ -470,12 +471,12 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                       ),
                     ],
                   ],
-                  if (!_isStore && !_useSizes && _promoOn) ...[
+                  if (_isEdit && (_isStore || !_useSizes)) ...[
                     const SizedBox(height: AppSpacing.md),
                     TextField(
                       controller: _promo,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(labelText: AppStrings.promoPrice),
+                      decoration: const InputDecoration(labelText: AppStrings.discountPrice),
                     ),
                   ],
                   if (!_isStore) ...[
@@ -547,7 +548,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                       ),
                     ],
                   ],
-                  if (_isEdit && !_isStore) ...[
+                  if (_isEdit && !_isStore && _useSizes) ...[
                     Align(
                       alignment: Alignment.centerLeft,
                       child: TextButton(

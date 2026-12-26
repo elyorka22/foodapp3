@@ -54,7 +54,10 @@ export function DishSearchCard({ dish }: { dish: DishSearchHit }) {
         ) : note ? (
           <p className="mt-0.5 line-clamp-1 text-xs leading-snug text-zinc-500">{note}</p>
         ) : null}
-        <p className="mt-1 text-[15px] font-extrabold text-zinc-900">
+        {hasDiscount && compare != null ? (
+          <p className="mt-1 text-[13px] text-orange-500 line-through">{formatSum(compare)}</p>
+        ) : null}
+        <p className={`${hasDiscount ? 'mt-0.5' : 'mt-1'} text-[15px] font-extrabold text-zinc-900`}>
           {priceLabel}
           {saleUnitSuffix(dish.saleUnit, dish.saleGrams) ? (
             <span className="ml-1 text-[12px] font-medium text-zinc-500">
@@ -62,9 +65,6 @@ export function DishSearchCard({ dish }: { dish: DishSearchHit }) {
             </span>
           ) : null}
         </p>
-        {hasDiscount && compare != null ? (
-          <p className="text-[13px] text-orange-500 line-through">{formatSum(compare)}</p>
-        ) : null}
       </div>
     </Link>
   );

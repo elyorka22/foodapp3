@@ -231,14 +231,14 @@ export function ProductCard({ product, restaurantId, restaurantName, disabled }:
             <h3 className="text-lg font-extrabold text-zinc-900">{product.name}</h3>
             {note ? <p className="mt-1 text-sm text-zinc-500">{note}</p> : null}
             {sheetMode === 'info' ? (
-              <p className="mt-4 text-sm font-bold text-zinc-900">
-                {formatSum(price * sheetQty)}
+              <div className="mt-4">
                 {hasDiscount && compare != null ? (
-                  <span className="ml-2 text-[13px] font-medium text-orange-500 line-through">
+                  <p className="text-[13px] font-medium text-orange-500 line-through">
                     {formatSum(compare * sheetQty)}
-                  </span>
+                  </p>
                 ) : null}
-              </p>
+                <p className="text-sm font-bold text-zinc-900">{formatSum(price * sheetQty)}</p>
+              </div>
             ) : null}
             {sheetMode === 'size' ? (
             <div className="mt-4 flex flex-wrap gap-2">
@@ -254,12 +254,12 @@ export function ProductCard({ product, restaurantId, restaurantName, disabled }:
                       selected ? 'border-zinc-900 bg-zinc-100' : 'border-zinc-200 bg-white',
                     )}
                   >
-                    <span className="block text-sm font-bold">{formatSum(Number(size.price))}</span>
                     {size.comparePrice != null && Number(size.comparePrice) > Number(size.price) ? (
                       <span className="block text-xs text-orange-500 line-through">
                         {formatSum(Number(size.comparePrice))}
                       </span>
                     ) : null}
+                    <span className="block text-sm font-bold">{formatSum(Number(size.price))}</span>
                     <span className="block text-xs text-zinc-500">
                       {size.detail ? `${size.label} · ${size.detail}` : size.label}
                     </span>
@@ -359,15 +359,15 @@ function CardText({
       ) : note ? (
         <p className="mt-0.5 line-clamp-1 text-xs leading-snug text-zinc-500">{note}</p>
       ) : null}
-      <p className="mt-1 text-[15px] font-extrabold leading-tight text-zinc-900">
+      {hasDiscount && compare != null ? (
+        <p className="mt-1 text-[13px] text-orange-500 line-through">{formatSum(compare)}</p>
+      ) : null}
+      <p className={`${hasDiscount ? 'mt-0.5' : 'mt-1'} text-[15px] font-extrabold leading-tight text-zinc-900`}>
         {priceLabel}
         {saleUnit && saleUnit !== 'dona' ? (
           <span className="ml-1 text-[12px] font-medium text-zinc-500">/ {saleUnit}</span>
         ) : null}
       </p>
-      {hasDiscount && compare != null ? (
-        <p className="text-[13px] text-orange-500 line-through">{formatSum(compare)}</p>
-      ) : null}
     </>
   );
 }

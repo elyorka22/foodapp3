@@ -92,7 +92,12 @@ export function StoreProductCard({
       </div>
 
       <div className="mt-2 flex min-h-0 flex-1 flex-col">
-        <p className="text-[15px] font-extrabold leading-tight text-zinc-900">
+        {hasDiscount ? (
+          <p className="text-[12px] text-zinc-400 line-through">
+            {formatSum(compare!)}
+          </p>
+        ) : null}
+        <p className={`${hasDiscount ? 'mt-0.5' : ''} text-[15px] font-extrabold leading-tight text-zinc-900`}>
           {formatSum(price)}
           {saleUnitSuffix(product.saleUnit, product.saleGrams) ? (
             <span className="ml-1 text-[11px] font-medium text-zinc-500">
@@ -100,11 +105,6 @@ export function StoreProductCard({
             </span>
           ) : null}
         </p>
-        {hasDiscount ? (
-          <p className="mt-0.5 text-[12px] text-zinc-400 line-through">
-            {formatSum(compare!)}
-          </p>
-        ) : null}
         <h3 className="mt-1 line-clamp-2 text-[13px] font-medium leading-snug text-zinc-800">
           {product.name}
         </h3>

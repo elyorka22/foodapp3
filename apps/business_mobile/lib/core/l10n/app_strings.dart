@@ -160,8 +160,10 @@ abstract final class AppStrings {
   static const applyPromo = "Aksiyani qo'llash";
   static const removePromo = "Aksiyani olib tashlash";
   static const promoPrice = 'Aksiya narxi';
+  static const discountPrice = 'Chegirma narxi';
   static const oldPrice = 'Eski narx';
   static const promoPriceInvalid = "Aksiya narxi eski narxdan past bo'lsin";
+  static const discountPriceInvalid = "Chegirma narxi narxdan past bo'lsin";
   static const sizeRowInvalid = "Har bir o'lchamda nom va narx bo'lsin";
   static const productImage = 'Mahsulot rasmi';
   static const pickProductImage = 'Rasm tanlang';
