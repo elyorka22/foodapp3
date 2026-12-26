@@ -2,13 +2,11 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { ChevronLeft, Package, ShoppingCart } from 'lucide-react';
+import { ChevronLeft, Package } from 'lucide-react';
 import type { BusinessMenuDetail } from '@/components/business/business-menu-screen';
 import { ProductCard, type MenuProduct } from '@/components/restaurant/product-card';
 import { RestaurantCategoryTabs } from '@/components/restaurant/restaurant-category-tabs';
 import { EmptyState } from '@/components/ui/empty-state';
-import { useCartStore } from '@/store/cart';
 import { uz } from '@/lib/uz';
 
 type Props = {
@@ -22,8 +20,6 @@ function categoryIdOf(product: MenuProduct): string | null {
 }
 
 export function LocalShopMenu({ business, products, backHref }: Props) {
-  const router = useRouter();
-  const cartCount = useCartStore((s) => s.items.reduce((n, i) => n + i.quantity, 0));
   const [activeCategoryId, setActiveCategoryId] = useState('all');
   const closed = business.isOpen === false;
   const note = business.description?.trim() ?? '';
@@ -124,16 +120,6 @@ export function LocalShopMenu({ business, products, backHref }: Props) {
           </div>
         )}
       </div>
-
-      {cartCount > 0 && (
-        <button
-          type="button"
-          className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] left-1/2 z-30 flex -translate-x-1/2 items-center justify-center gap-2 rounded-full bg-brand-600 px-8 py-3.5 text-base font-bold text-white shadow-[0_8px_24px_rgba(0,0,0,0.2)] active:scale-[0.98]"
-          onClick={() => router.push('/cart')}
-        >
-          <ShoppingCart size={20} /> {uz.cartFab(cartCount)}
-        </button>
-      )}
     </div>
   );
 }

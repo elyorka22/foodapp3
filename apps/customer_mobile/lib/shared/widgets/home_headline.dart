@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/router/routes.dart';
-import '../../features/auth/providers/auth_provider.dart';
 import '../../features/cities/presentation/city_selector.dart';
 import '../../features/notifications/providers/notifications_provider.dart';
 import 'notification_bell.dart';
@@ -35,22 +34,13 @@ class _BellButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(authStateProvider).valueOrNull;
-    final unread = user == null
-        ? 0
-        : ref.watch(notificationsUnreadProvider).valueOrNull ?? 0;
+    final unread = ref.watch(notificationsUnreadProvider).valueOrNull ?? 0;
 
     return NotificationBell(
       unreadCount: unread,
       // Same Lucide size as web `home-center-header.tsx`.
       size: 22,
-      onTap: () {
-        if (user == null) {
-          context.push('/profile/register');
-          return;
-        }
-        context.push(AppRoutes.notifications);
-      },
+      onTap: () => context.push(AppRoutes.notifications),
     );
   }
 }

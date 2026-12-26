@@ -11,7 +11,7 @@ function ShopMenuInner() {
   const backHref =
     fromType && /^[a-z0-9-]+$/i.test(fromType)
       ? `/stores/${encodeURIComponent(fromType)}`
-      : '/stores';
+      : '/';
 
   return <StoreMenuScreen slug={slug} backHref={backHref} />;
 }

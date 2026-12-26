@@ -2,12 +2,10 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronRight, Search, ShoppingCart, X } from 'lucide-react';
+import { ChevronRight, Search, X } from 'lucide-react';
 import { api } from '@/lib/api';
 import { resolveImageUrl } from '@/lib/image-url';
-import { useCartStore } from '@/store/cart';
 import { useHomeBanners } from '@/hooks/use-home-data';
 import { BannerSlotCarousel } from '@/components/home/banner-slot-carousel';
 import type { BusinessMenuDetail } from '@/components/business/business-menu-screen';
@@ -72,8 +70,6 @@ function ProductRow({
 }
 
 export function StoreMenuScreen({ slug, backHref = '/' }: Props) {
-  const router = useRouter();
-  const cartCount = useCartStore((s) => s.items.reduce((n, i) => n + i.quantity, 0));
   const [activeCategoryId, setActiveCategoryId] = useState('all');
   const [showAllCategories, setShowAllCategories] = useState(false);
   const [query, setQuery] = useState('');
@@ -286,17 +282,6 @@ export function StoreMenuScreen({ slug, backHref = '/' }: Props) {
           ) : null}
         </>
       )}
-
-      {cartCount > 0 && (
-        <button
-          type="button"
-          className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] left-1/2 z-30 flex -translate-x-1/2 items-center justify-center gap-2 rounded-full bg-brand-600 px-8 py-3.5 text-base font-bold text-white shadow-[0_8px_24px_rgba(0,0,0,0.2)] active:scale-[0.98]"
-          onClick={() => router.push('/cart')}
-        >
-          <ShoppingCart size={20} /> {uz.cartFab(cartCount)}
-        </button>
-      )}
-
     </div>
   );
 }

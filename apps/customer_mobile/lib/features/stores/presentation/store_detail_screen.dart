@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/l10n/app_strings.dart';
-import '../../../core/router/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
@@ -98,9 +97,6 @@ class _StoreMenuBodyState extends ConsumerState<_StoreMenuBody> {
     final searched = _searched(allProducts);
     final categories = business.categories ?? [];
     final closed = business.isOpen == false;
-    final cartCount = ref.watch(
-      cartProvider.select((c) => c.fold(0, (s, i) => s + i.quantity)),
-    );
 
     final discounted = searched
         .where(
@@ -324,49 +320,6 @@ class _StoreMenuBodyState extends ConsumerState<_StoreMenuBody> {
               ],
             ),
           ),
-          if (cartCount > 0)
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 24 + MediaQuery.paddingOf(context).bottom,
-              child: Center(
-                child: Material(
-                  color: const Color(0xFF27272A),
-                  borderRadius: BorderRadius.circular(999),
-                  elevation: 8,
-                  shadowColor: Colors.black38,
-                  child: InkWell(
-                    onTap: () => context.go(AppRoutes.cart),
-                    borderRadius: BorderRadius.circular(999),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 28,
-                        vertical: 14,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.shopping_cart_outlined,
-                            size: 20,
-                            color: Colors.white,
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            AppStrings.cartFab(cartCount),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
         ],
       ),
     );

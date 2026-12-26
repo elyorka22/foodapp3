@@ -3,16 +3,14 @@
 import { CitySelector } from '@/components/home/city-selector';
 import { NotificationBell } from '@/components/ui/notification-bell';
 import { useCustomerNotifications } from '@/hooks/use-customer-notifications';
-import { isCustomerLoggedIn } from '@/lib/customer';
 
 export function HomeCenterHeader({
   onCityOpenChange,
 }: {
   onCityOpenChange?: (open: boolean) => void;
 }) {
-  const loggedIn = isCustomerLoggedIn();
   const { unread } = useCustomerNotifications();
-  const unreadCount = loggedIn ? unread.data?.count ?? 0 : 0;
+  const unreadCount = unread.data?.count ?? 0;
 
   return (
     <header className="pt-[calc(env(safe-area-inset-top,0px)+10px)]">

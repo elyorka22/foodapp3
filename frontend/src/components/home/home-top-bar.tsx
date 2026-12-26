@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { Heart } from 'lucide-react';
 import { NotificationBell } from '@/components/ui/notification-bell';
 import { useCustomerNotifications } from '@/hooks/use-customer-notifications';
-import { isCustomerLoggedIn } from '@/lib/customer';
 import { uz } from '@/lib/uz';
 
 function HeaderIconButton({
@@ -28,9 +27,8 @@ function HeaderIconButton({
 }
 
 export function HomeTopBar() {
-  const loggedIn = isCustomerLoggedIn();
   const { unread } = useCustomerNotifications();
-  const unreadCount = loggedIn ? unread.data?.count ?? 0 : 0;
+  const unreadCount = unread.data?.count ?? 0;
 
   return (
     <header className="pt-[calc(env(safe-area-inset-top,0px)+12px)]">

@@ -100,7 +100,7 @@ class _LocalShopCard extends StatelessWidget {
     }
 
     return GestureDetector(
-      onTap: () => context.go(AppRoutes.storeDetail(store.slug)),
+      onTap: () => context.push(AppRoutes.storeDetail(store.slug)),
       child: SizedBox(
         width: width,
         child: Column(
