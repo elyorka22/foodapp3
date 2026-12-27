@@ -25,6 +25,9 @@ class ControlRestaurant {
     this.latitude,
     this.longitude,
     this.createdAt,
+    this.ownerLogin,
+    this.ownerPassword,
+    this.ownerFullName,
   });
 
   final String id;
@@ -49,6 +52,9 @@ class ControlRestaurant {
   final double? latitude;
   final double? longitude;
   final DateTime? createdAt;
+  final String? ownerLogin;
+  final String? ownerPassword;
+  final String? ownerFullName;
 
   bool get usesSharedCatalog => businessTypeMenuMode == 'SHARED_CATALOG';
 
@@ -79,6 +85,74 @@ class ControlRestaurant {
       latitude: latitude,
       longitude: longitude,
       createdAt: createdAt,
+      ownerLogin: ownerLogin,
+      ownerPassword: ownerPassword,
+      ownerFullName: ownerFullName,
+    );
+  }
+
+  ControlRestaurant withOwner({
+    required String ownerLogin,
+    required String ownerPassword,
+    String? ownerFullName,
+  }) {
+    return ControlRestaurant(
+      id: id,
+      name: name,
+      slug: slug,
+      isActive: isActive,
+      approvalStatus: approvalStatus,
+      description: description,
+      logoUrl: logoUrl,
+      coverUrl: coverUrl,
+      phone: phone,
+      commissionRate: commissionRate,
+      ordersCount: ordersCount,
+      revenue: revenue,
+      productsCount: productsCount,
+      branchAddress: branchAddress,
+      cityId: cityId,
+      cityName: cityName,
+      businessTypeId: businessTypeId,
+      businessTypeName: businessTypeName,
+      businessTypeMenuMode: businessTypeMenuMode,
+      latitude: latitude,
+      longitude: longitude,
+      createdAt: createdAt,
+      ownerLogin: ownerLogin,
+      ownerPassword: ownerPassword,
+      ownerFullName: ownerFullName ?? this.ownerFullName,
+    );
+  }
+
+  /// PATCH responses omit owner login fields; keep the values already on screen.
+  ControlRestaurant withOwnerFrom(ControlRestaurant previous) {
+    return ControlRestaurant(
+      id: id,
+      name: name,
+      slug: slug,
+      isActive: isActive,
+      approvalStatus: approvalStatus,
+      description: description,
+      logoUrl: logoUrl,
+      coverUrl: coverUrl,
+      phone: phone,
+      commissionRate: commissionRate,
+      ordersCount: ordersCount,
+      revenue: revenue,
+      productsCount: productsCount,
+      branchAddress: branchAddress,
+      cityId: cityId,
+      cityName: cityName,
+      businessTypeId: businessTypeId,
+      businessTypeName: businessTypeName,
+      businessTypeMenuMode: businessTypeMenuMode,
+      latitude: latitude,
+      longitude: longitude,
+      createdAt: createdAt,
+      ownerLogin: ownerLogin ?? previous.ownerLogin,
+      ownerPassword: ownerPassword ?? previous.ownerPassword,
+      ownerFullName: ownerFullName ?? previous.ownerFullName,
     );
   }
 
@@ -109,6 +183,9 @@ class ControlRestaurant {
       latitude: parseDouble(json['latitude']),
       longitude: parseDouble(json['longitude']),
       createdAt: parseDateTime(json['createdAt']),
+      ownerLogin: json['ownerLogin'] as String?,
+      ownerPassword: json['ownerPassword'] as String?,
+      ownerFullName: json['ownerFullName'] as String?,
     );
   }
 }

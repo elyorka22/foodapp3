@@ -158,6 +158,8 @@ model User {
   email        String?   @unique
   phone        String?   @unique
   passwordHash       String?   @map("password_hash")
+  /// Last business-owner password set by control. Login still uses passwordHash.
+  adminPasswordNote  String?   @map("admin_password_note")
   fullName     String?   @map("full_name")
   role         UserRole
   isActive     Boolean   @default(true) @map("is_active")

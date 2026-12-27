@@ -495,21 +495,25 @@ export class RestaurantsService {
     const branch = restaurant.branches?.[0];
     let ownerLogin: string | null = null;
     let ownerFullName: string | null = null;
+    let staffPassword: string | null = null;
     if (user && (user.role === UserRole.SUPER_ADMIN || user.role === UserRole.MANAGER)) {
       const staff = await this.prisma.businessStaff.findFirst({
         where: { businessId: id, deletedAt: null },
+        orderBy: { createdAt: 'asc' },
         include: {
           user: {
             select: {
               email: true,
               phone: true,
               fullName: true,
+              adminPasswordNote: true,
             },
           },
         },
       });
       ownerLogin = staff?.user?.email ?? staff?.user?.phone ?? null;
       ownerFullName = staff?.user?.fullName ?? null;
+      staffPassword = staff?.user?.adminPasswordNote ?? null;
     }
 
     return {
@@ -529,8 +533,7 @@ export class RestaurantsService {
       businessType: restaurant.businessType,
       ownerLogin,
       ownerFullName,
-      /** Passwords are never returned; set a new password via update/owner-account. */
-      ownerPassword: null,
+      ownerPassword: staffPassword,
     };
   }
 
@@ -1018,6 +1021,7 @@ export class RestaurantsService {
             email: true,
             phone: true,
             fullName: true,
+            adminPasswordNote: true,
           },
         },
       },
@@ -1029,7 +1033,7 @@ export class RestaurantsService {
       map.set(row.businessId, {
         ownerLogin: row.user?.email ?? row.user?.phone ?? null,
         ownerFullName: row.user?.fullName ?? null,
-        ownerPassword: null,
+        ownerPassword: row.user?.adminPasswordNote ?? null,
       });
     }
 
@@ -1069,6 +1073,7 @@ export class RestaurantsService {
         fullName: params.fullName?.trim() || null,
         role: UserRole.BUSINESS,
         passwordHash,
+        adminPasswordNote: params.password,
         isActive: true,
       },
     });
@@ -1092,7 +1097,7 @@ export class RestaurantsService {
     const passwordHash = await this.auth.hashPassword(password);
     await this.prisma.user.update({
       where: { id: staff.userId },
-      data: { passwordHash },
+      data: { passwordHash, adminPasswordNote: password },
     });
   }
 
@@ -1450,6 +1455,7 @@ export class RestaurantsService {
         fullName: input.fullName.trim(),
         role: UserRole.BUSINESS,
         passwordHash,
+        adminPasswordNote: input.password,
         businessStaff: {
           create: { businessId: id, position: 'Xodim' },
         },

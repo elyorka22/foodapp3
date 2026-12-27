@@ -292,7 +292,7 @@ class _BusinessCreateSheetState extends ConsumerState<BusinessCreateSheet> {
         TextField(
           controller: _ownerPassword,
           enabled: !_busy,
-          obscureText: true,
+          obscureText: false,
           decoration:
               const InputDecoration(labelText: AppStrings.ownerPassword),
         ),

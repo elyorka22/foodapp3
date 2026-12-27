@@ -54,13 +54,21 @@ _StatusColors _colorsForStatus(String status) {
         foreground: AppColors.warning,
         border: Color(0xFFFDE68A),
       );
+    case 'SUSPENDED':
+      return const _StatusColors(
+        background: AppColors.warningSoft,
+        foreground: AppColors.warning,
+        border: Color(0xFFFDE68A),
+      );
     case 'DELIVERED':
+    case 'APPROVED':
       return const _StatusColors(
         background: AppColors.successSoft,
         foreground: AppColors.success,
         border: Color(0xFFBBF7D0),
       );
     case 'CANCELLED':
+    case 'REJECTED':
       return const _StatusColors(
         background: AppColors.dangerSoft,
         foreground: AppColors.danger,

@@ -39,3 +39,13 @@ String? ownerPhoneFromDigits(String raw) {
   if (digits.isEmpty || digits.length != 9) return null;
   return '+998$digits';
 }
+
+/// Last 9 digits of a stored owner login, or empty when it is not a +998 phone.
+String ownerDigitsFromLogin(String? login) {
+  final digits = (login ?? '').replaceAll(RegExp(r'\D'), '');
+  if (digits.length == 12 && digits.startsWith('998')) {
+    return digits.substring(3);
+  }
+  if (digits.length == 9) return digits;
+  return '';
+}

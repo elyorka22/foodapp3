@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
@@ -47,6 +48,13 @@ class _BusinessDetailSheetState extends ConsumerState<BusinessDetailSheet> {
         TextEditingController(text: widget.restaurant.branchAddress ?? '');
     _lat = TextEditingController(text: _coordText(widget.restaurant.latitude));
     _lng = TextEditingController(text: _coordText(widget.restaurant.longitude));
+    _ownerLogin.text = ownerDigitsFromLogin(widget.restaurant.ownerLogin);
+    _ownerName.text = widget.restaurant.ownerFullName ?? '';
+  }
+
+  Future<void> _copyValue(String value) async {
+    await Clipboard.setData(ClipboardData(text: value));
+    if (mounted) showActionSnackBar(context, AppStrings.copiedValue);
   }
 
   String _coordText(double? value) {
@@ -129,7 +137,9 @@ class _BusinessDetailSheetState extends ConsumerState<BusinessDetailSheet> {
             latitude: lat,
             longitude: lng,
           );
-      if (mounted) setState(() => _restaurant = updated);
+      if (mounted) {
+        setState(() => _restaurant = updated.withOwnerFrom(_restaurant));
+      }
     });
   }
 
@@ -161,7 +171,9 @@ class _BusinessDetailSheetState extends ConsumerState<BusinessDetailSheet> {
             _restaurant.id,
             isActive: active,
           );
-      if (mounted) setState(() => _restaurant = updated);
+      if (mounted) {
+        setState(() => _restaurant = updated.withOwnerFrom(_restaurant));
+      }
     });
   }
 
@@ -206,6 +218,15 @@ class _BusinessDetailSheetState extends ConsumerState<BusinessDetailSheet> {
             password: password,
             fullName: _ownerName.text.trim(),
           );
+      if (mounted) {
+        setState(() {
+          _restaurant = _restaurant.withOwner(
+            ownerLogin: login,
+            ownerPassword: password,
+            ownerFullName: _ownerName.text.trim(),
+          );
+        });
+      }
       _ownerPassword.clear();
     });
   }
@@ -222,15 +243,11 @@ class _BusinessDetailSheetState extends ConsumerState<BusinessDetailSheet> {
           runSpacing: 8,
           children: [
             StatusChip(
-              status: _restaurant.isActive ? 'DELIVERED' : 'CANCELLED',
+              status: _restaurant.isActive ? 'APPROVED' : 'REJECTED',
               label: _restaurant.isActive ? AppStrings.active : AppStrings.inactive,
             ),
             StatusChip(
-              status: _restaurant.approvalStatus == 'APPROVED'
-                  ? 'DELIVERED'
-                  : (_restaurant.approvalStatus == 'REJECTED'
-                      ? 'CANCELLED'
-                      : 'PENDING'),
+              status: _restaurant.approvalStatus,
               label: AppStrings.approvalUz(_restaurant.approvalStatus),
             ),
           ],
@@ -385,11 +402,24 @@ class _BusinessDetailSheetState extends ConsumerState<BusinessDetailSheet> {
         const SizedBox(height: 24),
         Text(AppStrings.ownerAccount, style: AppTypography.subtitle),
         const SizedBox(height: 8),
+        _OwnerCredentialRow(
+          label: AppStrings.ownerLogin,
+          value: _restaurant.ownerLogin,
+          onCopy: _copyValue,
+        ),
+        const SizedBox(height: 8),
+        _OwnerCredentialRow(
+          label: AppStrings.ownerPassword,
+          value: _restaurant.ownerPassword,
+          emptyText: AppStrings.ownerPasswordUnknown,
+          onCopy: _copyValue,
+        ),
+        const SizedBox(height: 12),
         OwnerPhoneField(controller: _ownerLogin, enabled: !_busy),
         const SizedBox(height: 8),
         TextField(
           controller: _ownerPassword,
-          obscureText: true,
+          obscureText: false,
           decoration: const InputDecoration(labelText: AppStrings.ownerPassword),
         ),
         const SizedBox(height: 8),
@@ -399,7 +429,10 @@ class _BusinessDetailSheetState extends ConsumerState<BusinessDetailSheet> {
         ),
         const SizedBox(height: 12),
         MutationButton(
-          label: AppStrings.createOwnerAccount,
+          label: (_restaurant.ownerLogin != null &&
+                  _restaurant.ownerLogin!.isNotEmpty)
+              ? AppStrings.saveOwnerAccount
+              : AppStrings.createOwnerAccount,
           icon: Icons.person_add_alt,
           filled: false,
           loading: _busy,
@@ -407,6 +440,50 @@ class _BusinessDetailSheetState extends ConsumerState<BusinessDetailSheet> {
         ),
         const SizedBox(height: AppSpacing.lg),
       ],
+    );
+  }
+}
+
+class _OwnerCredentialRow extends StatelessWidget {
+  const _OwnerCredentialRow({
+    required this.label,
+    required this.value,
+    required this.onCopy,
+    this.emptyText = '—',
+  });
+
+  final String label;
+  final String? value;
+  final String emptyText;
+  final Future<void> Function(String value) onCopy;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = value?.trim() ?? '';
+    final hasValue = text.isNotEmpty;
+    return InputDecorator(
+      decoration: InputDecoration(
+        labelText: label,
+        border: const OutlineInputBorder(),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: SelectableText(
+              hasValue ? text : emptyText,
+              style: AppTypography.body.copyWith(
+                color: hasValue ? null : AppColors.textSecondary,
+              ),
+            ),
+          ),
+          if (hasValue)
+            IconButton(
+              tooltip: AppStrings.copyValue,
+              onPressed: () => onCopy(text),
+              icon: const Icon(Icons.copy, size: 18),
+            ),
+        ],
+      ),
     );
   }
 }

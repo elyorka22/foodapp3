@@ -141,20 +141,37 @@ class BusinessesScreen extends ConsumerWidget {
                   return ControlListCard(
                     leading: _BizAvatar(logoUrl: r.logoUrl),
                     title: r.name,
+                    subtitleMaxLines: 4,
                     subtitle: [
                       if (r.businessTypeName != null &&
                           r.businessTypeName!.isNotEmpty)
                         r.businessTypeName!,
                       if (r.cityName != null && r.cityName!.isNotEmpty)
                         r.cityName!,
-                      AppStrings.approvalUz(r.approvalStatus),
                       if (r.branchAddress != null) r.branchAddress!,
                       formatMoney(r.revenue),
+                      if (r.ownerLogin != null && r.ownerLogin!.isNotEmpty)
+                        '${AppStrings.ownerLogin}: ${r.ownerLogin}',
+                      if (r.ownerPassword != null &&
+                          r.ownerPassword!.isNotEmpty)
+                        '${AppStrings.ownerPassword}: ${r.ownerPassword}',
                     ].join(' · '),
-                    trailing: StatusChip(
-                      status: r.isActive ? 'DELIVERED' : 'CANCELLED',
-                      label:
-                          r.isActive ? AppStrings.active : AppStrings.inactive,
+                    trailing: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        StatusChip(
+                          status: r.isActive ? 'APPROVED' : 'REJECTED',
+                          label: r.isActive
+                              ? AppStrings.active
+                              : AppStrings.inactive,
+                        ),
+                        const SizedBox(height: 4),
+                        StatusChip(
+                          status: r.approvalStatus,
+                          label: AppStrings.approvalUz(r.approvalStatus),
+                        ),
+                      ],
                     ),
                     onTap: () => showDetailSheet(
                       context: context,

@@ -67,6 +67,9 @@ export class UsersService {
         fullName: dto.fullName?.trim() || null,
         role: dto.role,
         passwordHash,
+        ...(dto.role === UserRole.BUSINESS
+          ? { adminPasswordNote: dto.password }
+          : {}),
         isActive: true,
       },
     });
@@ -146,6 +149,7 @@ export class UsersService {
       fullName?: string | null;
       phone?: string | null;
       passwordHash?: string;
+      adminPasswordNote?: string | null;
     } = {};
 
     if (dto.isActive !== undefined) data.isActive = dto.isActive;
@@ -155,6 +159,9 @@ export class UsersService {
     }
     if (dto.password) {
       data.passwordHash = await this.auth.hashPassword(dto.password);
+      if (user.role === UserRole.BUSINESS) {
+        data.adminPasswordNote = dto.password;
+      }
     }
 
     const updated = await this.prisma.user.update({

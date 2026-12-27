@@ -18,7 +18,7 @@ abstract final class AppStrings {
   static const navList = 'Ro‘yxat';
   static const navDishCategories = 'Taom kategoriyalari';
   static const navRestaurantMenu = 'Menyu mahsulotlari';
-  static const navStoreCategories = 'Mahsulot kategoriyalari';
+  static const navStoreCategories = 'Gul kategoriyalari';
   static const navStoreProducts = 'Mahsulotlar';
   static const navBanners = 'Bannerlar';
   static const navAllOrders = 'Barcha buyurtmalar';
@@ -84,13 +84,13 @@ abstract final class AppStrings {
   static const homeServiceImageNotSaved =
       'Rasm serverga saqlanmadi. Qayta urinib ko‘ring.';
   static const categoriesSection = 'Taom kategoriyalari';
-  static const storeCategoriesSection = 'Do‘kon kategoriyalari';
+  static const storeCategoriesSection = 'Gul kategoriyalari';
   static const storeCategoriesHint =
-      'Shu biznes turi uchun umumiy kategoriyalar. Barcha do‘konlar bir xil ro‘yxatdan foydalanadi.';
+      'Gul do‘konlari uchun umumiy kategoriyalar. Barcha gul do‘konlari bir xil ro‘yxatdan foydalanadi.';
   static const storeCategoriesEmpty =
-      'Hali umumiy kategoriya yo‘q. Qo‘shing va rasm yuklang.';
+      'Hali gul kategoriyasi yo‘q. Qo‘shing va rasm yuklang.';
   static const storeCategoriesNeedType =
-      'Avval sidebar orqali do‘kon turini tanlang.';
+      'Avval sidebar orqali Gul do‘konlari turini tanlang.';
   static const localShopCategoriesHint =
       'Mahalliy xizmat kategoriyalarini do‘kon o‘zi biznes ilovasida yaratadi.';
   static const selectStore = 'Do‘konni tanlang';
@@ -98,6 +98,7 @@ abstract final class AppStrings {
   static const addCategory = 'Kategoriya + rasm';
   static const editCategory = 'Kategoriyani tahrirlash';
   static const categoryName = 'Kategoriya nomi';
+  static const productCategoryField = 'Kategoriya';
   static const categoryImageHint =
       'Sayt bosh sahifasida ko‘rinmaydi. Kategoriyalar sahifasi va mobil ilova uchun.';
   static const categoryInCarousel = 'Karuselda';
@@ -173,6 +174,11 @@ abstract final class AppStrings {
   static const ownerPassword = 'Parol';
   static const ownerFullName = 'To‘liq ism';
   static const createOwnerAccount = 'Egasi hisobini yaratish';
+  static const saveOwnerAccount = 'Kirish ma’lumotlarini saqlash';
+  static const ownerPasswordUnknown =
+      'Parol saqlanmagan. Yangi parol qo‘ying — keyin shu yerda ko‘rinadi.';
+  static const copyValue = 'Nusxa olish';
+  static const copiedValue = 'Nusxa olindi';
   static const approvalStatus = 'Tasdiq holati';
   static const confirmRejectBusiness =
       'Biznesni rad etmoqchimisiz?';

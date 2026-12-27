@@ -47,6 +47,7 @@ describe('RestaurantsService owner password hardening', () => {
             email: 'owner@test.local',
             phone: null,
             fullName: 'Owner',
+            adminPasswordNote: 'StoredOwnerPass1!',
           },
         }),
         findMany: async () => [
@@ -59,6 +60,7 @@ describe('RestaurantsService owner password hardening', () => {
               email: 'owner@test.local',
               phone: null,
               fullName: 'Owner',
+              adminPasswordNote: 'StoredOwnerPass1!',
             },
           },
         ],
@@ -102,7 +104,7 @@ describe('RestaurantsService owner password hardening', () => {
     );
   });
 
-  it('createBusinessOwner stores only passwordHash', async () => {
+  it('createBusinessOwner stores hash and control password note', async () => {
     const plain = 'OwnerCreatePass1!';
     await (service as unknown as {
       createBusinessOwner: (p: {
@@ -119,25 +121,25 @@ describe('RestaurantsService owner password hardening', () => {
     });
 
     assert.ok(userCreateData);
-    assert.equal(Object.prototype.hasOwnProperty.call(userCreateData, 'adminPasswordNote'), false);
+    assert.equal(userCreateData!.adminPasswordNote, plain);
     assert.equal(userCreateData!.passwordHash, fakeHash(plain));
     assert.equal(userCreateData!.phone, '+998901112233');
     assert.equal(userCreateData!.email, null);
     assert.notEqual(userCreateData!.passwordHash, plain);
   });
 
-  it('resetBusinessOwnerPassword updates hash only', async () => {
+  it('resetBusinessOwnerPassword updates hash and control password note', async () => {
     const plain = 'OwnerResetPass2!';
     await (service as unknown as {
       resetBusinessOwnerPassword: (businessId: string, password: string) => Promise<void>;
     }).resetBusinessOwnerPassword('biz-1', plain);
 
     assert.ok(userUpdateData);
-    assert.equal(Object.prototype.hasOwnProperty.call(userUpdateData, 'adminPasswordNote'), false);
+    assert.equal(userUpdateData!.adminPasswordNote, plain);
     assert.equal(userUpdateData!.passwordHash, fakeHash(plain));
   });
 
-  it('owner password map never returns recoverable passwords for any role', async () => {
+  it('owner password map returns stored password only to admin and manager', async () => {
     const loadOwners = (
       service as unknown as {
         loadOwnerCredentialsByBusinessIds: (
@@ -157,7 +159,7 @@ describe('RestaurantsService owner password hardening', () => {
       }
       const row = map.get('biz-1');
       assert.ok(row);
-      assert.equal(row!.ownerPassword, null);
+      assert.equal(row!.ownerPassword, 'StoredOwnerPass1!');
       assert.equal(row!.ownerLogin, 'owner@test.local');
     }
   });

@@ -404,7 +404,7 @@ class _SharedProductFormSheetState
               ? _categoryId
               : '',
           decoration: const InputDecoration(
-            labelText: AppStrings.navStoreCategories,
+            labelText: AppStrings.productCategoryField,
           ),
           items: [
             const DropdownMenuItem<String>(
